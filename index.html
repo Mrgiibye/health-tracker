@@ -40,15 +40,21 @@ body {
   padding: 36px 28px;
   text-align: center;
 }
+
 .login-logo {
-  width: 64px; height: 64px;
+  width: 64px;
+  height: 64px;
   background: #fff;
   color: #000;
   border-radius: 14px;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0 auto 16px;
-  font-size: 22px; font-weight: 900;
+  font-size: 22px;
+  font-weight: 900;
 }
+
 .auth h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
 .auth .sub { color: var(--muted); font-size: 12px; letter-spacing: 1.5px; margin-bottom: 24px; }
 
@@ -63,12 +69,15 @@ button {
   margin: 4px 0;
   transition: 0.2s;
 }
+
 button:hover { opacity: 0.9; }
+
 button.secondary {
   background: transparent;
   color: #ccc;
   border: 1px solid #333;
 }
+
 button.danger {
   background: transparent;
   color: #aaa;
@@ -87,6 +96,7 @@ input, textarea, select {
   font-size: 14px;
   outline: none;
 }
+
 input:focus, textarea:focus { border-color: #666; }
 
 .hidden { display: none !important; }
@@ -99,18 +109,24 @@ input:focus, textarea:focus { border-color: #666; }
   align-items: center;
   margin-bottom: 18px;
 }
+
 .header-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+
 .header-logo {
-  width: 38px; height: 38px;
+  width: 38px;
+  height: 38px;
   background: #fff;
   color: #000;
   border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 900; font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 14px;
 }
 
 .layout {
@@ -128,6 +144,7 @@ input:focus, textarea:focus { border-color: #666; }
   position: sticky;
   top: 18px;
 }
+
 .side button {
   display: block;
   width: 100%;
@@ -139,6 +156,7 @@ input:focus, textarea:focus { border-color: #666; }
   border-radius: 10px;
   font-weight: 500;
 }
+
 .side button:hover, .side button.active {
   background: #1f1f1f;
   color: #fff;
@@ -161,12 +179,14 @@ input:focus, textarea:focus { border-color: #666; }
   gap: 12px;
   margin: 18px 0;
 }
+
 .stat-card {
   background: #161616;
   border: 1px solid #252525;
   border-radius: 14px;
   padding: 16px;
 }
+
 .stat-card .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 .stat-card .value { font-size: 22px; font-weight: 800; }
 
@@ -204,6 +224,7 @@ input:focus, textarea:focus { border-color: #666; }
   align-items: center;
   gap: 10px;
 }
+
 .habit:last-child { border: 0; }
 
 .chat {
@@ -211,6 +232,7 @@ input:focus, textarea:focus { border-color: #666; }
   overflow: auto;
   margin: 12px 0;
 }
+
 .msg {
   padding: 12px 14px;
   margin: 8px 0;
@@ -219,6 +241,7 @@ input:focus, textarea:focus { border-color: #666; }
   max-width: 88%;
   overflow-wrap: anywhere;
 }
+
 .mine {
   margin-left: auto;
   background: #2a2a2a;
@@ -233,13 +256,16 @@ input:focus, textarea:focus { border-color: #666; }
 }
 
 .avatar {
-  width: 46px; height: 46px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   object-fit: cover;
   background: #333;
 }
+
 .avatar.big {
-  width: 88px; height: 88px;
+  width: 88px;
+  height: 88px;
   border: 2px solid #444;
 }
 
@@ -249,11 +275,13 @@ input:focus, textarea:focus { border-color: #666; }
   gap: 10px;
   margin-bottom: 8px;
 }
+
 .post {
   padding: 16px 0;
   border-bottom: 1px solid #252525;
   overflow-wrap: anywhere;
 }
+
 .post:last-child { border: 0; }
 
 .comment {
@@ -269,11 +297,13 @@ input:focus, textarea:focus { border-color: #666; }
   align-items: center;
   flex-wrap: wrap;
 }
+
 .inline > * { min-width: 0; }
 .inline input { flex: 1; }
 
 @media (max-width: 800px) {
   .layout { display: block; }
+
   .side {
     display: flex;
     overflow-x: auto;
@@ -281,15 +311,18 @@ input:focus, textarea:focus { border-color: #666; }
     gap: 4px;
     position: static;
   }
+
   .side button {
     white-space: nowrap;
     width: auto;
   }
+
   .statrow { grid-template-columns: 1fr; }
   .wrap { padding: 12px; }
 }
 </style>
 </head>
+
 <body>
 
 <div id="auth" class="auth">
@@ -297,8 +330,8 @@ input:focus, textarea:focus { border-color: #666; }
   <h2>MR.GIIBYE</h2>
   <p class="sub">DISCIPLINE · FOCUS · WEALTH</p>
 
-  <input id="email" type="email" placeholder="Email">
-  <input id="password" type="password" placeholder="Password">
+  <input id="email" type="email" placeholder="Email" autocomplete="email">
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
 
   <button onclick="signIn()">Log In</button>
   <button class="secondary" onclick="signUp()">Create Account</button>
@@ -346,10 +379,12 @@ input:focus, textarea:focus { border-color: #666; }
             <div class="label">Today's Progress</div>
             <div class="value" id="progress">0%</div>
           </div>
+
           <div class="stat-card">
             <div class="label">Completed Habits</div>
             <div class="value" id="doneCount">0</div>
           </div>
+
           <div class="stat-card">
             <div class="label">Rank</div>
             <div class="value" id="rank" style="font-size:17px">STARTER</div>
@@ -492,15 +527,22 @@ const $ = id => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0, 10);
 
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
 }[c]));
 
 function fileExt(file) {
-  return (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  return (file.name.split(".").pop() || "jpg")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
 function mediaHtml(url, type) {
   if (!url) return "";
+
   return type === "video"
     ? `<video class="media" controls preload="metadata" src="${esc(url)}"></video>`
     : `<img class="media" loading="lazy" src="${esc(url)}" alt="Shared image">`;
@@ -508,17 +550,24 @@ function mediaHtml(url, type) {
 
 function getRankInfo(completed, total) {
   if (total === 0) return { name: "STARTER", icon: "🏅" };
+
   const percent = completed / total;
+
   if (percent >= 1) return { name: "STAY HARD", icon: "🔥" };
   if (percent >= 0.75) return { name: "LEGEND", icon: "👑" };
   if (percent >= 0.5) return { name: "ELITE", icon: "⚡" };
   if (percent >= 0.25) return { name: "DISCIPLINED", icon: "💪" };
+
   return { name: "BEGINNER", icon: "🌱" };
 }
 
 function page(pageName) {
   document.querySelectorAll(".page").forEach(s => s.classList.add("hidden"));
+
   const el = $(pageName);
+
+  if (!el) return;
+
   el.classList.remove("hidden");
   el.classList.add("fade-in");
 
@@ -531,30 +580,79 @@ function page(pageName) {
 }
 
 async function signIn() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    $("authMsg").textContent = "Please enter your email and password.";
+    return;
+  }
+
+  $("authMsg").textContent = "Signing in...";
+
   const { error } = await db.auth.signInWithPassword({
-    email: $("email").value,
-    password: $("password").value
+    email,
+    password
   });
+
   $("authMsg").textContent = error?.message || "";
 }
 
 async function signUp() {
-  const { error } = await db.auth.signUp({
-    email: $("email").value,
-    password: $("password").value
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    $("authMsg").textContent = "Please enter your email and password.";
+    return;
+  }
+
+  if (password.length < 6) {
+    $("authMsg").textContent = "Password must be at least 6 characters.";
+    return;
+  }
+
+  $("authMsg").textContent = "Creating your account...";
+
+  const { data: result, error } = await db.auth.signUp({
+    email,
+    password
   });
-  $("authMsg").textContent = error?.message || "Check your email to confirm your account.";
+
+  if (error) {
+    $("authMsg").textContent = error.message;
+    return;
+  }
+
+  if (result.session) {
+    $("authMsg").textContent = "Account created successfully.";
+  } else {
+    $("authMsg").textContent = "Account created. Please check your email to confirm your account before logging in.";
+  }
 }
 
 async function resetPass() {
-  const { error } = await db.auth.resetPasswordForEmail($("email").value, {
+  const email = $("email").value.trim();
+
+  if (!email) {
+    $("authMsg").textContent = "Please enter your email address first.";
+    return;
+  }
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
     redirectTo: location.origin + location.pathname
   });
-  $("authMsg").textContent = error?.message || "Password reset email requested.";
+
+  $("authMsg").textContent =
+    error?.message || "Password reset email requested.";
 }
 
 async function signOut() {
-  await db.auth.signOut();
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert("Log out failed: " + error.message);
+  }
 }
 
 async function loadData() {
@@ -577,23 +675,32 @@ async function loadData() {
 }
 
 async function save() {
+  if (!user) return;
+
   const { error } = await db
     .from("user_data")
     .upsert({
       user_id: user.id,
       data,
       updated_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id"
     });
 
-  if (error) alert("Save failed: " + error.message);
+  if (error) {
+    alert("Save failed: " + error.message);
+  }
 }
 
 function renderAll() {
   renderHabits();
   renderMeals();
   renderProfile();
+
   $("homeName").textContent = data.name || "G";
-  $("dailyQuote").textContent = quotes[Math.floor(Math.random() * quotes.length)];
+
+  $("dailyQuote").textContent =
+    quotes[Math.floor(Math.random() * quotes.length)];
 }
 
 function renderHabits() {
@@ -604,9 +711,12 @@ function renderHabits() {
   $("habitList").innerHTML = data.habits.map((habit, index) => `
     <div class="habit">
       <span>${esc(habit)}</span>
-      <input style="width:auto" type="checkbox"
+      <input
+        style="width:auto"
+        type="checkbox"
         ${completed.includes(index) ? "checked" : ""}
-        onchange="toggleHabit(${index}, this.checked)">
+        onchange="toggleHabit(${index}, this.checked)"
+      >
     </div>
   `).join("") || "<p class='muted'>No habits yet.</p>";
 
@@ -618,15 +728,19 @@ function renderHabits() {
   `).join("");
 
   $("doneCount").textContent = completed.length;
-  $("progress").textContent = Math.round(completed.length / Math.max(1, total) * 100) + "%";
+
+  $("progress").textContent =
+    Math.round(completed.length / Math.max(1, total) * 100) + "%";
+
   $("rank").textContent = rankInfo.name;
 
-  const badge = $("rankBadge");
-  badge.innerHTML = rankInfo.icon + " RANK: " + rankInfo.name;
+  $("rankBadge").textContent =
+    rankInfo.icon + " RANK: " + rankInfo.name;
 }
 
 async function toggleHabit(index, checked) {
   let completed = data.done[today()] || [];
+
   data.done[today()] = checked
     ? [...new Set([...completed, index])]
     : completed.filter(item => item !== index);
@@ -637,21 +751,26 @@ async function toggleHabit(index, checked) {
 
 async function addHabit() {
   const value = $("newHabit").value.trim();
+
   if (!value) return;
+
   data.habits.push(value);
   $("newHabit").value = "";
+
   renderHabits();
   await save();
 }
 
 async function removeHabit(index) {
   data.habits.splice(index, 1);
+
   renderHabits();
   await save();
 }
 
 async function addMeal() {
   const name = $("mealName").value.trim();
+
   if (!name) return;
 
   data.meals.unshift({
@@ -662,6 +781,7 @@ async function addMeal() {
 
   $("mealName").value = "";
   $("mealNote").value = "";
+
   await save();
   renderMeals();
 }
@@ -680,36 +800,55 @@ function renderMeals() {
 function renderProfile() {
   $("displayName").value = data.name || "";
   $("bio").value = data.bio || "";
+
   $("avatarPreview").src = data.avatar_url ||
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23333'/%3E%3Ctext x='50%25' y='55%25' fill='white' text-anchor='middle' font-size='30'%3E%2B%3C/text%3E%3C/svg%3E";
+
   $("profileEmail").textContent = user?.email || "";
 }
 
 async function saveProfile() {
   try {
     const file = $("avatarFile").files[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) throw Error("Profile image limit: 5 MB.");
-      if (!file.type.startsWith("image/")) throw Error("Please choose an image.");
 
-      const path = user.id + "/avatar-" + Date.now() + "." + fileExt(file);
-      const { error } = await db.storage.from("community-media").upload(path, file, {
-        upsert: true,
-        contentType: file.type
-      });
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        throw Error("Profile image limit: 5 MB.");
+      }
+
+      if (!file.type.startsWith("image/")) {
+        throw Error("Please choose an image.");
+      }
+
+      const path =
+        user.id + "/avatar-" + Date.now() + "." + fileExt(file);
+
+      const { error } = await db.storage
+        .from("community-media")
+        .upload(path, file, {
+          upsert: true,
+          contentType: file.type
+        });
+
       if (error) throw error;
 
-      data.avatar_url = db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
+      data.avatar_url = db.storage
+        .from("community-media")
+        .getPublicUrl(path).data.publicUrl;
     }
 
     $("avatarFile").value = "";
+
     data.name = $("displayName").value.trim();
     data.bio = $("bio").value.trim();
 
     await save();
     renderProfile();
+
     $("homeName").textContent = data.name || "G";
+
     alert("Profile saved.");
+
   } catch (error) {
     alert("Could not save profile: " + error.message);
   }
@@ -717,17 +856,35 @@ async function saveProfile() {
 
 async function uploadMedia(file) {
   if (!file) return { url: null, type: null };
-  if (file.size > 25 * 1024 * 1024) throw Error("Media size limit: 25 MB.");
 
-  const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
-  if (!allowed.includes(file.type)) throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
+  if (file.size > 25 * 1024 * 1024) {
+    throw Error("Media size limit: 25 MB.");
+  }
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "video/mp4",
+    "video/webm"
+  ];
+
+  if (!allowed.includes(file.type)) {
+    throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
+  }
 
   const type = file.type.startsWith("video/") ? "video" : "image";
-  const path = user.id + "/feed-" + Date.now() + "." + fileExt(file);
 
-  const { error } = await db.storage.from("community-media").upload(path, file, {
-    contentType: file.type
-  });
+  const path =
+    user.id + "/feed-" + Date.now() + "." + fileExt(file);
+
+  const { error } = await db.storage
+    .from("community-media")
+    .upload(path, file, {
+      contentType: file.type
+    });
+
   if (error) throw error;
 
   return {
@@ -737,41 +894,62 @@ async function uploadMedia(file) {
 }
 
 async function publishPost() {
-  await createCommunityPost("post", $("postText").value, $("postMedia").files[0], "postText", "postMedia");
+  await createCommunityPost(
+    "post",
+    $("postText").value,
+    $("postMedia").files[0],
+    "postText",
+    "postMedia"
+  );
 }
 
 async function publishAdvice() {
-  await createCommunityPost("advice", $("adviceText").value, $("adviceMedia").files[0], "adviceText", "adviceMedia");
+  await createCommunityPost(
+    "advice",
+    $("adviceText").value,
+    $("adviceMedia").files[0],
+    "adviceText",
+    "adviceMedia"
+  );
 }
 
 async function createCommunityPost(kind, text, file, textId, fileId) {
   try {
-    if (!text.trim() && !file) throw Error("Write a message or attach media first.");
+    if (!text.trim() && !file) {
+      throw Error("Write a message or attach media first.");
+    }
 
     const media = await uploadMedia(file);
 
-    const { error } = await db.from("community_posts").insert({
-      user_id: user.id,
-      display_name: data.name || user.email.split("@")[0],
-      avatar_url: data.avatar_url || null,
-      post_type: kind,
-      content: text.trim(),
-      media_url: media.url,
-      media_type: media.type
-    });
+    const { error } = await db
+      .from("community_posts")
+      .insert({
+        user_id: user.id,
+        display_name: data.name || user.email.split("@")[0],
+        avatar_url: data.avatar_url || null,
+        post_type: kind,
+        content: text.trim(),
+        media_url: media.url,
+        media_type: media.type
+      });
 
     if (error) throw error;
 
     $(textId).value = "";
     $(fileId).value = "";
+
     await loadPosts(kind);
+
   } catch (error) {
     alert("Could not publish: " + error.message);
   }
 }
 
 async function loadPosts(kind) {
-  const target = kind === "advice" ? "advicePosts" : "communityPosts";
+  const target = kind === "advice"
+    ? "advicePosts"
+    : "communityPosts";
+
   $(target).textContent = "Loading...";
 
   const { data: rows, error } = await db
@@ -782,11 +960,14 @@ async function loadPosts(kind) {
     .limit(60);
 
   if (error) {
-    $(target).textContent = "Could not load posts: " + error.message;
+    $(target).textContent =
+      "Could not load posts: " + error.message;
     return;
   }
 
-  $(target).innerHTML = (rows || []).map(post => postCard(post)).join("") || "No posts yet. Be the first to share.";
+  $(target).innerHTML =
+    (rows || []).map(post => postCard(post)).join("") ||
+    "No posts yet. Be the first to share.";
 
   for (const post of rows || []) {
     await loadComments(post.id);
@@ -795,23 +976,48 @@ async function loadPosts(kind) {
 
 function postCard(post) {
   const ownPost = post.user_id === user.id;
+
   return `
     <article class="post">
+
       <div class="posthead">
-        <img class="avatar" src="${esc(post.avatar_url || "")}" onerror="this.style.visibility='hidden'" alt="">
+        <img
+          class="avatar"
+          src="${esc(post.avatar_url || "")}"
+          onerror="this.style.visibility='hidden'"
+          alt=""
+        >
+
         <div>
           <b>${esc(post.display_name || "Member")}</b>
           <div class="muted">${new Date(post.created_at).toLocaleString()}</div>
         </div>
       </div>
+
       <p>${esc(post.content)}</p>
+
       ${mediaHtml(post.media_url, post.media_type)}
+
       <div class="inline" style="margin-top:10px">
-        <input id="comment-${post.id}" maxlength="1000" placeholder="Write a comment...">
-        <button onclick="addComment('${post.id}')">Comment</button>
-        \( {ownPost ? `<button class="danger" onclick="deletePost(' \){post.id}')">Delete</button>` : ""}
+        <input
+          id="comment-${esc(post.id)}"
+          maxlength="1000"
+          placeholder="Write a comment..."
+        >
+
+        <button onclick="addComment('${esc(post.id)}')">Comment</button>
+
+        ${ownPost
+          ? `<button class="danger" onclick="deletePost('${esc(post.id)}')">Delete</button>`
+          : ""}
       </div>
-      <div id="comments-${post.id}" class="muted" style="margin-top:8px">Loading comments...</div>
+
+      <div
+        id="comments-${esc(post.id)}"
+        class="muted"
+        style="margin-top:8px"
+      >Loading comments...</div>
+
     </article>
   `;
 }
@@ -819,14 +1025,17 @@ function postCard(post) {
 async function addComment(postId) {
   const input = $("comment-" + postId);
   const content = input.value.trim();
+
   if (!content) return;
 
-  const { error } = await db.from("post_comments").insert({
-    post_id: postId,
-    user_id: user.id,
-    display_name: data.name || user.email.split("@")[0],
-    content
-  });
+  const { error } = await db
+    .from("post_comments")
+    .insert({
+      post_id: postId,
+      user_id: user.id,
+      display_name: data.name || user.email.split("@")[0],
+      content
+    });
 
   if (error) {
     alert("Comment failed: " + error.message);
@@ -834,11 +1043,13 @@ async function addComment(postId) {
   }
 
   input.value = "";
+
   await loadComments(postId);
 }
 
 async function loadComments(postId) {
   const box = $("comments-" + postId);
+
   if (!box) return;
 
   const { data: rows, error } = await db
@@ -864,9 +1075,15 @@ async function loadComments(postId) {
 
 async function deletePost(id) {
   if (!confirm("Delete this post?")) return;
-  const { error } = await db.from("community_posts").delete().eq("id", id);
-  if (error) alert(error.message);
-  else {
+
+  const { error } = await db
+    .from("community_posts")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert(error.message);
+  } else {
     await loadPosts("post");
     await loadPosts("advice");
   }
@@ -876,23 +1093,31 @@ async function sendMessage() {
   try {
     const text = $("messageText").value.trim();
     const file = $("chatImage").files[0];
+
     if (!text && !file) return;
 
     const media = await uploadMedia(file);
-    if (media.type === "video") throw Error("Chat attachments currently support images only.");
 
-    const { error } = await db.from("community_messages").insert({
-      user_id: user.id,
-      display_name: data.name || user.email.split("@")[0],
-      message: text,
-      image_url: media.url
-    });
+    if (media.type === "video") {
+      throw Error("Chat attachments currently support images only.");
+    }
+
+    const { error } = await db
+      .from("community_messages")
+      .insert({
+        user_id: user.id,
+        display_name: data.name || user.email.split("@")[0],
+        message: text,
+        image_url: media.url
+      });
 
     if (error) throw error;
 
     $("messageText").value = "";
     $("chatImage").value = "";
+
     await loadMessages();
+
   } catch (error) {
     alert("Message failed: " + error.message);
   }
@@ -913,13 +1138,24 @@ async function loadMessages() {
   }
 
   $("chatStatus").textContent = "";
+
   $("messages").innerHTML = (rows || []).map(m => `
     <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+
       <b>${esc(m.display_name || "Member")}</b>
+
       <div>${esc(m.message)}</div>
-      \( {m.image_url ? `<img class="media" src=" \){esc(m.image_url)}" alt="Shared image">` : ""}
+
+      ${m.image_url
+        ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">`
+        : ""}
+
       <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-      \( {m.user_id === user.id ? `<button class="danger" onclick="deleteMessage(' \){m.id}')">Delete</button>` : ""}
+
+      ${m.user_id === user.id
+        ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')">Delete</button>`
+        : ""}
+
     </div>
   `).join("") || "No messages yet.";
 
@@ -928,17 +1164,30 @@ async function loadMessages() {
 
 async function deleteMessage(id) {
   if (!confirm("Delete this message?")) return;
-  const { error } = await db.from("community_messages").delete().eq("id", id);
-  if (error) alert(error.message);
-  else await loadMessages();
+
+  const { error } = await db
+    .from("community_messages")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert(error.message);
+  } else {
+    await loadMessages();
+  }
 }
 
 db.auth.onAuthStateChange(async (_, session) => {
   user = session?.user || null;
+
   $("auth").classList.toggle("hidden", !!user);
   $("app").classList.toggle("hidden", !user);
-  if (user) await loadData();
+
+  if (user) {
+    await loadData();
+  }
 });
 </script>
+
 </body>
 </html>
