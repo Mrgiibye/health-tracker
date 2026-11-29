@@ -8,13 +8,11 @@
 
 <style>
 :root {
-  --bg: #080808;
-  --panel: #121212;
-  --line: #252525;
+  --bg: #0a0a0a;
+  --panel: #141414;
+  --line: #2a2a2a;
   --muted: #888;
-  --white: #f2f2f2;
-  --red: #e74c3c;
-  --red-dark: #c0392b;
+  --white: #f5f5f5;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,57 +25,53 @@ body {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes glow {
-  0%, 100% { box-shadow: 0 0 8px rgba(231,76,60,0.25); }
-  50% { box-shadow: 0 0 18px rgba(231,76,60,0.55); }
-}
 
-.fade-in { animation: fadeIn 0.4s ease; }
+.fade-in { animation: fadeIn 0.35s ease; }
 
 .auth {
-  max-width: 420px;
+  max-width: 400px;
   margin: 8vh auto;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 36px 28px;
   text-align: center;
 }
 .login-logo {
-  width: 70px; height: 70px;
-  background: linear-gradient(135deg, var(--red), var(--red-dark));
-  border-radius: 18px;
+  width: 64px; height: 64px;
+  background: #fff;
+  color: #000;
+  border-radius: 14px;
   display: flex; align-items: center; justify-content: center;
   margin: 0 auto 16px;
-  font-size: 26px; font-weight: 900; color: #fff;
-  box-shadow: 0 8px 25px rgba(231,76,60,0.4);
+  font-size: 22px; font-weight: 900;
 }
-.auth h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
-.auth .sub { color: var(--muted); font-size: 13px; letter-spacing: 1px; margin-bottom: 24px; }
+.auth h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+.auth .sub { color: var(--muted); font-size: 12px; letter-spacing: 1.5px; margin-bottom: 24px; }
 
 button {
   padding: 12px 16px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--red), var(--red-dark));
-  color: #fff;
+  background: #fff;
+  color: #000;
   font-weight: 700;
   cursor: pointer;
   margin: 4px 0;
   transition: 0.2s;
 }
-button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(231,76,60,0.35); }
+button:hover { opacity: 0.9; }
 button.secondary {
-  background: #1f1f1f;
-  color: #ddd;
+  background: transparent;
+  color: #ccc;
   border: 1px solid #333;
 }
 button.danger {
   background: transparent;
-  color: var(--red);
+  color: #aaa;
   border: 1px solid #333;
 }
 
@@ -93,7 +87,7 @@ input, textarea, select {
   font-size: 14px;
   outline: none;
 }
-input:focus, textarea:focus { border-color: var(--red); }
+input:focus, textarea:focus { border-color: #666; }
 
 .hidden { display: none !important; }
 
@@ -111,11 +105,12 @@ input:focus, textarea:focus { border-color: var(--red); }
   gap: 12px;
 }
 .header-logo {
-  width: 40px; height: 40px;
-  background: linear-gradient(135deg, var(--red), var(--red-dark));
-  border-radius: 11px;
+  width: 38px; height: 38px;
+  background: #fff;
+  color: #000;
+  border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 900; font-size: 15px;
+  font-weight: 900; font-size: 14px;
 }
 
 .layout {
@@ -127,7 +122,7 @@ input:focus, textarea:focus { border-color: var(--red); }
 .side {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 12px;
   height: fit-content;
   position: sticky;
@@ -138,27 +133,26 @@ input:focus, textarea:focus { border-color: var(--red); }
   width: 100%;
   text-align: left;
   background: transparent;
-  color: #aaa;
+  color: #999;
   margin: 2px 0;
   padding: 11px 12px;
   border-radius: 10px;
   font-weight: 500;
 }
 .side button:hover, .side button.active {
-  background: #1c1c1c;
+  background: #1f1f1f;
   color: #fff;
-  border-left: 3px solid var(--red);
 }
 
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 18px;
   margin-bottom: 14px;
 }
 
-.page h1 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+.page h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
 .muted { color: var(--muted); font-size: 13px; }
 
 .statrow {
@@ -168,42 +162,36 @@ input:focus, textarea:focus { border-color: var(--red); }
   margin: 18px 0;
 }
 .stat-card {
-  background: linear-gradient(145deg, #161616, #101010);
+  background: #161616;
   border: 1px solid #252525;
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 16px;
-  transition: 0.25s;
 }
-.stat-card:hover { border-color: #e74c3c55; transform: translateY(-2px); }
 .stat-card .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-.stat-card .value { font-size: 24px; font-weight: 800; }
+.stat-card .value { font-size: 22px; font-weight: 800; }
 
 .rank-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  padding: 8px 16px;
+  padding: 7px 14px;
   border-radius: 30px;
   font-size: 13px;
   font-weight: 700;
-  animation: glow 2.5s infinite;
+  background: #1a1a1a;
+  border: 1px solid #444;
+  color: #ddd;
 }
-.rank-starter { background: #1a1a1a; border: 1px solid #444; color: #aaa; }
-.rank-beginner { background: #0d2137; border: 1px solid #1e90ff; color: #1e90ff; }
-.rank-disciplined { background: #0d2a1a; border: 1px solid #2ecc71; color: #2ecc71; }
-.rank-elite { background: #1a0d2e; border: 1px solid #9b59b6; color: #9b59b6; }
-.rank-legend { background: #2a2200; border: 1px solid #f1c40f; color: #f1c40f; }
-.rank-stayhard { background: #2a0000; border: 1px solid #e74c3c; color: #e74c3c; }
 
 .quote-box {
-  background: linear-gradient(135deg, #1a0a0a, #120808);
-  border: 1px solid #3a1a1a;
-  border-radius: 14px;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
   padding: 16px 18px;
   margin: 16px 0;
   font-style: italic;
-  color: #ccc;
+  color: #bbb;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -233,8 +221,7 @@ input:focus, textarea:focus { border-color: var(--red); }
 }
 .mine {
   margin-left: auto;
-  background: linear-gradient(135deg, #2a0a0a, #1a0505);
-  border: 1px solid #3a1a1a;
+  background: #2a2a2a;
 }
 
 .media {
@@ -246,14 +233,14 @@ input:focus, textarea:focus { border-color: var(--red); }
 }
 
 .avatar {
-  width: 48px; height: 48px;
+  width: 46px; height: 46px;
   border-radius: 50%;
   object-fit: cover;
   background: #333;
 }
 .avatar.big {
-  width: 90px; height: 90px;
-  border: 3px solid var(--red);
+  width: 88px; height: 88px;
+  border: 2px solid #444;
 }
 
 .posthead {
@@ -297,7 +284,6 @@ input:focus, textarea:focus { border-color: var(--red); }
   .side button {
     white-space: nowrap;
     width: auto;
-    border-left: none !important;
   }
   .statrow { grid-template-columns: 1fr; }
   .wrap { padding: 12px; }
@@ -334,13 +320,13 @@ input:focus, textarea:focus { border-color: var(--red); }
   <div class="layout">
 
     <nav class="side">
-      <button onclick="page('home')">🏠 Home</button>
-      <button onclick="page('community')">💬 Community Chat</button>
-      <button onclick="page('feed')">🌐 Community Feed</button>
-      <button onclick="page('advice')">💡 Advice Feed</button>
-      <button onclick="page('stats')">📊 Stats & Habits</button>
-      <button onclick="page('meal')">🍎 Meal Journal</button>
-      <button onclick="page('profile')">👤 Profile</button>
+      <button onclick="page('home')">Home</button>
+      <button onclick="page('community')">Community Chat</button>
+      <button onclick="page('feed')">Community Feed</button>
+      <button onclick="page('advice')">Advice Feed</button>
+      <button onclick="page('stats')">Stats & Habits</button>
+      <button onclick="page('meal')">Meal Journal</button>
+      <button onclick="page('profile')">Profile</button>
     </nav>
 
     <main>
@@ -349,7 +335,7 @@ input:focus, textarea:focus { border-color: var(--red); }
         <h1>Welcome back, <span id="homeName">G</span>!</h1>
         <p class="muted">Build yourself. Build your future.</p>
 
-        <div class="rank-badge rank-starter" id="rankBadge">🏅 RANK: STARTER</div>
+        <div class="rank-badge" id="rankBadge">RANK: STARTER</div>
 
         <div class="quote-box" id="dailyQuote">
           Pain is temporary. Quitting lasts forever.
@@ -366,12 +352,12 @@ input:focus, textarea:focus { border-color: var(--red); }
           </div>
           <div class="stat-card">
             <div class="label">Rank</div>
-            <div class="value" id="rank" style="font-size:18px">STARTER</div>
+            <div class="value" id="rank" style="font-size:17px">STARTER</div>
           </div>
         </div>
 
         <div class="panel">
-          <h3 style="margin-bottom:12px">🔥 Daily Habits</h3>
+          <h3 style="margin-bottom:12px">Daily Habits</h3>
           <div id="habitList"></div>
         </div>
       </section>
@@ -521,13 +507,13 @@ function mediaHtml(url, type) {
 }
 
 function getRankInfo(completed, total) {
-  if (total === 0) return { name: "STARTER", cls: "rank-starter", icon: "🏅" };
+  if (total === 0) return { name: "STARTER", icon: "🏅" };
   const percent = completed / total;
-  if (percent >= 1) return { name: "STAY HARD", cls: "rank-stayhard", icon: "🔥" };
-  if (percent >= 0.75) return { name: "LEGEND", cls: "rank-legend", icon: "👑" };
-  if (percent >= 0.5) return { name: "ELITE", cls: "rank-elite", icon: "⚡" };
-  if (percent >= 0.25) return { name: "DISCIPLINED", cls: "rank-disciplined", icon: "💪" };
-  return { name: "BEGINNER", cls: "rank-beginner", icon: "🌱" };
+  if (percent >= 1) return { name: "STAY HARD", icon: "🔥" };
+  if (percent >= 0.75) return { name: "LEGEND", icon: "👑" };
+  if (percent >= 0.5) return { name: "ELITE", icon: "⚡" };
+  if (percent >= 0.25) return { name: "DISCIPLINED", icon: "💪" };
+  return { name: "BEGINNER", icon: "🌱" };
 }
 
 function page(pageName) {
@@ -636,7 +622,6 @@ function renderHabits() {
   $("rank").textContent = rankInfo.name;
 
   const badge = $("rankBadge");
-  badge.className = "rank-badge " + rankInfo.cls;
   badge.innerHTML = rankInfo.icon + " RANK: " + rankInfo.name;
 }
 
