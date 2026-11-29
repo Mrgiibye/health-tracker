@@ -2,405 +2,477 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>MR.GIIBYE FITNESS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-    color-scheme: dark;
-    --bg: #080808;
-    --panel: #141414;
-    --line: #292929;
-    --muted: #999;
-    --white: #f5f5f5;
+  --bg: #080808;
+  --panel: #121212;
+  --line: #252525;
+  --muted: #888;
+  --white: #f2f2f2;
+  --red: #e74c3c;
+  --red-dark: #c0392b;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--white);
-    font: 15px Arial, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  min-height: 100vh;
 }
 
-.wrap {
-    max-width: 1150px;
-    margin: auto;
-    padding: 20px;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(231,76,60,0.25); }
+  50% { box-shadow: 0 0 18px rgba(231,76,60,0.55); }
 }
 
-.panel, .side, .auth {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 15px;
+.fade-in { animation: fadeIn 0.4s ease; }
+
+.auth {
+  max-width: 420px;
+  margin: 8vh auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 36px 28px;
+  text-align: center;
 }
+.login-logo {
+  width: 70px; height: 70px;
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 26px; font-weight: 900; color: #fff;
+  box-shadow: 0 8px 25px rgba(231,76,60,0.4);
+}
+.auth h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+.auth .sub { color: var(--muted); font-size: 13px; letter-spacing: 1px; margin-bottom: 24px; }
 
 button {
-    padding: 11px 15px;
-    border: 0;
-    border-radius: 9px;
-    background: #eee;
-    color: #111;
-    font-weight: bold;
-    cursor: pointer;
-    margin: 4px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 4px 0;
+  transition: 0.2s;
 }
-
+button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(231,76,60,0.35); }
 button.secondary {
-    background: #292929;
-    color: #fff;
-    border: 1px solid #393939;
+  background: #1f1f1f;
+  color: #ddd;
+  border: 1px solid #333;
 }
-
 button.danger {
-    background: #333;
-    color: #fff;
-    border: 1px solid #555;
+  background: transparent;
+  color: var(--red);
+  border: 1px solid #333;
 }
 
 input, textarea, select {
-    display: block;
-    width: 100%;
-    padding: 12px;
-    margin: 9px 0;
-    background: #090909;
-    color: white;
-    border: 1px solid #333;
-    border-radius: 9px;
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  margin: 8px 0;
+  background: #0c0c0c;
+  color: white;
+  border: 1px solid #333;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
 }
+input:focus, textarea:focus { border-color: var(--red); }
 
-.auth {
-    max-width: 420px;
-    margin: 8vh auto;
+.hidden { display: none !important; }
+
+.wrap { max-width: 1100px; margin: auto; padding: 18px; }
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
 }
-
-.hidden {
-    display: none !important;
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-logo {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--red), var(--red-dark));
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 15px;
 }
 
 .layout {
-    display: grid;
-    grid-template-columns: 205px minmax(0, 1fr);
-    gap: 18px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 18px;
 }
 
+.side {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  height: fit-content;
+  position: sticky;
+  top: 18px;
+}
 .side button {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    color: white;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: #aaa;
+  margin: 2px 0;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.side button:hover, .side button.active {
+  background: #1c1c1c;
+  color: #fff;
+  border-left: 3px solid var(--red);
 }
 
-.page h1 {
-    margin-top: 0;
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
 }
+
+.page h1 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+.muted { color: var(--muted); font-size: 13px; }
 
 .statrow {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0;
 }
-
-.statrow div {
-    background: #222;
-    padding: 15px;
-    border-radius: 10px;
-    flex: 1;
-    min-width: 110px;
+.stat-card {
+  background: linear-gradient(145deg, #161616, #101010);
+  border: 1px solid #252525;
+  border-radius: 16px;
+  padding: 16px;
+  transition: 0.25s;
 }
+.stat-card:hover { border-color: #e74c3c55; transform: translateY(-2px); }
+.stat-card .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.stat-card .value { font-size: 24px; font-weight: 800; }
 
-.chat {
-    max-height: 430px;
-    overflow: auto;
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  animation: glow 2.5s infinite;
 }
+.rank-starter { background: #1a1a1a; border: 1px solid #444; color: #aaa; }
+.rank-beginner { background: #0d2137; border: 1px solid #1e90ff; color: #1e90ff; }
+.rank-disciplined { background: #0d2a1a; border: 1px solid #2ecc71; color: #2ecc71; }
+.rank-elite { background: #1a0d2e; border: 1px solid #9b59b6; color: #9b59b6; }
+.rank-legend { background: #2a2200; border: 1px solid #f1c40f; color: #f1c40f; }
+.rank-stayhard { background: #2a0000; border: 1px solid #e74c3c; color: #e74c3c; }
 
-.msg {
-    padding: 12px;
-    margin: 8px 0;
-    background: #252525;
-    border-radius: 10px;
-    max-width: 88%;
-    overflow-wrap: anywhere;
-}
-
-.mine {
-    margin-left: auto;
-    background: #333;
-}
-
-.media {
-    max-width: 100%;
-    max-height: 360px;
-    display: block;
-    margin-top: 10px;
-    border-radius: 9px;
-}
-
-.avatar {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #333;
-}
-
-.avatar.big {
-    width: 90px;
-    height: 90px;
+.quote-box {
+  background: linear-gradient(135deg, #1a0a0a, #120808);
+  border: 1px solid #3a1a1a;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin: 16px 0;
+  font-style: italic;
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .habit {
-    padding: 10px;
-    border-bottom: 1px solid #333;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #252525;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.habit:last-child { border: 0; }
+
+.chat {
+  max-height: 420px;
+  overflow: auto;
+  margin: 12px 0;
+}
+.msg {
+  padding: 12px 14px;
+  margin: 8px 0;
+  background: #1c1c1c;
+  border-radius: 12px;
+  max-width: 88%;
+  overflow-wrap: anywhere;
+}
+.mine {
+  margin-left: auto;
+  background: linear-gradient(135deg, #2a0a0a, #1a0505);
+  border: 1px solid #3a1a1a;
 }
 
-.muted {
-    color: var(--muted);
-    font-size: 13px;
+.media {
+  max-width: 100%;
+  max-height: 360px;
+  display: block;
+  margin-top: 10px;
+  border-radius: 10px;
+}
+
+.avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #333;
+}
+.avatar.big {
+  width: 90px; height: 90px;
+  border: 3px solid var(--red);
 }
 
 .posthead {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
 }
-
 .post {
-    padding: 15px 0;
-    border-bottom: 1px solid #333;
-    overflow-wrap: anywhere;
+  padding: 16px 0;
+  border-bottom: 1px solid #252525;
+  overflow-wrap: anywhere;
 }
-
-.post:last-child {
-    border: 0;
-}
+.post:last-child { border: 0; }
 
 .comment {
-    margin: 8px 0 8px 18px;
-    padding: 9px;
-    background: #202020;
-    border-radius: 8px;
+  margin: 8px 0 8px 16px;
+  padding: 10px;
+  background: #1a1a1a;
+  border-radius: 10px;
 }
 
 .inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.inline > * { min-width: 0; }
+.inline input { flex: 1; }
+
+@media (max-width: 800px) {
+  .layout { display: block; }
+  .side {
     display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
-.inline > * {
-    min-width: 0;
-}
-
-.inline input {
-    flex: 1;
-}
-
-@media(max-width:700px) {
-    .layout {
-        display: block;
-    }
-
-    .side {
-        display: flex;
-        overflow: auto;
-        padding: 8px;
-    }
-
-    .side button {
-        white-space: nowrap;
-        width: auto;
-    }
-
-    .wrap {
-        padding: 12px;
-    }
-
-    .statrow div {
-        min-width: 28%;
-    }
+    overflow-x: auto;
+    padding: 8px;
+    gap: 4px;
+    position: static;
+  }
+  .side button {
+    white-space: nowrap;
+    width: auto;
+    border-left: none !important;
+  }
+  .statrow { grid-template-columns: 1fr; }
+  .wrap { padding: 12px; }
 }
 </style>
 </head>
-
 <body>
 
 <div id="auth" class="auth">
-    <h2>MR.GIIBYE FITNESS</h2>
-    <p class="muted">Build yourself. Build your future.</p>
+  <div class="login-logo">MG</div>
+  <h2>MR.GIIBYE</h2>
+  <p class="sub">DISCIPLINE · FOCUS · WEALTH</p>
 
-    <input id="email" type="email" placeholder="Email Address">
-    <input id="password" type="password" placeholder="Password">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
 
-    <button onclick="signIn()">Log In</button>
-    <button class="secondary" onclick="signUp()">Create Account</button>
-    <button class="secondary" onclick="resetPass()">Forgot Password</button>
+  <button onclick="signIn()">Log In</button>
+  <button class="secondary" onclick="signUp()">Create Account</button>
+  <button class="secondary" onclick="resetPass()">Forgot Password</button>
 
-    <p id="authMsg" class="muted"></p>
+  <p id="authMsg" class="muted" style="margin-top:14px"></p>
 </div>
 
 <div id="app" class="wrap hidden">
 
-    <header class="inline" style="justify-content:space-between;margin-bottom:16px">
-        <b>MR.GIIBYE FITNESS</b>
-        <button class="secondary" onclick="signOut()">Log Out</button>
-    </header>
-
-    <div class="layout">
-
-        <nav class="side">
-            <button onclick="page('home')">🏠 Home</button>
-            <button onclick="page('community')">💬 Community Chat</button>
-            <button onclick="page('feed')">🌐 Community Feed</button>
-            <button onclick="page('advice')">💡 Advice Feed</button>
-            <button onclick="page('stats')">📊 Stats & Habits</button>
-            <button onclick="page('meal')">🍎 Meal Journal</button>
-            <button onclick="page('profile')">👤 Profile</button>
-        </nav>
-
-        <main>
-
-            <section id="home" class="page">
-                <h1>Dashboard</h1>
-                <p class="muted">Build yourself. Build your future.</p>
-
-                <div class="statrow">
-                    <div>
-                        Today's Progress
-                        <h2 id="progress">0%</h2>
-                    </div>
-
-                    <div>
-                        Completed Habits
-                        <h2 id="doneCount">0</h2>
-                    </div>
-
-                    <div>
-                        Rank
-                        <h2 id="rank">STARTER</h2>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <h3>Daily Habits</h3>
-                    <div id="habitList"></div>
-                </div>
-            </section>
-
-            <section id="community" class="page hidden">
-                <h1>Community Chat</h1>
-                <p class="muted">Talk with members and share encouragement.</p>
-
-                <div class="panel">
-                    <button class="secondary" onclick="loadMessages()">Refresh Messages</button>
-                    <span id="chatStatus" class="muted"></span>
-
-                    <div id="messages" class="chat"></div>
-
-                    <textarea id="messageText" rows="3" maxlength="1500"
-                        placeholder="Write a message..."></textarea>
-
-                    <label class="muted">Attach an image (optional)</label>
-                    <input id="chatImage" type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif">
-
-                    <button onclick="sendMessage()">Send Message</button>
-                </div>
-            </section>
-
-            <section id="feed" class="page hidden">
-                <h1>Community Feed</h1>
-                <p class="muted">Share updates, photos and videos with the community.</p>
-
-                <div class="panel">
-                    <select id="postType">
-                        <option value="post">Community Post</option>
-                        <option value="advice">Advice / Tip</option>
-                    </select>
-
-                    <textarea id="postText" rows="4" maxlength="3000"
-                        placeholder="Share something with the community..."></textarea>
-
-                    <label class="muted">Upload an image or video (max 25 MB)</label>
-                    <input id="postMedia" type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
-
-                    <button onclick="publishPost()">Publish Post</button>
-                </div>
-
-                <div class="panel" id="communityPosts">Loading posts...</div>
-            </section>
-
-            <section id="advice" class="page hidden">
-                <h1>Advice Feed</h1>
-                <p class="muted">Practical tips and supportive advice from members.</p>
-
-                <div class="panel">
-                    <textarea id="adviceText" rows="3" maxlength="3000"
-                        placeholder="Share a helpful tip or lesson..."></textarea>
-
-                    <label class="muted">Optional image or video (max 25 MB)</label>
-                    <input id="adviceMedia" type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
-
-                    <button onclick="publishAdvice()">Share Advice</button>
-                </div>
-
-                <div class="panel" id="advicePosts">Loading advice...</div>
-            </section>
-
-            <section id="stats" class="page hidden">
-                <h1>Stats & Habits</h1>
-
-                <div class="panel">
-                    <input id="newHabit" placeholder="New Habit">
-                    <button onclick="addHabit()">Add Habit</button>
-                    <div id="habitManage"></div>
-                </div>
-            </section>
-
-            <section id="meal" class="page hidden">
-                <h1>Meal Journal</h1>
-
-                <div class="panel">
-                    <input id="mealName" placeholder="Meal Name">
-                    <textarea id="mealNote" placeholder="Notes"></textarea>
-                    <button onclick="addMeal()">Save Meal</button>
-                    <div id="meals"></div>
-                </div>
-            </section>
-
-            <section id="profile" class="page hidden">
-                <h1>Profile</h1>
-
-                <div class="panel">
-                    <img id="avatarPreview" class="avatar big" alt="Profile picture">
-
-                    <label class="muted">Profile Picture</label>
-                    <input id="avatarFile" type="file"
-                        accept="image/jpeg,image/png,image/webp">
-
-                    <input id="displayName" maxlength="40" placeholder="Display Name">
-                    <textarea id="bio" maxlength="160" placeholder="Short bio"></textarea>
-
-                    <button onclick="saveProfile()">Save Profile</button>
-                    <p id="profileEmail" class="muted"></p>
-                </div>
-            </section>
-
-        </main>
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">MG</div>
+      <b>MR.GIIBYE FITNESS</b>
     </div>
+    <button class="secondary" onclick="signOut()">Log Out</button>
+  </header>
+
+  <div class="layout">
+
+    <nav class="side">
+      <button onclick="page('home')">🏠 Home</button>
+      <button onclick="page('community')">💬 Community Chat</button>
+      <button onclick="page('feed')">🌐 Community Feed</button>
+      <button onclick="page('advice')">💡 Advice Feed</button>
+      <button onclick="page('stats')">📊 Stats & Habits</button>
+      <button onclick="page('meal')">🍎 Meal Journal</button>
+      <button onclick="page('profile')">👤 Profile</button>
+    </nav>
+
+    <main>
+
+      <section id="home" class="page fade-in">
+        <h1>Welcome back, <span id="homeName">G</span>!</h1>
+        <p class="muted">Build yourself. Build your future.</p>
+
+        <div class="rank-badge rank-starter" id="rankBadge">🏅 RANK: STARTER</div>
+
+        <div class="quote-box" id="dailyQuote">
+          Pain is temporary. Quitting lasts forever.
+        </div>
+
+        <div class="statrow">
+          <div class="stat-card">
+            <div class="label">Today's Progress</div>
+            <div class="value" id="progress">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Completed Habits</div>
+            <div class="value" id="doneCount">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Rank</div>
+            <div class="value" id="rank" style="font-size:18px">STARTER</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:12px">🔥 Daily Habits</h3>
+          <div id="habitList"></div>
+        </div>
+      </section>
+
+      <section id="community" class="page hidden">
+        <h1>Community Chat</h1>
+        <p class="muted">Talk with members and share encouragement.</p>
+
+        <div class="panel">
+          <button class="secondary" onclick="loadMessages()">Refresh Messages</button>
+          <span id="chatStatus" class="muted"></span>
+
+          <div id="messages" class="chat"></div>
+
+          <textarea id="messageText" rows="3" maxlength="1500" placeholder="Write a message..."></textarea>
+
+          <label class="muted">Attach an image (optional)</label>
+          <input id="chatImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+
+          <button onclick="sendMessage()">Send Message</button>
+        </div>
+      </section>
+
+      <section id="feed" class="page hidden">
+        <h1>Community Feed</h1>
+        <p class="muted">Share updates, photos and videos with the community.</p>
+
+        <div class="panel">
+          <select id="postType">
+            <option value="post">Community Post</option>
+            <option value="advice">Advice / Tip</option>
+          </select>
+
+          <textarea id="postText" rows="4" maxlength="3000" placeholder="Share something with the community..."></textarea>
+
+          <label class="muted">Upload an image or video (max 25 MB)</label>
+          <input id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
+
+          <button onclick="publishPost()">Publish Post</button>
+        </div>
+
+        <div class="panel" id="communityPosts">Loading posts...</div>
+      </section>
+
+      <section id="advice" class="page hidden">
+        <h1>Advice Feed</h1>
+        <p class="muted">Practical tips and supportive advice from members.</p>
+
+        <div class="panel">
+          <textarea id="adviceText" rows="3" maxlength="3000" placeholder="Share a helpful tip or lesson..."></textarea>
+
+          <label class="muted">Optional image or video (max 25 MB)</label>
+          <input id="adviceMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
+
+          <button onclick="publishAdvice()">Share Advice</button>
+        </div>
+
+        <div class="panel" id="advicePosts">Loading advice...</div>
+      </section>
+
+      <section id="stats" class="page hidden">
+        <h1>Stats & Habits</h1>
+        <p class="muted">Track your progress.</p>
+
+        <div class="panel">
+          <input id="newHabit" placeholder="New Habit">
+          <button onclick="addHabit()">Add Habit</button>
+          <div id="habitManage" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <section id="meal" class="page hidden">
+        <h1>Meal Journal</h1>
+
+        <div class="panel">
+          <input id="mealName" placeholder="Meal Name">
+          <textarea id="mealNote" placeholder="Notes"></textarea>
+          <button onclick="addMeal()">Save Meal</button>
+          <div id="meals" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <section id="profile" class="page hidden">
+        <h1>Profile</h1>
+
+        <div class="panel">
+          <img id="avatarPreview" class="avatar big" alt="Profile picture" style="margin-bottom:12px">
+
+          <label class="muted">Profile Picture</label>
+          <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp">
+
+          <input id="displayName" maxlength="40" placeholder="Display Name">
+          <textarea id="bio" maxlength="160" placeholder="Short bio"></textarea>
+
+          <button onclick="saveProfile()">Save Profile</button>
+          <p id="profileEmail" class="muted" style="margin-top:12px"></p>
+        </div>
+      </section>
+
+    </main>
+  </div>
 </div>
 
 <script>
@@ -412,598 +484,476 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let user = null;
 
 let data = {
-    habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
-    done: {},
-    meals: [],
-    name: "",
-    bio: "",
-    avatar_url: ""
+  habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
+  done: {},
+  meals: [],
+  name: "",
+  bio: "",
+  avatar_url: ""
 };
 
-const $ = id => document.getElementById(id);
+const quotes = [
+  "Pain is temporary. Quitting lasts forever.",
+  "Stay hard. No excuses.",
+  "You don't get what you wish for. You get what you work for.",
+  "Discipline is the bridge between goals and accomplishment.",
+  "Most people quit. Be the exception.",
+  "Do what your future self will be proud of.",
+  "Excuses are for the average."
+];
 
+const $ = id => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0, 10);
 
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
 
 function fileExt(file) {
-    return (file.name.split(".").pop() || "jpg")
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "") || "jpg";
+  return (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
 function mediaHtml(url, type) {
-    if (!url) return "";
+  if (!url) return "";
+  return type === "video"
+    ? `<video class="media" controls preload="metadata" src="${esc(url)}"></video>`
+    : `<img class="media" loading="lazy" src="${esc(url)}" alt="Shared image">`;
+}
 
-    return type === "video"
-        ? `<video class="media" controls preload="metadata" src="${esc(url)}"></video>`
-        : `<img class="media" loading="lazy" src="${esc(url)}" alt="Shared image">`;
+function getRankInfo(completed, total) {
+  if (total === 0) return { name: "STARTER", cls: "rank-starter", icon: "🏅" };
+  const percent = completed / total;
+  if (percent >= 1) return { name: "STAY HARD", cls: "rank-stayhard", icon: "🔥" };
+  if (percent >= 0.75) return { name: "LEGEND", cls: "rank-legend", icon: "👑" };
+  if (percent >= 0.5) return { name: "ELITE", cls: "rank-elite", icon: "⚡" };
+  if (percent >= 0.25) return { name: "DISCIPLINED", cls: "rank-disciplined", icon: "💪" };
+  return { name: "BEGINNER", cls: "rank-beginner", icon: "🌱" };
 }
 
 function page(pageName) {
-    document.querySelectorAll(".page").forEach(section => {
-        section.classList.add("hidden");
-    });
+  document.querySelectorAll(".page").forEach(s => s.classList.add("hidden"));
+  const el = $(pageName);
+  el.classList.remove("hidden");
+  el.classList.add("fade-in");
 
-    $(pageName).classList.remove("hidden");
-
-    if (pageName === "community") loadMessages();
-    if (pageName === "feed") loadPosts("post");
-    if (pageName === "advice") loadPosts("advice");
-    if (pageName === "stats") renderHabits();
-    if (pageName === "meal") renderMeals();
-    if (pageName === "profile") renderProfile();
+  if (pageName === "community") loadMessages();
+  if (pageName === "feed") loadPosts("post");
+  if (pageName === "advice") loadPosts("advice");
+  if (pageName === "stats") renderHabits();
+  if (pageName === "meal") renderMeals();
+  if (pageName === "profile") renderProfile();
 }
 
 async function signIn() {
-    const { error } = await db.auth.signInWithPassword({
-        email: $("email").value,
-        password: $("password").value
-    });
-
-    $("authMsg").textContent = error?.message || "";
+  const { error } = await db.auth.signInWithPassword({
+    email: $("email").value,
+    password: $("password").value
+  });
+  $("authMsg").textContent = error?.message || "";
 }
 
 async function signUp() {
-    const { error } = await db.auth.signUp({
-        email: $("email").value,
-        password: $("password").value
-    });
-
-    $("authMsg").textContent =
-        error?.message || "Check your email to confirm your account.";
+  const { error } = await db.auth.signUp({
+    email: $("email").value,
+    password: $("password").value
+  });
+  $("authMsg").textContent = error?.message || "Check your email to confirm your account.";
 }
 
 async function resetPass() {
-    const { error } = await db.auth.resetPasswordForEmail(
-        $("email").value,
-        {
-            redirectTo: location.origin + location.pathname
-        }
-    );
-
-    $("authMsg").textContent =
-        error?.message || "Password reset email requested.";
+  const { error } = await db.auth.resetPasswordForEmail($("email").value, {
+    redirectTo: location.origin + location.pathname
+  });
+  $("authMsg").textContent = error?.message || "Password reset email requested.";
 }
 
 async function signOut() {
-    await db.auth.signOut();
+  await db.auth.signOut();
 }
 
 async function loadData() {
-    const { data: result, error } = await db
-        .from("user_data")
-        .select("data")
-        .eq("user_id", user.id)
-        .maybeSingle();
+  const { data: result, error } = await db
+    .from("user_data")
+    .select("data")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
-    if (error) {
-        alert("Could not load your data: " + error.message);
-        return;
-    }
+  if (error) {
+    alert("Could not load your data: " + error.message);
+    return;
+  }
 
-    if (result?.data) {
-        data = { ...data, ...result.data };
-    }
+  if (result?.data) {
+    data = { ...data, ...result.data };
+  }
 
-    renderAll();
+  renderAll();
 }
 
 async function save() {
-    const { error } = await db
-        .from("user_data")
-        .upsert({
-            user_id: user.id,
-            data,
-            updated_at: new Date().toISOString()
-        });
+  const { error } = await db
+    .from("user_data")
+    .upsert({
+      user_id: user.id,
+      data,
+      updated_at: new Date().toISOString()
+    });
 
-    if (error) {
-        alert("Save failed: " + error.message);
-    }
+  if (error) alert("Save failed: " + error.message);
 }
 
 function renderAll() {
-    renderHabits();
-    renderMeals();
-    renderProfile();
+  renderHabits();
+  renderMeals();
+  renderProfile();
+  $("homeName").textContent = data.name || "G";
+  $("dailyQuote").textContent = quotes[Math.floor(Math.random() * quotes.length)];
 }
 
 function renderHabits() {
-    const completed = data.done[today()] || [];
+  const completed = data.done[today()] || [];
+  const total = data.habits.length;
+  const rankInfo = getRankInfo(completed.length, total);
 
-    $("habitList").innerHTML = data.habits.map((habit, index) => `
-        <div class="habit">
-            <span>${esc(habit)}</span>
-            <input
-                style="width:auto"
-                type="checkbox"
-                ${completed.includes(index) ? "checked" : ""}
-                onchange="toggleHabit(${index}, this.checked)"
-            >
-        </div>
-    `).join("");
+  $("habitList").innerHTML = data.habits.map((habit, index) => `
+    <div class="habit">
+      <span>${esc(habit)}</span>
+      <input style="width:auto" type="checkbox"
+        ${completed.includes(index) ? "checked" : ""}
+        onchange="toggleHabit(${index}, this.checked)">
+    </div>
+  `).join("") || "<p class='muted'>No habits yet.</p>";
 
-    $("habitManage").innerHTML = data.habits.map((habit, index) => `
-        <div class="habit">
-            <span>${esc(habit)}</span>
-            <button class="danger" onclick="removeHabit(${index})">Delete</button>
-        </div>
-    `).join("");
+  $("habitManage").innerHTML = data.habits.map((habit, index) => `
+    <div class="habit">
+      <span>${esc(habit)}</span>
+      <button class="danger" onclick="removeHabit(${index})">Delete</button>
+    </div>
+  `).join("");
 
-    $("doneCount").textContent = completed.length;
+  $("doneCount").textContent = completed.length;
+  $("progress").textContent = Math.round(completed.length / Math.max(1, total) * 100) + "%";
+  $("rank").textContent = rankInfo.name;
 
-    $("progress").textContent =
-        Math.round(completed.length / Math.max(1, data.habits.length) * 100) + "%";
-
-    $("rank").textContent =
-        completed.length === data.habits.length && completed.length
-            ? "DISCIPLINED"
-            : "STARTER";
+  const badge = $("rankBadge");
+  badge.className = "rank-badge " + rankInfo.cls;
+  badge.innerHTML = rankInfo.icon + " RANK: " + rankInfo.name;
 }
 
 async function toggleHabit(index, checked) {
-    let completed = data.done[today()] || [];
+  let completed = data.done[today()] || [];
+  data.done[today()] = checked
+    ? [...new Set([...completed, index])]
+    : completed.filter(item => item !== index);
 
-    data.done[today()] = checked
-        ? [...new Set([...completed, index])]
-        : completed.filter(item => item !== index);
-
-    renderHabits();
-    await save();
+  renderHabits();
+  await save();
 }
 
 async function addHabit() {
-    const value = $("newHabit").value.trim();
-
-    if (!value) return;
-
-    data.habits.push(value);
-    $("newHabit").value = "";
-
-    renderHabits();
-    await save();
+  const value = $("newHabit").value.trim();
+  if (!value) return;
+  data.habits.push(value);
+  $("newHabit").value = "";
+  renderHabits();
+  await save();
 }
 
 async function removeHabit(index) {
-    data.habits.splice(index, 1);
-
-    renderHabits();
-    await save();
+  data.habits.splice(index, 1);
+  renderHabits();
+  await save();
 }
 
 async function addMeal() {
-    const name = $("mealName").value.trim();
+  const name = $("mealName").value.trim();
+  if (!name) return;
 
-    if (!name) return;
+  data.meals.unshift({
+    name,
+    note: $("mealNote").value,
+    created_at: new Date().toISOString()
+  });
 
-    data.meals.unshift({
-        name,
-        note: $("mealNote").value,
-        created_at: new Date().toISOString()
-    });
-
-    $("mealName").value = "";
-    $("mealNote").value = "";
-
-    await save();
-    renderMeals();
+  $("mealName").value = "";
+  $("mealNote").value = "";
+  await save();
+  renderMeals();
 }
 
 function renderMeals() {
-    $("meals").innerHTML = (data.meals || []).map(meal => `
-        <div class="habit">
-            <span>
-                <b>${esc(meal.name)}</b><br>
-                <small>${esc(meal.note)}</small>
-            </span>
-        </div>
-    `).join("") || "No meals yet.";
+  $("meals").innerHTML = (data.meals || []).map(meal => `
+    <div class="habit">
+      <span>
+        <b>${esc(meal.name)}</b><br>
+        <small class="muted">${esc(meal.note)}</small>
+      </span>
+    </div>
+  `).join("") || "<p class='muted'>No meals yet.</p>";
 }
 
 function renderProfile() {
-    $("displayName").value = data.name || "";
-    $("bio").value = data.bio || "";
-
-    $("avatarPreview").src = data.avatar_url ||
-        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23333'/%3E%3Ctext x='50%25' y='55%25' fill='white' text-anchor='middle' font-size='30'%3E%2B%3C/text%3E%3C/svg%3E";
-
-    $("profileEmail").textContent = user?.email || "";
+  $("displayName").value = data.name || "";
+  $("bio").value = data.bio || "";
+  $("avatarPreview").src = data.avatar_url ||
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23333'/%3E%3Ctext x='50%25' y='55%25' fill='white' text-anchor='middle' font-size='30'%3E%2B%3C/text%3E%3C/svg%3E";
+  $("profileEmail").textContent = user?.email || "";
 }
 
 async function saveProfile() {
-    try {
-        const file = $("avatarFile").files[0];
+  try {
+    const file = $("avatarFile").files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) throw Error("Profile image limit: 5 MB.");
+      if (!file.type.startsWith("image/")) throw Error("Please choose an image.");
 
-        if (file) {
-            if (file.size > 5 * 1024 * 1024) {
-                throw Error("Profile image limit: 5 MB.");
-            }
+      const path = user.id + "/avatar-" + Date.now() + "." + fileExt(file);
+      const { error } = await db.storage.from("community-media").upload(path, file, {
+        upsert: true,
+        contentType: file.type
+      });
+      if (error) throw error;
 
-            if (!file.type.startsWith("image/")) {
-                throw Error("Please choose an image.");
-            }
-
-            const path = user.id + "/avatar-" + Date.now() + "." + fileExt(file);
-
-            const { error } = await db.storage
-                .from("community-media")
-                .upload(path, file, {
-                    upsert: true,
-                    contentType: file.type
-                });
-
-            if (error) throw error;
-
-            data.avatar_url = db.storage
-                .from("community-media")
-                .getPublicUrl(path).data.publicUrl;
-        }
-
-        $("avatarFile").value = "";
-
-        data.name = $("displayName").value.trim();
-        data.bio = $("bio").value.trim();
-
-        await save();
-        renderProfile();
-
-        alert("Profile saved.");
-
-    } catch (error) {
-        alert("Could not save profile: " + error.message);
+      data.avatar_url = db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
     }
+
+    $("avatarFile").value = "";
+    data.name = $("displayName").value.trim();
+    data.bio = $("bio").value.trim();
+
+    await save();
+    renderProfile();
+    $("homeName").textContent = data.name || "G";
+    alert("Profile saved.");
+  } catch (error) {
+    alert("Could not save profile: " + error.message);
+  }
 }
 
 async function uploadMedia(file) {
-    if (!file) {
-        return { url: null, type: null };
-    }
+  if (!file) return { url: null, type: null };
+  if (file.size > 25 * 1024 * 1024) throw Error("Media size limit: 25 MB.");
 
-    if (file.size > 25 * 1024 * 1024) {
-        throw Error("Media size limit: 25 MB.");
-    }
+  const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
+  if (!allowed.includes(file.type)) throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
 
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/gif",
-        "video/mp4",
-        "video/webm"
-    ];
+  const type = file.type.startsWith("video/") ? "video" : "image";
+  const path = user.id + "/feed-" + Date.now() + "." + fileExt(file);
 
-    if (!allowedTypes.includes(file.type)) {
-        throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
-    }
+  const { error } = await db.storage.from("community-media").upload(path, file, {
+    contentType: file.type
+  });
+  if (error) throw error;
 
-    const type = file.type.startsWith("video/") ? "video" : "image";
-    const path = user.id + "/feed-" + Date.now() + "." + fileExt(file);
-
-    const { error } = await db.storage
-        .from("community-media")
-        .upload(path, file, {
-            contentType: file.type
-        });
-
-    if (error) throw error;
-
-    return {
-        url: db.storage.from("community-media").getPublicUrl(path).data.publicUrl,
-        type
-    };
+  return {
+    url: db.storage.from("community-media").getPublicUrl(path).data.publicUrl,
+    type
+  };
 }
 
 async function publishPost() {
-    await createCommunityPost(
-        "post",
-        $("postText").value,
-        $("postMedia").files[0],
-        "postText",
-        "postMedia"
-    );
+  await createCommunityPost("post", $("postText").value, $("postMedia").files[0], "postText", "postMedia");
 }
 
 async function publishAdvice() {
-    await createCommunityPost(
-        "advice",
-        $("adviceText").value,
-        $("adviceMedia").files[0],
-        "adviceText",
-        "adviceMedia"
-    );
+  await createCommunityPost("advice", $("adviceText").value, $("adviceMedia").files[0], "adviceText", "adviceMedia");
 }
 
 async function createCommunityPost(kind, text, file, textId, fileId) {
-    try {
-        if (!text.trim() && !file) {
-            throw Error("Write a message or attach media first.");
-        }
+  try {
+    if (!text.trim() && !file) throw Error("Write a message or attach media first.");
 
-        const media = await uploadMedia(file);
+    const media = await uploadMedia(file);
 
-        const { error } = await db
-            .from("community_posts")
-            .insert({
-                user_id: user.id,
-                display_name: data.name || user.email.split("@")[0],
-                avatar_url: data.avatar_url || null,
-                post_type: kind,
-                content: text.trim(),
-                media_url: media.url,
-                media_type: media.type
-            });
+    const { error } = await db.from("community_posts").insert({
+      user_id: user.id,
+      display_name: data.name || user.email.split("@")[0],
+      avatar_url: data.avatar_url || null,
+      post_type: kind,
+      content: text.trim(),
+      media_url: media.url,
+      media_type: media.type
+    });
 
-        if (error) throw error;
+    if (error) throw error;
 
-        $(textId).value = "";
-        $(fileId).value = "";
-
-        await loadPosts(kind);
-
-    } catch (error) {
-        alert("Could not publish: " + error.message);
-    }
+    $(textId).value = "";
+    $(fileId).value = "";
+    await loadPosts(kind);
+  } catch (error) {
+    alert("Could not publish: " + error.message);
+  }
 }
 
 async function loadPosts(kind) {
-    const target = kind === "advice" ? "advicePosts" : "communityPosts";
+  const target = kind === "advice" ? "advicePosts" : "communityPosts";
+  $(target).textContent = "Loading...";
 
-    $(target).textContent = "Loading...";
+  const { data: rows, error } = await db
+    .from("community_posts")
+    .select("*")
+    .eq("post_type", kind)
+    .order("created_at", { ascending: false })
+    .limit(60);
 
-    const { data: rows, error } = await db
-        .from("community_posts")
-        .select("*")
-        .eq("post_type", kind)
-        .order("created_at", { ascending: false })
-        .limit(60);
+  if (error) {
+    $(target).textContent = "Could not load posts: " + error.message;
+    return;
+  }
 
-    if (error) {
-        $(target).textContent = "Could not load posts: " + error.message;
-        return;
-    }
+  $(target).innerHTML = (rows || []).map(post => postCard(post)).join("") || "No posts yet. Be the first to share.";
 
-    $(target).innerHTML =
-        (rows || []).map(post => postCard(post)).join("") ||
-        "No posts yet. Be the first to share.";
-
-    for (const post of rows || []) {
-        await loadComments(post.id);
-    }
+  for (const post of rows || []) {
+    await loadComments(post.id);
+  }
 }
 
 function postCard(post) {
-    const ownPost = post.user_id === user.id;
-
-    return `
-        <article class="post">
-            <div class="posthead">
-                <img
-                    class="avatar"
-                    src="${esc(post.avatar_url || "")}"
-                    onerror="this.style.visibility='hidden'"
-                    alt=""
-                >
-
-                <div>
-                    <b>${esc(post.display_name || "Member")}</b>
-                    <div class="muted">${new Date(post.created_at).toLocaleString()}</div>
-                </div>
-            </div>
-
-            <p>${esc(post.content)}</p>
-
-            ${mediaHtml(post.media_url, post.media_type)}
-
-            <div class="inline">
-                <input
-                    id="comment-${post.id}"
-                    maxlength="1000"
-                    placeholder="Write a comment..."
-                >
-
-                <button onclick="addComment('${post.id}')">Comment</button>
-
-                ${ownPost
-                    ? `<button class="danger" onclick="deletePost('${post.id}')">Delete</button>`
-                    : ""}
-            </div>
-
-            <div id="comments-${post.id}" class="muted">Loading comments...</div>
-        </article>
-    `;
+  const ownPost = post.user_id === user.id;
+  return `
+    <article class="post">
+      <div class="posthead">
+        <img class="avatar" src="${esc(post.avatar_url || "")}" onerror="this.style.visibility='hidden'" alt="">
+        <div>
+          <b>${esc(post.display_name || "Member")}</b>
+          <div class="muted">${new Date(post.created_at).toLocaleString()}</div>
+        </div>
+      </div>
+      <p>${esc(post.content)}</p>
+      ${mediaHtml(post.media_url, post.media_type)}
+      <div class="inline" style="margin-top:10px">
+        <input id="comment-${post.id}" maxlength="1000" placeholder="Write a comment...">
+        <button onclick="addComment('${post.id}')">Comment</button>
+        \( {ownPost ? `<button class="danger" onclick="deletePost(' \){post.id}')">Delete</button>` : ""}
+      </div>
+      <div id="comments-${post.id}" class="muted" style="margin-top:8px">Loading comments...</div>
+    </article>
+  `;
 }
 
 async function addComment(postId) {
-    const input = $("comment-" + postId);
-    const content = input.value.trim();
+  const input = $("comment-" + postId);
+  const content = input.value.trim();
+  if (!content) return;
 
-    if (!content) return;
+  const { error } = await db.from("post_comments").insert({
+    post_id: postId,
+    user_id: user.id,
+    display_name: data.name || user.email.split("@")[0],
+    content
+  });
 
-    const { error } = await db
-        .from("post_comments")
-        .insert({
-            post_id: postId,
-            user_id: user.id,
-            display_name: data.name || user.email.split("@")[0],
-            content
-        });
+  if (error) {
+    alert("Comment failed: " + error.message);
+    return;
+  }
 
-    if (error) {
-        alert("Comment failed: " + error.message);
-        return;
-    }
-
-    input.value = "";
-    await loadComments(postId);
+  input.value = "";
+  await loadComments(postId);
 }
 
 async function loadComments(postId) {
-    const box = $("comments-" + postId);
+  const box = $("comments-" + postId);
+  if (!box) return;
 
-    if (!box) return;
+  const { data: rows, error } = await db
+    .from("post_comments")
+    .select("*")
+    .eq("post_id", postId)
+    .order("created_at", { ascending: true })
+    .limit(40);
 
-    const { data: rows, error } = await db
-        .from("post_comments")
-        .select("*")
-        .eq("post_id", postId)
-        .order("created_at", { ascending: true })
-        .limit(40);
+  if (error) {
+    box.textContent = "Could not load comments.";
+    return;
+  }
 
-    if (error) {
-        box.textContent = "Could not load comments.";
-        return;
-    }
-
-    box.innerHTML = (rows || []).map(comment => `
-        <div class="comment">
-            <b>${esc(comment.display_name || "Member")}</b>
-            <div>${esc(comment.content)}</div>
-            <small class="muted">${new Date(comment.created_at).toLocaleString()}</small>
-        </div>
-    `).join("") || "No comments yet.";
+  box.innerHTML = (rows || []).map(c => `
+    <div class="comment">
+      <b>${esc(c.display_name || "Member")}</b>
+      <div>${esc(c.content)}</div>
+      <small class="muted">${new Date(c.created_at).toLocaleString()}</small>
+    </div>
+  `).join("") || "No comments yet.";
 }
 
 async function deletePost(id) {
-    if (!confirm("Delete this post?")) return;
-
-    const { error } = await db
-        .from("community_posts")
-        .delete()
-        .eq("id", id);
-
-    if (error) {
-        alert(error.message);
-        return;
-    }
-
+  if (!confirm("Delete this post?")) return;
+  const { error } = await db.from("community_posts").delete().eq("id", id);
+  if (error) alert(error.message);
+  else {
     await loadPosts("post");
     await loadPosts("advice");
+  }
 }
 
 async function sendMessage() {
-    try {
-        const text = $("messageText").value.trim();
-        const file = $("chatImage").files[0];
+  try {
+    const text = $("messageText").value.trim();
+    const file = $("chatImage").files[0];
+    if (!text && !file) return;
 
-        if (!text && !file) return;
+    const media = await uploadMedia(file);
+    if (media.type === "video") throw Error("Chat attachments currently support images only.");
 
-        const media = await uploadMedia(file);
+    const { error } = await db.from("community_messages").insert({
+      user_id: user.id,
+      display_name: data.name || user.email.split("@")[0],
+      message: text,
+      image_url: media.url
+    });
 
-        if (media.type === "video") {
-            throw Error("Chat attachments currently support images only.");
-        }
+    if (error) throw error;
 
-        const { error } = await db
-            .from("community_messages")
-            .insert({
-                user_id: user.id,
-                display_name: data.name || user.email.split("@")[0],
-                message: text,
-                image_url: media.url
-            });
-
-        if (error) throw error;
-
-        $("messageText").value = "";
-        $("chatImage").value = "";
-
-        await loadMessages();
-
-    } catch (error) {
-        alert("Message failed: " + error.message);
-    }
+    $("messageText").value = "";
+    $("chatImage").value = "";
+    await loadMessages();
+  } catch (error) {
+    alert("Message failed: " + error.message);
+  }
 }
 
 async function loadMessages() {
-    $("chatStatus").textContent = "Loading...";
+  $("chatStatus").textContent = "Loading...";
 
-    const { data: rows, error } = await db
-        .from("community_messages")
-        .select("*")
-        .order("created_at", { ascending: true })
-        .limit(100);
+  const { data: rows, error } = await db
+    .from("community_messages")
+    .select("*")
+    .order("created_at", { ascending: true })
+    .limit(100);
 
-    if (error) {
-        $("chatStatus").textContent = error.message;
-        return;
-    }
+  if (error) {
+    $("chatStatus").textContent = error.message;
+    return;
+  }
 
-    $("chatStatus").textContent = "";
+  $("chatStatus").textContent = "";
+  $("messages").innerHTML = (rows || []).map(m => `
+    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+      <b>${esc(m.display_name || "Member")}</b>
+      <div>${esc(m.message)}</div>
+      \( {m.image_url ? `<img class="media" src=" \){esc(m.image_url)}" alt="Shared image">` : ""}
+      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+      \( {m.user_id === user.id ? `<button class="danger" onclick="deleteMessage(' \){m.id}')">Delete</button>` : ""}
+    </div>
+  `).join("") || "No messages yet.";
 
-    $("messages").innerHTML = (rows || []).map(message => `
-        <div class="msg ${message.user_id === user.id ? "mine" : ""}">
-            <b>${esc(message.display_name || "Member")}</b>
-
-            <div>${esc(message.message)}</div>
-
-            ${message.image_url
-                ? `<img class="media" src="${esc(message.image_url)}" alt="Shared image">`
-                : ""}
-
-            <small class="muted">${new Date(message.created_at).toLocaleString()}</small>
-
-            ${message.user_id === user.id
-                ? `<button class="danger" onclick="deleteMessage('${message.id}')">Delete</button>`
-                : ""}
-        </div>
-    `).join("") || "No messages yet.";
-
-    $("messages").scrollTop = $("messages").scrollHeight;
+  $("messages").scrollTop = $("messages").scrollHeight;
 }
 
 async function deleteMessage(id) {
-    if (!confirm("Delete this message?")) return;
-
-    const { error } = await db
-        .from("community_messages")
-        .delete()
-        .eq("id", id);
-
-    if (error) {
-        alert(error.message);
-    } else {
-        await loadMessages();
-    }
+  if (!confirm("Delete this message?")) return;
+  const { error } = await db.from("community_messages").delete().eq("id", id);
+  if (error) alert(error.message);
+  else await loadMessages();
 }
 
 db.auth.onAuthStateChange(async (_, session) => {
-    user = session?.user || null;
-
-    $("auth").classList.toggle("hidden", !!user);
-    $("app").classList.toggle("hidden", !user);
-
-    if (user) {
-        await loadData();
-    }
+  user = session?.user || null;
+  $("auth").classList.toggle("hidden", !!user);
+  $("app").classList.toggle("hidden", !user);
+  if (user) await loadData();
 });
 </script>
-
 </body>
 </html>
