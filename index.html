@@ -2,864 +2,601 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>MR.GIIBYE</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0a0a0a; color: #fff; min-height: 100vh; }
-
-    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .login-box { width: 100%; max-width: 400px; background: #111; border: 1px solid #222; border-radius: 20px; padding: 36px 26px; text-align: center; }
-    .login-box h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
-    .login-box .sub { color: #777; font-size: 12px; letter-spacing: 2px; margin-bottom: 26px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tabs button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; background: #1a1a1a; color: #888; }
-    .tabs button.active { background: #fff; color: #000; }
-    .login-box input { width: 100%; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; border: 1px solid #333; background: #0d0d0d; color: #fff; font-size: 15px; outline: none; }
-    .btn-main { width: 100%; padding: 14px; border-radius: 12px; border: none; background: #fff; color: #000; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 6px; }
-    .btn-second { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #333; background: transparent; color: #888; font-size: 14px; cursor: pointer; margin-top: 10px; }
-    .msg { margin-top: 14px; font-size: 13px; min-height: 18px; }
-
-    #app { display: none; min-height: 100vh; }
-    .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 220px; background: #0d0d0d; border-right: 1px solid #1a1a1a; padding: 24px 16px; display: flex; flex-direction: column; z-index: 50; }
-    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; padding-left: 4px; }
-    .logo-icon { width: 34px; height: 34px; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #000; font-size: 13px; }
-    .logo-text { font-size: 14px; font-weight: 700; }
-    .logo-text span { display: block; font-size: 10px; color: #666; font-weight: 500; }
-    .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; color: #777; cursor: pointer; margin-bottom: 4px; font-size: 14px; }
-    .nav-item.active, .nav-item:hover { background: #1f1f1f; color: #fff; }
-    .logout { margin-top: auto; padding: 11px 12px; border-radius: 11px; color: #555; cursor: pointer; font-size: 14px; }
-    .logout:hover { color: #ff6b6b; }
-
-    .main { margin-left: 220px; min-height: 100vh; padding: 28px 32px; background: #0a0a0a; }
-    .page { display: none; max-width: 820px; }
-    .page.active { display: block; }
-    .welcome h1 { font-size: 30px; font-weight: 700; line-height: 1.25; }
-    .welcome p { color: #777; margin-top: 4px; font-size: 14px; }
-
-    .rank-badge { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 6px 14px; border-radius: 30px; font-size: 12px; font-weight: 700; }
-    .rank-rookie { background: #1a1a1a; border: 1px solid #444; color: #aaa; }
-    .rank-beginner { background: #0d2137; border: 1px solid #1e90ff; color: #1e90ff; }
-    .rank-disciplined { background: #0d2a1a; border: 1px solid #2ecc71; color: #2ecc71; }
-    .rank-elite { background: #1a0d2e; border: 1px solid #9b59b6; color: #9b59b6; }
-    .rank-legend { background: #2a2200; border: 1px solid #f1c40f; color: #f1c40f; }
-    .rank-stayhard { background: #2a0000; border: 1px solid #e74c3c; color: #e74c3c; }
-
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0; }
-    .stat-card { background: #141414; border: 1px solid #222; border-radius: 14px; padding: 16px; }
-    .stat-card .label { font-size: 12px; color: #777; margin-bottom: 6px; }
-    .stat-card .value { font-size: 22px; font-weight: 700; }
-    .progress-bar { height: 4px; background: #222; border-radius: 4px; margin-top: 8px; overflow: hidden; }
-    .progress-bar div { height: 100%; background: #fff; transition: width 0.3s; }
-
-    .section { background: #141414; border: 1px solid #222; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
-    .section h2 { font-size: 16px; margin-bottom: 12px; }
-    .habit-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #0d0d0d; border-radius: 11px; margin-bottom: 6px; cursor: pointer; }
-    .habit-item.done { opacity: 0.45; }
-    .habit-check { width: 20px; height: 20px; border: 2px solid #444; border-radius: 50%; flex-shrink: 0; }
-    .habit-item.done .habit-check { background: #fff; border-color: #fff; }
-
-    .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 12px; color: #777; margin-bottom: 4px; }
-    .form-group input, .form-group textarea, .form-group select {
-      width: 100%; padding: 12px 14px; border-radius: 11px; border: 1px solid #333; background: #0d0d0d; color: #fff; font-size: 14px; outline: none;
-    }
-    .form-group textarea { min-height: 80px; resize: vertical; }
-    .btn-primary { padding: 11px 20px; border-radius: 11px; border: none; background: #fff; color: #000; font-weight: 700; cursor: pointer; font-size: 14px; }
-    .btn-danger { padding: 10px 16px; border-radius: 11px; border: 1px solid #333; background: transparent; color: #ff6b6b; cursor: pointer; margin-top: 8px; font-size: 13px; }
-
-    .avatar { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid #333; }
-    .avatar-placeholder { width: 90px; height: 90px; border-radius: 50%; background: #1a1a1a; border: 3px solid #333; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #555; }
-    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .gallery img, .gallery video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #111; }
-
-    .post-box { background: #0d0d0d; border: 1px solid #222; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-    .post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .post-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #222; flex-shrink: 0; }
-    .post-user { font-weight: 600; font-size: 14px; }
-    .post-time { font-size: 11px; color: #666; }
-    .post-content { font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .post-media { width: 100%; max-height: 320px; object-fit: contain; border-radius: 10px; margin-top: 10px; background: #111; }
-    .post-type { font-size: 11px; color: #f1c40f; margin-bottom: 4px; font-weight: 600; }
-
-    .chat-container { display: flex; flex-direction: column; height: calc(100vh - 160px); }
-    .chat-messages { flex: 1; overflow-y: auto; padding: 10px 0; display: flex; flex-direction: column; gap: 10px; }
-    .chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
-    .chat-bubble.me { background: #fff; color: #000; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .chat-bubble.other { background: #1a1a1a; color: #eee; align-self: flex-start; border-bottom-left-radius: 4px; }
-    .chat-meta { font-size: 11px; color: #888; margin-bottom: 2px; }
-    .chat-input-row { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid #222; }
-    .chat-input-row input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid #333; background: #0d0d0d; color: #fff; font-size: 14px; outline: none; }
-    .chat-input-row button { padding: 0 18px; border-radius: 12px; border: none; background: #fff; color: #000; font-weight: 700; cursor: pointer; }
-
-    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #111; border-top: 1px solid #222; padding: 8px 0 16px; justify-content: space-around; z-index: 100; }
-    .mobile-nav button { background: none; border: none; color: #666; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
-    .mobile-nav button.active { color: #fff; }
-
-    @media (max-width: 900px) {
-      .sidebar { display: none; }
-      .main { margin-left: 0; padding: 18px 14px 90px; }
-      .stats-row { grid-template-columns: 1fr; }
-      .welcome h1 { font-size: 24px; }
-      .mobile-nav { display: flex; }
-      .chat-container { height: calc(100vh - 200px); }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MR.GIIBYE FITNESS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#080808;color:#fff;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at top,#222,#080808 70%)}
+.login-box{width:100%;max-width:400px;background:#111;border:1px solid #333;border-radius:22px;padding:32px 24px;text-align:center}
+.login-logo,.logo-icon{background:#000;border:1px solid #555;border-radius:12px;display:grid;place-items:center;font-weight:900}
+.login-logo{width:68px;height:68px;margin:0 auto 16px;font-size:25px}
+.login-box h1{font-size:27px}
+.sub{font-size:11px;color:#888;letter-spacing:3px;margin:8px 0 24px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:12px;border:0;border-radius:10px;background:#222;color:#888}
+.tabs button.active{background:#fff;color:#000}
+.login-box input,.field input,.field textarea,.field select{width:100%;padding:13px;margin-bottom:10px;border:1px solid #333;border-radius:10px;background:#0b0b0b;color:#fff;outline:none}
+.btn-main,.primary{background:#fff;color:#000;border:1px solid #fff;border-radius:10px;padding:13px 18px;font-weight:bold}
+.btn-main{width:100%}
+.secondary,.danger{background:#171717;color:#fff;border:1px solid #444;border-radius:10px;padding:11px 16px}
+.btn-second{width:100%;margin-top:10px}
+.msg{font-size:13px;color:#aaa;margin-top:12px;min-height:18px}
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:225px;background:#0d0d0d;border-right:1px solid #222;padding:22px 14px;display:flex;flex-direction:column;z-index:10}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:30px}
+.logo-icon{width:42px;height:42px}
+.logo-text{font-size:15px;font-weight:bold}
+.logo-text span{display:block;font-size:10px;color:#777;margin-top:4px}
+.nav-item,.logout{padding:13px;border-radius:10px;color:#888;cursor:pointer;margin-bottom:5px;font-size:14px}
+.nav-item:hover,.nav-item.active{background:#222;color:#fff}
+.nav-item.active{border-left:3px solid white}
+.logout{margin-top:auto}
+.main{margin-left:225px;padding:28px 32px;min-height:100vh}
+.page{display:none;max-width:900px}
+.page.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.welcome h1{font-size:30px}
+.welcome p{color:#777;margin:7px 0 18px;font-size:14px}
+.rank-badge{display:inline-block;padding:8px 15px;border:1px solid #555;background:#171717;border-radius:25px;font-size:12px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.stat-card,.section,.post-box{background:#121212;border:1px solid #292929;border-radius:15px;padding:17px;margin-bottom:14px}
+.stat-card .label{font-size:12px;color:#888;margin-bottom:8px}
+.stat-card .value{font-size:23px;font-weight:bold}
+.progress-bar{height:5px;background:#333;margin-top:10px;border-radius:5px;overflow:hidden}
+.progress-bar div{height:100%;background:#fff}
+.section h2{font-size:16px;margin-bottom:14px}
+.habit-item{display:flex;align-items:center;gap:12px;padding:13px;background:#0b0b0b;border-radius:10px;margin-bottom:8px;cursor:pointer}
+.habit-item.done{opacity:.5}
+.habit-check{width:20px;height:20px;border:2px solid #777;border-radius:50%;flex-shrink:0}
+.habit-item.done .habit-check{background:white;border-color:white}
+.field{margin-bottom:12px}
+.field label{display:block;color:#888;font-size:12px;margin-bottom:5px}
+.field textarea{min-height:80px;resize:vertical}
+.field input[type=file]{padding:9px}
+.quote-box{background:#171717;border:1px solid #333;border-radius:12px;padding:18px;color:#ccc;margin:18px 0;font-style:italic}
+.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid white}
+.avatar-placeholder,.post-avatar{width:42px;height:42px;border-radius:50%;background:#292929;display:grid;place-items:center}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.gallery img,.gallery video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.post-box{background:#0e0e0e}
+.post-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post-user{font-weight:bold;font-size:14px}
+.post-time,.small{font-size:11px;color:#777;margin-top:4px}
+.post-content{white-space:pre-wrap;line-height:1.5;font-size:14px;margin:10px 0}
+.post-media{width:100%;max-height:350px;object-fit:contain;border-radius:10px;margin-top:10px;background:#000}
+.post-type{font-size:12px;color:#aaa}
+.comment{padding:9px 0;border-top:1px solid #292929;font-size:13px}
+.comment-form{display:flex;gap:8px;margin-top:10px}
+.comment-form input{min-width:0;flex:1}
+.comment-form input,.chat-input-row input{padding:11px;background:#080808;color:white;border:1px solid #333;border-radius:10px}
+.chat-container{height:calc(100vh - 210px);display:flex;flex-direction:column}
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:10px 0}
+.chat-bubble{max-width:80%;padding:11px 14px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.chat-bubble.me{align-self:flex-end;background:white;color:black}
+.chat-bubble.other{align-self:flex-start;background:#222;color:white}
+.chat-meta{font-size:10px;opacity:.65;margin-bottom:4px}
+.chat-input-row{display:flex;gap:8px;border-top:1px solid #333;padding-top:12px}
+.chat-input-row input{flex:1;min-width:0}
+.mobile-nav{display:none}
+@media(max-width:850px){
+.sidebar{display:none}.main{margin:0;padding:20px 13px 90px}
+.stats-row{grid-template-columns:1fr}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:#101010;border-top:1px solid #333;padding:12px 2px;z-index:20}
+.mobile-nav button{background:none;border:0;color:#777;font-size:11px}
+.mobile-nav button.active{color:white}
+.chat-container{height:calc(100vh - 230px)}
+}
+</style>
 </head>
 <body>
 
-  <div id="loginScreen">
-    <div class="login-box">
-      <h1>MR.GIIBYE</h1>
-      <div class="sub">DISCIPLINE · FOCUS · WEALTH</div>
-      <div class="tabs">
-        <button id="tabLogin" class="active" onclick="switchAuth('login')">Login</button>
-        <button id="tabSignup" onclick="switchAuth('signup')">Sign Up</button>
-      </div>
-      <input type="email" id="email" placeholder="Email" autocomplete="email" />
-      <input type="password" id="password" placeholder="Password" autocomplete="current-password" />
-      <button class="btn-main" id="authBtn" onclick="handleAuth()">Login</button>
-      <button class="btn-second" onclick="resetPassword()">Reset Password</button>
-      <div class="msg" id="authMsg"></div>
-    </div>
+<div id="loginScreen">
+ <div class="login-box">
+  <div class="login-logo">MG</div>
+  <h1>MR.GIIBYE</h1>
+  <div class="sub">DISCIPLINE · FOCUS · WEALTH</div>
+  <div class="tabs">
+   <button id="tabLogin" class="active" onclick="switchAuth('login')">Login</button>
+   <button id="tabSignup" onclick="switchAuth('signup')">Sign Up</button>
   </div>
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button class="btn-main" id="authBtn" onclick="handleAuth()">Login</button>
+  <button class="secondary btn-second" onclick="resetPassword()">Reset Password</button>
+  <div class="msg" id="authMsg"></div>
+ </div>
+</div>
 
-  <div id="app">
-    <div class="sidebar">
-      <div class="logo">
-        <div class="logo-icon">MG</div>
-        <div class="logo-text">MR.GIIBYE<span>FITNESS</span></div>
-      </div>
-      <div class="nav-item active" onclick="showPage('home', this)">🏠 Home</div>
-      <div class="nav-item" onclick="showPage('advice', this)">💡 Advice</div>
-      <div class="nav-item" onclick="showPage('chat', this)">💬 Chat</div>
-      <div class="nav-item" onclick="showPage('stats', this)">📊 Stats</div>
-      <div class="nav-item" onclick="showPage('meal', this)">🍽 Meal</div>
-      <div class="nav-item" onclick="showPage('profile', this)">👤 Profile</div>
-      <div class="logout" onclick="logout()">Logout</div>
+<div id="app">
+ <aside class="sidebar">
+  <div class="logo"><div class="logo-icon">MG</div><div class="logo-text">MR.GIIBYE<span>STAY HARD</span></div></div>
+  <div class="nav-item active" onclick="showPage('home',this)">Home</div>
+  <div class="nav-item" onclick="showPage('advice',this)">Advice Feed</div>
+  <div class="nav-item" onclick="showPage('chat',this)">Community Chat</div>
+  <div class="nav-item" onclick="showPage('friends',this)">Friends</div>
+  <div class="nav-item" onclick="showPage('stats',this)">Stats</div>
+  <div class="nav-item" onclick="showPage('meal',this)">Meal Journal</div>
+  <div class="nav-item" onclick="showPage('profile',this)">Profile</div>
+  <div class="logout" onclick="logout()">Logout</div>
+ </aside>
+
+ <main class="main">
+  <section id="home" class="page active">
+   <div class="welcome"><h1>Welcome back,<br><span id="userName">G!</span></h1><p>Keep going. Build a better you.</p><div class="rank-badge" id="rankBadge">RANK: ROOKIE</div></div>
+   <div class="quote-box" id="dailyQuote">Stay hard.</div>
+   <div class="stats-row">
+    <div class="stat-card"><div class="label">Today's Goal</div><div class="value" id="todayGoal">0 / 4</div></div>
+    <div class="stat-card"><div class="label">Streak</div><div class="value" id="streak">0 days</div></div>
+    <div class="stat-card"><div class="label">Progress</div><div class="value" id="progressPercent">0%</div><div class="progress-bar"><div id="progressBar" style="width:0%"></div></div></div>
+   </div>
+   <div class="section"><h2>Your Habits</h2><div id="habitsList"></div></div>
+  </section>
+
+  <section id="advice" class="page">
+   <div class="welcome"><h1>Advice Feed</h1><p>Share your thoughts with the community.</p></div>
+   <div class="section">
+    <div class="field"><label>Post type</label><select id="postType"><option value="advice">Advice</option><option value="motivation">Motivation</option><option value="progress">Progress</option><option value="question">Question</option></select></div>
+    <div class="field"><textarea id="postText" placeholder="Write something..."></textarea></div>
+    <div class="field"><label>Picture or video</label><input id="postMedia" type="file" accept="image/*,video/*"></div>
+    <button class="primary" onclick="createPost()">Publish Post</button>
+   </div>
+   <div id="feedList"></div>
+  </section>
+
+  <section id="chat" class="page">
+   <div class="welcome"><h1>Community Chat</h1><p>Talk with the community.</p></div>
+   <div class="section">
+    <div class="chat-container">
+     <div id="chatMessages" class="chat-messages"></div>
+     <div class="chat-input-row"><input id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Send</button></div>
     </div>
+   </div>
+  </section>
 
-    <div class="main">
-      <div id="home" class="page active">
-        <div class="welcome">
-          <h1>Welcome back,<br><span id="userName">G!</span></h1>
-          <p>Keep going. Build a better you.</p>
-          <div class="rank-badge rank-rookie" id="rankBadge">🏅 RANK: ROOKIE</div>
-        </div>
-        <div class="stats-row">
-          <div class="stat-card"><div class="label">Today's Goal</div><div class="value" id="todayGoal">0 / 4</div></div>
-          <div class="stat-card"><div class="label">Streak</div><div class="value" id="streak">0 days</div></div>
-          <div class="stat-card"><div class="label">Progress</div><div class="value" id="progressPercent">0%</div><div class="progress-bar"><div id="progressBar" style="width:0%"></div></div></div>
-        </div>
-        <div class="section"><h2>Your Habits</h2><div id="habitsList"></div></div>
-      </div>
+  <section id="friends" class="page">
+   <div class="welcome"><h1>Friends</h1><p>Connect with community members.</p></div>
+   <div class="section">
+    <h2>Find Members</h2>
+    <div class="field"><input id="memberSearch" placeholder="Search display name"></div>
+    <button class="primary" onclick="searchMembers()">Search</button>
+    <div id="memberResults"></div>
+   </div>
+   <div class="section"><h2>Friend Requests</h2><div id="friendRequests"></div></div>
+   <div class="section"><h2>My Friends</h2><div id="friendsList"></div></div>
+  </section>
 
-      <div id="advice" class="page">
-        <div class="welcome"><h1>Advice Feed</h1><p>Share mindset, tips, pictures & videos.</p></div>
-        <div class="section">
-          <div class="form-group">
-            <select id="postType">
-              <option value="advice">💡 Advice</option>
-              <option value="motivation">🔥 Motivation</option>
-              <option value="progress">📈 Progress</option>
-              <option value="question">❓ Question</option>
-            </select>
-          </div>
-          <div class="form-group"><textarea id="postText" placeholder="Write your advice or thought..."></textarea></div>
-          <div class="form-group"><label>Picture or Video (optional)</label><input type="file" id="postMedia" accept="image/*,video/*" /></div>
-          <button class="btn-primary" onclick="createPost()">Post</button>
-        </div>
-        <div id="feedList"></div>
-      </div>
+  <section id="stats" class="page">
+   <div class="welcome"><h1>Your Statistics</h1><p>Track your progress.</p></div>
+   <div class="stats-row">
+    <div class="stat-card"><div class="label">Completion</div><div class="value" id="statsPercent">0%</div></div>
+    <div class="stat-card"><div class="label">Completed Days</div><div class="value" id="completedDays">0</div></div>
+    <div class="stat-card"><div class="label">Current Rank</div><div class="value" id="statsRank">ROOKIE</div></div>
+   </div>
+   <div class="section"><h2>Habits Overview</h2><div id="statsHabits"></div></div>
+  </section>
 
-      <div id="chat" class="page">
-        <div class="welcome"><h1>Community Chat</h1><p>Talk with the community.</p></div>
-        <div class="section" style="padding:14px;">
-          <div class="chat-container">
-            <div class="chat-messages" id="chatMessages"></div>
-            <div class="chat-input-row">
-              <input type="text" id="chatInput" maxlength="1000" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChat()" />
-              <button onclick="sendChat()">Send</button>
-            </div>
-          </div>
-        </div>
-      </div>
+  <section id="meal" class="page">
+   <div class="welcome"><h1>Meal Journal</h1></div>
+   <div class="section">
+    <div class="field"><label>Meal name</label><input id="mealName"></div>
+    <div class="field"><label>Notes</label><textarea id="mealNotes"></textarea></div>
+    <button class="primary" onclick="saveMeal()">Save Meal</button>
+   </div>
+   <div class="section"><h2>Journal</h2><div id="mealList">No notes yet.</div></div>
+  </section>
 
-      <div id="stats" class="page">
-        <div class="welcome"><h1>Your Statistics</h1></div>
-        <div class="stats-row">
-          <div class="stat-card"><div class="label">Completion</div><div class="value" id="statsPercent">0%</div></div>
-          <div class="stat-card"><div class="label">Completed days</div><div class="value" id="completedDays">0</div></div>
-          <div class="stat-card"><div class="label">Rank</div><div class="value" id="statsRank" style="font-size:16px">ROOKIE</div></div>
-        </div>
-        <div class="section"><h2>Habits</h2><div id="statsHabits"></div></div>
-      </div>
-
-      <div id="meal" class="page">
-        <div class="welcome"><h1>Meal Journal</h1></div>
-        <div class="section">
-          <div class="form-group"><label>Meal name</label><input type="text" id="mealName" maxlength="100" /></div>
-          <div class="form-group"><label>Notes</label><textarea id="mealNotes" maxlength="1000"></textarea></div>
-          <button class="btn-primary" onclick="saveMeal()">Save</button>
-        </div>
-        <div class="section"><h2>Journal</h2><div id="mealList" style="color:#777">No notes yet.</div></div>
-      </div>
-
-      <div id="profile" class="page">
-        <div class="welcome"><h1>Profile</h1></div>
-        <div class="section">
-          <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
-            <div id="avatarBox"><div class="avatar-placeholder">👤</div></div>
-            <div>
-              <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" onchange="uploadAvatar(event)" />
-              <div style="font-size:12px;color:#666;margin-top:6px">Change avatar</div>
-            </div>
-          </div>
-          <div class="form-group"><label>Email</label><input type="text" id="profileEmail" disabled /></div>
-          <div class="form-group"><label>Display name</label><input type="text" id="displayName" maxlength="40" /></div>
-          <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
-        </div>
-        <div class="section">
-          <h2>My Gallery (Photos & Videos)</h2>
-          <div class="form-group"><input type="file" id="galleryInput" accept="image/*,video/mp4,video/webm" onchange="addToGallery(event)" /></div>
-          <div class="gallery" id="gallery"></div>
-        </div>
-        <button class="btn-danger" onclick="logout()">Logout</button>
-      </div>
+  <section id="profile" class="page">
+   <div class="welcome"><h1>Profile</h1></div>
+   <div class="section">
+    <div style="display:flex;align-items:center;gap:15px;margin-bottom:18px">
+     <div id="avatarBox"><div class="avatar-placeholder">MG</div></div>
+     <div><input type="file" id="avatarInput" accept="image/*" onchange="uploadAvatar(event)"><div class="small">Change avatar</div></div>
     </div>
-
-    <div class="mobile-nav">
-      <button class="active" onclick="showPageMobile('home', this)">Home</button>
-      <button onclick="showPageMobile('advice', this)">Advice</button>
-      <button onclick="showPageMobile('chat', this)">Chat</button>
-      <button onclick="showPageMobile('stats', this)">Stats</button>
-      <button onclick="showPageMobile('profile', this)">Profile</button>
-    </div>
-  </div>
-
-  <script>
-    // ===== SUPABASE =====
-    const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    let currentUser = null;
-    let authMode = "login";
-
-    // ===== DATA =====
-    const defaultData = {
-      habits: [
-        { id: 1, name: "Drink enough water", icon: "💧", done: false },
-        { id: 2, name: "Get enough sleep", icon: "😴", done: false },
-        { id: 3, name: "Move your body", icon: "💪", done: false },
-        { id: 4, name: "Learn something new", icon: "📚", done: false }
-      ],
-      streak: 0,
-      completedDays: 0,
-      lastCompletedDate: null,
-      todayDate: null,
-      meals: [],
-      displayName: "",
-      avatar: null,
-      posts: [],
-      chat: [],
-      gallery: []
-    };
-
-    let appData = structuredClone(defaultData);
-
-    // Escape user text before putting it into HTML.
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
-    }
-
-    function loadData() {
-      try {
-        const saved = localStorage.getItem("mrgiibye_v2");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          appData = { ...structuredClone(defaultData), ...parsed };
-        }
-      } catch (error) {
-        console.error("Could not load saved data:", error);
-      }
-    }
-
-    function saveData() {
-      try {
-        localStorage.setItem("mrgiibye_v2", JSON.stringify(appData));
-      } catch (error) {
-        alert("Could not save. Your browser storage may be full. Try removing some large photos or videos.");
-        console.error(error);
-      }
-    }
-
-    // ===== RANK =====
-    function getRank(streak) {
-      if (streak >= 60) return { name: "STAY HARD", cls: "rank-stayhard", icon: "🔥" };
-      if (streak >= 30) return { name: "LEGEND", cls: "rank-legend", icon: "👑" };
-      if (streak >= 14) return { name: "ELITE", cls: "rank-elite", icon: "⚡" };
-      if (streak >= 7) return { name: "DISCIPLINED", cls: "rank-disciplined", icon: "💪" };
-      if (streak >= 1) return { name: "BEGINNER", cls: "rank-beginner", icon: "🌱" };
-      return { name: "ROOKIE", cls: "rank-rookie", icon: "🏅" };
-    }
-
-    function updateRank() {
-      const rank = getRank(appData.streak);
-      const badge = document.getElementById("rankBadge");
-      badge.className = "rank-badge " + rank.cls;
-      badge.textContent = rank.icon + " RANK: " + rank.name;
-      document.getElementById("statsRank").textContent = rank.name;
-    }
-
-    // ===== AUTH =====
-    function switchAuth(mode) {
-      authMode = mode;
-      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-      document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
-      document.getElementById("authBtn").textContent = mode === "login" ? "Login" : "Sign Up";
-      document.getElementById("authMsg").textContent = "";
-    }
-
-    async function handleAuth() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const msg = document.getElementById("authMsg");
-
-      if (!email || !password) {
-        msg.style.color = "#ff6b6b";
-        msg.textContent = "Enter email and password";
-        return;
-      }
-
-      if (password.length < 6) {
-        msg.style.color = "#ff6b6b";
-        msg.textContent = "Password must be at least 6 characters.";
-        return;
-      }
-
-      msg.style.color = "#aaa";
-      msg.textContent = "Please wait...";
-
-      try {
-        let result;
-
-        if (authMode === "login") {
-          result = await db.auth.signInWithPassword({ email, password });
-        } else {
-          result = await db.auth.signUp({ email, password });
-        }
-
-        if (result.error) {
-          msg.style.color = "#ff6b6b";
-          msg.textContent = result.error.message;
-          return;
-        }
-
-        if (result.data.session) {
-          currentUser = result.data.user;
-          msg.style.color = "#2ecc71";
-          msg.textContent = "Login successful!";
-          showApp();
-        } else if (authMode === "signup") {
-          msg.style.color = "#2ecc71";
-          msg.textContent = "Account created. Please check your email to confirm your account.";
-        } else {
-          msg.style.color = "#ff6b6b";
-          msg.textContent = "No active session. Please try logging in again.";
-        }
-      } catch (error) {
-        msg.style.color = "#ff6b6b";
-        msg.textContent = "Error: " + (error.message || "Something went wrong");
-      }
-    }
-
-    async function resetPassword() {
-      const email = document.getElementById("email").value.trim();
-      const msg = document.getElementById("authMsg");
-
-      if (!email) {
-        msg.style.color = "#ff6b6b";
-        msg.textContent = "Enter your email first";
-        return;
-      }
-
-      try {
-        const { error } = await db.auth.resetPasswordForEmail(email, {
-          redirectTo: location.origin + location.pathname
-        });
-
-        msg.style.color = error ? "#ff6b6b" : "#2ecc71";
-        msg.textContent = error ? error.message : "Check your email for the password reset link.";
-      } catch (error) {
-        msg.style.color = "#ff6b6b";
-        msg.textContent = error.message;
-      }
-    }
-
-    async function logout() {
-      await db.auth.signOut();
-      currentUser = null;
-      document.getElementById("app").style.display = "none";
-      document.getElementById("loginScreen").style.display = "flex";
-      document.getElementById("authMsg").textContent = "";
-    }
-
-    function showApp() {
-      loadData();
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("app").style.display = "block";
-      document.getElementById("profileEmail").value = currentUser?.email || "";
-      document.getElementById("userName").textContent = (appData.displayName || "G") + "!";
-      document.getElementById("displayName").value = appData.displayName || "";
-      renderAvatar();
-      renderHabits();
-      updateStats();
-      updateRank();
-      renderFeed();
-      renderChat();
-      renderGallery();
-      renderMeals();
-    }
-
-    // ===== NAVIGATION =====
-    function showPage(id, btn) {
-      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-
-    function showPageMobile(id, btn) {
-      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      document.querySelectorAll(".mobile-nav button").forEach(button => button.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    // ===== HABITS =====
-    function renderHabits() {
-      const list = document.getElementById("habitsList");
-      const stats = document.getElementById("statsHabits");
-
-      list.innerHTML = "";
-      stats.innerHTML = "";
-
-      appData.habits.forEach(habit => {
-        const div = document.createElement("div");
-        div.className = "habit-item" + (habit.done ? " done" : "");
-        div.onclick = () => toggleHabit(habit.id);
-        div.innerHTML = `
-          <div class="habit-check"></div>
-          <div style="flex:1">${escapeHTML(habit.name)}</div>
-          <div>${escapeHTML(habit.icon)}</div>
-        `;
-        list.appendChild(div);
-
-        const copy = div.cloneNode(true);
-        copy.onclick = () => toggleHabit(habit.id);
-        stats.appendChild(copy);
-      });
-    }
-
-    function toggleHabit(id) {
-      const habit = appData.habits.find(item => item.id === id);
-
-      if (habit) {
-        habit.done = !habit.done;
-        updateCompletion();
-        renderHabits();
-        updateStats();
-        saveData();
-      }
-    }
-
-    function updateCompletion() {
-      const allDone = appData.habits.length > 0 && appData.habits.every(habit => habit.done);
-      const today = new Date().toISOString().slice(0, 10);
-
-      if (allDone && appData.todayDate !== today) {
-        appData.todayDate = today;
-        appData.completedDays = (appData.completedDays || 0) + 1;
-
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayString = yesterday.toISOString().slice(0, 10);
-
-        appData.streak = appData.lastCompletedDate === yesterdayString
-          ? (appData.streak || 0) + 1
-          : 1;
-
-        appData.lastCompletedDate = today;
-      }
-    }
-
-    function updateStats() {
-      const done = appData.habits.filter(habit => habit.done).length;
-      const total = appData.habits.length;
-      const percent = total ? Math.round(done / total * 100) : 0;
-
-      document.getElementById("todayGoal").textContent = done + " / " + total;
-      document.getElementById("progressPercent").textContent = percent + "%";
-      document.getElementById("progressBar").style.width = percent + "%";
-      document.getElementById("statsPercent").textContent = percent + "%";
-      document.getElementById("streak").textContent = appData.streak + " days";
-      document.getElementById("completedDays").textContent = appData.completedDays;
-
-      updateRank();
-    }
-
-    // ===== DAILY RESET =====
-    function resetDailyHabitsIfNeeded() {
-      const today = new Date().toISOString().slice(0, 10);
-
-      if (appData.todayDate !== today) {
-        appData.habits.forEach(habit => habit.done = false);
-        saveData();
-      }
-    }
-
-    // ===== MEALS =====
-    function saveMeal() {
-      const name = document.getElementById("mealName").value.trim();
-      const notes = document.getElementById("mealNotes").value.trim();
-
-      if (!name) {
-        alert("Enter meal name");
-        return;
-      }
-
-      appData.meals.unshift({
-        name,
-        notes,
-        date: new Date().toLocaleString()
-      });
-
-      document.getElementById("mealName").value = "";
-      document.getElementById("mealNotes").value = "";
-
-      renderMeals();
-      saveData();
-    }
-
-    function renderMeals() {
-      const element = document.getElementById("mealList");
-
-      if (!appData.meals.length) {
-        element.textContent = "No notes yet.";
-        return;
-      }
-
-      element.innerHTML = appData.meals.map(meal => `
-        <div style="padding:10px 0;border-bottom:1px solid #222">
-          <b>${escapeHTML(meal.name)}</b><br>
-          <small style="color:#666">${escapeHTML(meal.date)}</small><br>
-          ${escapeHTML(meal.notes || "")}
-        </div>
-      `).join("");
-    }
-
-    // ===== PROFILE =====
-    function saveProfile() {
-      appData.displayName = document.getElementById("displayName").value.trim();
-      document.getElementById("userName").textContent = (appData.displayName || "G") + "!";
-      saveData();
-      alert("Saved!");
-    }
-
-    function uploadAvatar(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        alert("Please choose a JPG, PNG or WEBP image.");
-        event.target.value = "";
-        return;
-      }
-
-      if (file.size > 2 * 1024 * 1024) {
-        alert("Avatar must be smaller than 2 MB.");
-        event.target.value = "";
-        return;
-      }
-
-      const reader = new FileReader();
-
-      reader.onload = function(e) {
-        appData.avatar = e.target.result;
-        renderAvatar();
-        saveData();
-      };
-
-      reader.onerror = () => alert("Could not read this image.");
-      reader.readAsDataURL(file);
-    }
-
-    function renderAvatar() {
-      const box = document.getElementById("avatarBox");
-
-      if (appData.avatar) {
-        box.innerHTML = `<img src="${appData.avatar}" class="avatar" alt="Profile picture">`;
-      } else {
-        box.innerHTML = `<div class="avatar-placeholder">👤</div>`;
-      }
-    }
-
-    // ===== GALLERY =====
-    function addToGallery(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const isImage = file.type.startsWith("image/");
-      const isVideo = ["video/mp4", "video/webm"].includes(file.type);
-
-      if (!isImage && !isVideo) {
-        alert("Choose an image, MP4 or WEBM video.");
-        event.target.value = "";
-        return;
-      }
-
-      if (file.size > 4 * 1024 * 1024) {
-        alert("File too large. Maximum size is 4 MB.");
-        event.target.value = "";
-        return;
-      }
-
-      const reader = new FileReader();
-
-      reader.onload = function(e) {
-        appData.gallery.unshift({
-          type: isVideo ? "video" : "image",
-          data: e.target.result,
-          time: new Date().toLocaleString()
-        });
-
-        renderGallery();
-        saveData();
-        event.target.value = "";
-      };
-
-      reader.onerror = () => alert("Could not read this file.");
-      reader.readAsDataURL(file);
-    }
-
-    function renderGallery() {
-      const element = document.getElementById("gallery");
-
-      if (!appData.gallery.length) {
-        element.innerHTML = `
-          <div style="color:#666;grid-column:1/-1;text-align:center;padding:20px">
-            No photos or videos yet
-          </div>
-        `;
-        return;
-      }
-
-      element.innerHTML = appData.gallery.map(item => {
-        if (item.type === "video") {
-          return `<video src="${item.data}" controls preload="metadata"></video>`;
-        }
-
-        return `<img src="${item.data}" alt="Gallery image">`;
-      }).join("");
-    }
-
-    // ===== ADVICE FEED =====
-    function createPost() {
-      const text = document.getElementById("postText").value.trim();
-      const type = document.getElementById("postType").value;
-      const file = document.getElementById("postMedia").files[0];
-
-      if (!text && !file) {
-        alert("Write something or add media");
-        return;
-      }
-
-      const createAndSave = mediaData => {
-        const post = {
-          id: Date.now(),
-          user: appData.displayName || "Anonymous",
-          avatar: appData.avatar,
-          type,
-          text,
-          media: mediaData?.data || null,
-          mediaType: mediaData?.type || null,
-          time: new Date().toLocaleString()
-        };
-
-        appData.posts.unshift(post);
-        finishPost();
-      };
-
-      if (file) {
-        const allowedImage = file.type.startsWith("image/");
-        const allowedVideo = ["video/mp4", "video/webm"].includes(file.type);
-
-        if (!allowedImage && !allowedVideo) {
-          alert("Choose an image, MP4 or WEBM video.");
-          return;
-        }
-
-        if (file.size > 4 * 1024 * 1024) {
-          alert("File too large. Maximum size is 4 MB.");
-          return;
-        }
-
-        const reader = new FileReader();
-
-        reader.onload = event => {
-          createAndSave({
-            data: event.target.result,
-            type: allowedVideo ? "video" : "image"
-          });
-        };
-
-        reader.onerror = () => alert("Could not read this file.");
-        reader.readAsDataURL(file);
-      } else {
-        createAndSave(null);
-      }
-    }
-
-    function finishPost() {
-      document.getElementById("postText").value = "";
-      document.getElementById("postMedia").value = "";
-      renderFeed();
-      saveData();
-    }
-
-    function renderFeed() {
-      const list = document.getElementById("feedList");
-
-      if (!appData.posts.length) {
-        list.innerHTML = `
-          <div style="color:#666;text-align:center;padding:40px 20px">
-            No posts yet. Be the first!
-          </div>
-        `;
-        return;
-      }
-
-      const typeLabel = {
-        advice: "💡 Advice",
-        motivation: "🔥 Motivation",
-        progress: "📈 Progress",
-        question: "❓ Question"
-      };
-
-      list.innerHTML = appData.posts.map(post => `
-        <div class="post-box">
-          <div class="post-header">
-            ${post.avatar
-              ? `<img src="${post.avatar}" class="post-avatar" alt="Avatar">`
-              : `<div class="post-avatar" style="display:flex;align-items:center;justify-content:center;font-size:18px">👤</div>`
-            }
-            <div>
-              <div class="post-user">${escapeHTML(post.user)}</div>
-              <div class="post-time">${escapeHTML(post.time)}</div>
-            </div>
-          </div>
-          <div class="post-type">${escapeHTML(typeLabel[post.type] || post.type)}</div>
-          <div class="post-content">${escapeHTML(post.text || "")}</div>
-          ${post.media
-            ? (post.mediaType === "video"
-              ? `<video src="${post.media}" class="post-media" controls preload="metadata"></video>`
-              : `<img src="${post.media}" class="post-media" alt="Post image">`)
-            : ""
-          }
-        </div>
-      `).join("");
-    }
-
-    // ===== CHAT =====
-    function sendChat() {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-
-      if (!text) return;
-
-      appData.chat.push({
-        id: Date.now(),
-        user: appData.displayName || "You",
-        text,
-        me: true,
-        time: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit"
-        })
-      });
-
-      input.value = "";
-      renderChat();
-      saveData();
-
-      const box = document.getElementById("chatMessages");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function renderChat() {
-      const box = document.getElementById("chatMessages");
-
-      if (!appData.chat.length) {
-        box.innerHTML = `
-          <div style="color:#666;text-align:center;padding:30px;font-size:13px">
-            No messages yet. Say something!
-          </div>
-        `;
-        return;
-      }
-
-      box.innerHTML = appData.chat.map(message => `
-        <div class="chat-bubble ${message.me ? "me" : "other"}">
-          ${!message.me
-            ? `<div class="chat-meta">${escapeHTML(message.user)} · ${escapeHTML(message.time)}</div>`
-            : ""
-          }
-          ${escapeHTML(message.text)}
-          ${message.me
-            ? `<div class="chat-meta" style="text-align:right;margin-top:2px">${escapeHTML(message.time)}</div>`
-            : ""
-          }
-        </div>
-      `).join("");
-
-      box.scrollTop = box.scrollHeight;
-    }
-
-    // ===== INIT =====
-    db.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        currentUser = session.user;
-
-        if (document.getElementById("app").style.display !== "block") {
-          showApp();
-        }
-      } else {
-        currentUser = null;
-        document.getElementById("app").style.display = "none";
-        document.getElementById("loginScreen").style.display = "flex";
-      }
-    });
-
-    db.auth.getSession().then(({ data, error }) => {
-      if (error) {
-        console.error("Session error:", error.message);
-        return;
-      }
-
-      if (data.session?.user) {
-        currentUser = data.session.user;
-        showApp();
-      }
-    });
-  </script>
+    <div class="field"><label>Email</label><input id="profileEmail" disabled></div>
+    <div class="field"><label>Display name</label><input id="displayName"></div>
+    <button class="primary" onclick="saveProfile()">Save Profile</button>
+   </div>
+   <div class="section"><h2>My Gallery</h2><input type="file" id="galleryInput" accept="image/*,video/*" onchange="addToGallery(event)"><div class="gallery" id="gallery"></div></div>
+   <button class="danger" onclick="logout()">Logout</button>
+  </section>
+ </main>
+
+ <nav class="mobile-nav">
+  <button class="active" onclick="showPageMobile('home',this)">Home</button>
+  <button onclick="showPageMobile('advice',this)">Feed</button>
+  <button onclick="showPageMobile('chat',this)">Chat</button>
+  <button onclick="showPageMobile('friends',this)">Friends</button>
+  <button onclick="showPageMobile('profile',this)">Profile</button>
+ </nav>
+</div>
+
+<script>
+const SUPABASE_URL="https://jpusplueirbglxzjrldp.supabase.co";
+const SUPABASE_KEY="sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null,authMode="login",channel=null;
+let appData={
+ habits:[
+  {id:1,name:"Drink enough water",icon:"💧",done:false},
+  {id:2,name:"Get enough sleep",icon:"😴",done:false},
+  {id:3,name:"Move your body",icon:"💪",done:false},
+  {id:4,name:"Learn something new",icon:"📚",done:false}
+ ],
+ streak:0,completedDays:0,meals:[],displayName:"",avatar:null,gallery:[]
+};
+const quotes=[
+ "Stay hard. No excuses.",
+ "Discipline is the bridge between goals and accomplishment.",
+ "Most people quit. Be the exception.",
+ "Build yourself. Build your future."
+];
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function message(text){alert(text)}
+function switchAuth(mode){
+ authMode=mode;
+ tabLogin.classList.toggle("active",mode==="login");
+ tabSignup.classList.toggle("active",mode==="signup");
+ authBtn.textContent=mode==="login"?"Login":"Sign Up";
+ authMsg.textContent="";
+}
+async function handleAuth(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password)return message("Enter email and password.");
+ authMsg.textContent="Please wait...";
+ try{
+  const result=authMode==="login"
+   ?await db.auth.signInWithPassword({email,password})
+   :await db.auth.signUp({email,password});
+  if(result.error)throw result.error;
+  if(!result.data.session){
+   authMsg.textContent="Account created. Check your email to confirm.";
+   return;
+  }
+  currentUser=result.data.user;
+  await showApp();
+ }catch(e){authMsg.textContent=e.message}
+}
+async function resetPassword(){
+ const email=document.getElementById("email").value.trim();
+ if(!email)return message("Enter your email first.");
+ const {error}=await db.auth.resetPasswordForEmail(email);
+ message(error?error.message:"Check your email.");
+}
+async function logout(){
+ if(channel){await db.removeChannel(channel);channel=null}
+ await db.auth.signOut();
+ currentUser=null;
+ app.style.display="none";
+ loginScreen.style.display="flex";
+}
+async function loadData(){
+ const {data,error}=await db.from("user_data").select("*").eq("user_id",currentUser.id).maybeSingle();
+ if(error)throw error;
+ if(data&&data.data)appData={...appData,...data.data};
+ else await saveData();
+}
+async function saveData(){
+ if(!currentUser)return;
+ const {error}=await db.from("user_data").upsert({user_id:currentUser.id,data:appData},{onConflict:"user_id"});
+ if(error)throw error;
+}
+async function syncProfile(){
+ const {error}=await db.from("profiles").upsert({
+  user_id:currentUser.id,
+  display_name:appData.displayName||"Member",
+  avatar_url:appData.avatar||null,
+  updated_at:new Date().toISOString()
+ },{onConflict:"user_id"});
+ if(error)throw error;
+}
+async function showApp(){
+ try{
+  await loadData();
+  await syncProfile();
+  loginScreen.style.display="none";
+  app.style.display="block";
+  profileEmail.value=currentUser.email||"";
+  displayName.value=appData.displayName||"";
+  userName.textContent=(appData.displayName||"G")+"!";
+  dailyQuote.textContent=quotes[Math.floor(Math.random()*quotes.length)];
+  renderAvatar();renderGallery();renderMeals();renderHabits();updateStats();
+  await renderFeed();await renderChat();await loadFriends();
+  subscribeRealtime();
+ }catch(e){message("Could not load app: "+e.message)}
+}
+function showPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav-item").forEach(p=>p.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(id==="advice")renderFeed();
+ if(id==="chat")renderChat();
+ if(id==="friends")loadFriends();
+}
+function showPageMobile(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".mobile-nav button").forEach(p=>p.classList.remove("active"));
+ button.classList.add("active");
+ if(id==="advice")renderFeed();
+ if(id==="chat")renderChat();
+ if(id==="friends")loadFriends();
+}
+function rankFor(streak){
+ if(streak>=60)return "STAY HARD";
+ if(streak>=30)return "LEGEND";
+ if(streak>=14)return "ELITE";
+ if(streak>=7)return "DISCIPLINED";
+ if(streak>=1)return "BEGINNER";
+ return "ROOKIE";
+}
+function updateStats(){
+ const done=appData.habits.filter(h=>h.done).length,total=appData.habits.length;
+ const percent=total?Math.round(done/total*100):0;
+ todayGoal.textContent=done+" / "+total;
+ progressPercent.textContent=percent+"%";
+ progressBar.style.width=percent+"%";
+ statsPercent.textContent=percent+"%";
+ streak.textContent=appData.streak+" days";
+ completedDays.textContent=appData.completedDays;
+ const rank=rankFor(appData.streak);
+ rankBadge.textContent="RANK: "+rank;
+ statsRank.textContent=rank;
+}
+function renderHabits(){
+ habitsList.innerHTML="";statsHabits.innerHTML="";
+ appData.habits.forEach(h=>{
+  const make=()=>{
+   const el=document.createElement("div");
+   el.className="habit-item"+(h.done?" done":"");
+   el.innerHTML=`<div class="habit-check"></div><div style="flex:1">${esc(h.name)}</div><div>${esc(h.icon)}</div>`;
+   el.onclick=()=>toggleHabit(h.id);
+   return el;
+  };
+  habitsList.appendChild(make());statsHabits.appendChild(make());
+ });
+}
+async function toggleHabit(id){
+ const h=appData.habits.find(x=>x.id===id);if(!h)return;
+ h.done=!h.done;renderHabits();updateStats();
+ try{await saveData()}catch(e){message(e.message)}
+}
+async function saveMeal(){
+ const name=mealName.value.trim(),notes=mealNotes.value.trim();
+ if(!name)return message("Enter meal name.");
+ appData.meals.unshift({name,notes,date:new Date().toLocaleString()});
+ mealName.value="";mealNotes.value="";
+ renderMeals();
+ try{await saveData()}catch(e){message(e.message)}
+}
+function renderMeals(){
+ if(!appData.meals.length){mealList.textContent="No notes yet.";return}
+ mealList.innerHTML=appData.meals.map(m=>`<div style="padding:12px 0;border-bottom:1px solid #333"><b>${esc(m.name)}</b><br><small>${esc(m.date)}</small><br>${esc(m.notes)}</div>`).join("");
+}
+async function saveProfile(){
+ appData.displayName=displayName.value.trim();
+ userName.textContent=(appData.displayName||"G")+"!";
+ try{await saveData();await syncProfile();message("Profile saved.")}catch(e){message(e.message)}
+}
+async function uploadFile(file,folder){
+ if(file.size>10*1024*1024)throw new Error("Maximum file size is 10MB.");
+ const ext=file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"");
+ const path=`${currentUser.id}/${folder}/${crypto.randomUUID()}.${ext}`;
+ const {error}=await db.storage.from("community-media").upload(path,file);
+ if(error)throw error;
+ return db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
+}
+function renderAvatar(){
+ avatarBox.innerHTML=appData.avatar
+ ?`<img class="avatar" src="${esc(appData.avatar)}">`
+ :`<div class="avatar-placeholder">MG</div>`;
+}
+async function uploadAvatar(event){
+ const file=event.target.files[0];if(!file)return;
+ try{
+  appData.avatar=await uploadFile(file,"avatars");
+  renderAvatar();await saveData();await syncProfile();message("Avatar updated.");
+ }catch(e){message(e.message)}
+ event.target.value="";
+}
+async function addToGallery(event){
+ const file=event.target.files[0];if(!file)return;
+ try{
+  const url=await uploadFile(file,"gallery");
+  appData.gallery.unshift({type:file.type.startsWith("video")?"video":"image",data:url});
+  renderGallery();await saveData();
+ }catch(e){message(e.message)}
+ event.target.value="";
+}
+function renderGallery(){
+ gallery.innerHTML=appData.gallery.map(x=>x.type==="video"
+ ?`<video src="${esc(x.data)}" controls></video>`
+ :`<img src="${esc(x.data)}">`).join("");
+}
+async function createPost(){
+ const content=postText.value.trim(),kind=postType.value,file=postMedia.files[0];
+ if(!content&&!file)return message("Write something or select media.");
+ try{
+  const media=file?await uploadFile(file,"posts"):null;
+  const {error}=await db.from("community_posts").insert({
+   user_id:currentUser.id,kind,content,media_url:media
+  });
+  if(error)throw error;
+  postText.value="";postMedia.value="";
+  await renderFeed();
+ }catch(e){message("Post failed: "+e.message)}
+}
+async function renderFeed(){
+ const {data,error}=await db.from("community_posts").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error){feedList.textContent=error.message;return}
+ if(!data.length){feedList.textContent="No posts yet. Be the first!";return}
+ const ids=[...new Set(data.map(p=>p.user_id))];
+ const {data:profiles}=await db.from("profiles").select("user_id,display_name,avatar_url").in("user_id",ids);
+ const map={};(profiles||[]).forEach(p=>map[p.user_id]=p);
+ feedList.innerHTML="";
+ for(const p of data){
+  const profile=map[p.user_id]||{};
+  const media=p.media_url?( /\.(mp4|webm|mov)(\?|$)/i.test(p.media_url)
+   ?`<video class="post-media" src="${esc(p.media_url)}" controls></video>`
+   :`<img class="post-media" src="${esc(p.media_url)}">`):"";
+  const card=document.createElement("div");
+  card.className="post-box";
+  card.innerHTML=`
+   <div class="post-header">
+    ${profile.avatar_url?`<img class="post-avatar" src="${esc(profile.avatar_url)}">`:`<div class="post-avatar">MG</div>`}
+    <div><div class="post-user">${esc(profile.display_name||"Member")}</div><div class="post-time">${esc(new Date(p.created_at).toLocaleString())}</div></div>
+   </div>
+   <div class="post-type">${esc(p.kind)}</div>
+   <div class="post-content">${esc(p.content)}</div>${media}
+   <div class="section" style="margin-top:12px">
+    <div id="comments-${p.id}">Loading comments...</div>
+    <div class="comment-form"><input id="comment-input-${p.id}" placeholder="Write a comment..."><button class="primary" onclick="addComment('${p.id}')">Send</button></div>
+   </div>`;
+  feedList.appendChild(card);
+  await loadComments(p.id);
+ }
+}
+async function loadComments(postId){
+ const target=document.getElementById("comments-"+postId);if(!target)return;
+ const {data,error}=await db.from("post_comments").select("*").eq("post_id",postId).order("created_at",{ascending:true});
+ if(error){target.textContent=error.message;return}
+ if(!data.length){target.textContent="No comments yet.";return}
+ const ids=[...new Set(data.map(c=>c.user_id))];
+ const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",ids);
+ const names={};(profiles||[]).forEach(p=>names[p.user_id]=p.display_name);
+ target.innerHTML=data.map(c=>`<div class="comment"><b>${esc(names[c.user_id]||"Member")}</b>: ${esc(c.content)}</div>`).join("");
+}
+async function addComment(postId){
+ const input=document.getElementById("comment-input-"+postId);
+ const content=input.value.trim();if(!content)return;
+ const {error}=await db.from("post_comments").insert({post_id:postId,user_id:currentUser.id,content});
+ if(error){message(error.message);return}
+ input.value="";await loadComments(postId);
+}
+async function renderChat(){
+ const {data,error}=await db.from("community_messages").select("*").order("created_at",{ascending:true}).limit(100);
+ if(error){chatMessages.textContent=error.message;return}
+ if(!data.length){chatMessages.textContent="No messages yet.";return}
+ const ids=[...new Set(data.map(m=>m.user_id))];
+ const {data:profiles}=await db.from("profiles").select("user_id,display_name").in("user_id",ids);
+ const names={};(profiles||[]).forEach(p=>names[p.user_id]=p.display_name);
+ chatMessages.innerHTML=data.map(m=>{
+  const mine=m.user_id===currentUser.id;
+  return `<div class="chat-bubble ${mine?"me":"other"}"><div class="chat-meta">${mine?"You":esc(names[m.user_id]||"Member")}</div>${esc(m.content)}<div class="chat-meta">${esc(new Date(m.created_at).toLocaleTimeString())}</div></div>`;
+ }).join("");
+ chatMessages.scrollTop=chatMessages.scrollHeight;
+}
+async function sendChat(){
+ const content=chatInput.value.trim();if(!content)return;
+ const {data:friends,error:friendError}=await db.from("friendships").select("id").or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`).limit(1);
+ if(friendError)return message(friendError.message);
+ if(!friends.length)return message("Accept a friend request before sending messages.");
+ const {error}=await db.from("community_messages").insert({user_id:currentUser.id,content});
+ if(error)return message(error.message);
+ chatInput.value="";await renderChat();
+}
+async function searchMembers(){
+ const query=memberSearch.value.trim();
+ if(!query)return message("Enter a display name.");
+ const {data,error}=await db.from("profiles").select("user_id,display_name").ilike("display_name","%"+query+"%").limit(20);
+ if(error)return message(error.message);
+ memberResults.innerHTML="";
+ for(const p of data){
+  if(p.user_id===currentUser.id)continue;
+  const row=document.createElement("div");
+  row.className="comment";
+  row.innerHTML=`<b>${esc(p.display_name||"Member")}</b> `;
+  const btn=document.createElement("button");
+  btn.className="secondary";btn.textContent="Add Friend";
+  btn.onclick=()=>sendFriendRequest(p.user_id);
+  row.appendChild(btn);memberResults.appendChild(row);
+ }
+ if(!memberResults.children.length)memberResults.textContent="No members found.";
+}
+async function sendFriendRequest(receiverId){
+ const {data:existing,error:checkError}=await db.from("friend_requests").select("id,status").eq("sender_id",currentUser.id).eq("receiver_id",receiverId).eq("status","pending").maybeSingle();
+ if(checkError)return message(checkError.message);
+ if(existing)return message("A request is already pending.");
+ const {error}=await db.from("friend_requests").insert({sender_id:currentUser.id,receiver_id:receiverId,status:"pending"});
+ if(error)return message(error.message);
+ message("Friend request sent.");await loadFriends();
+}
+async function loadFriends(){
+ if(!currentUser)return;
+ const {data:requests,error}=await db.from("friend_requests").select("*").eq("receiver_id",currentUser.id).eq("status","pending");
+ if(error){friendRequests.textContent=error.message;return}
+ friendRequests.innerHTML="";
+ const senderIds=(requests||[]).map(r=>r.sender_id);
+ let senderProfiles=[];
+ if(senderIds.length){
+  const result=await db.from("profiles").select("user_id,display_name").in("user_id",senderIds);
+  senderProfiles=result.data||[];
+ }
+ for(const r of requests||[]){
+  const profile=senderProfiles.find(p=>p.user_id===r.sender_id)||{};
+  const row=document.createElement("div");row.className="comment";
+  row.textContent=(profile.display_name||"Member")+" ";
+  const accept=document.createElement("button");accept.className="primary";accept.textContent="Accept";
+  accept.onclick=()=>acceptRequest(r.id);
+  const reject=document.createElement("button");reject.className="secondary";reject.textContent="Reject";
+  reject.onclick=()=>rejectRequest(r.id);
+  row.append(accept,reject);friendRequests.appendChild(row);
+ }
+ if(!requests.length)friendRequests.textContent="No pending requests.";
+ const {data:friends,friendsError}=await db.from("friendships").select("*").or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`);
+ if(friendsError){friendsList.textContent=friendsError.message;return}
+ const friendIds=(friends||[]).map(f=>f.user_one===currentUser.id?f.user_two:f.user_one);
+ friendsList.innerHTML="";
+ if(friendIds.length){
+  const result=await db.from("profiles").select("user_id,display_name").in("user_id",friendIds);
+  (result.data||[]).forEach(p=>{
+   const row=document.createElement("div");row.className="comment";row.textContent=p.display_name||"Member";friendsList.appendChild(row);
+  });
+ }else friendsList.textContent="No friends yet.";
+}
+async function acceptRequest(id){
+ const {error}=await db.rpc("accept_friend_request",{request_id:id});
+ if(error)return message(error.message);
+ message("Friend request accepted.");await loadFriends();
+}
+async function rejectRequest(id){
+ const {error}=await db.from("friend_requests").update({status:"rejected"}).eq("id",id);
+ if(error)return message(error.message);
+ await loadFriends();
+}
+function subscribeRealtime(){
+ if(channel)db.removeChannel(channel);
+ channel=db.channel("mrgiibye-live")
+ .on("postgres_changes",{event:"*",schema:"public",table:"community_posts"},()=>renderFeed())
+ .on("postgres_changes",{event:"*",schema:"public",table:"post_comments"},()=>renderFeed())
+ .on("postgres_changes",{event:"*",schema:"public",table:"community_messages"},()=>renderChat())
+ .on("postgres_changes",{event:"*",schema:"public",table:"friend_requests"},()=>loadFriends())
+ .on("postgres_changes",{event:"*",schema:"public",table:"friendships"},()=>loadFriends())
+ .subscribe();
+}
+db.auth.onAuthStateChange((event,session)=>{
+ if(!session&&currentUser){
+  currentUser=null;
+  if(channel){db.removeChannel(channel);channel=null}
+  app.style.display="none";loginScreen.style.display="flex";
+ }
+});
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+ if(error){console.error(error);return}
+ if(data.session){currentUser=data.session.user;await showApp()}
+})();
+</script>
 </body>
 </html>
