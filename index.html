@@ -8,104 +8,225 @@
 
 <style>
 :root {
-  --bg: #0d0d0d;
-  --panel: #161616;
-  --line: #2c2c2c;
-  --muted: #8a8a8a;
-  --text: #f0f0f0;
-  --soft: #1c1c1c;
+  --bg: #080808;
+  --panel: rgba(18, 18, 18, 0.86);
+  --panel-solid: #121212;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.24);
+  --muted: #8c8c8c;
+  --white: #f4f4f4;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
   background: var(--bg);
-  color: var(--text);
-  font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--white);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   min-height: 100vh;
-  line-height: 1.45;
+  position: relative;
+  overflow-x: hidden;
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Monochrome atmospheric ambient canvas */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.075), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(215, 215, 215, 0.055), transparent 48%),
+    radial-gradient(circle at 50% 92%, rgba(255, 255, 255, 0.06), transparent 55%),
+    linear-gradient(180deg, #070707 0%, #0d0d0d 50%, #070707 100%);
 }
 
-.fade-in {
-  animation: fadeUp 0.4s ease;
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.ambient-orb.one {
+  width: 440px;
+  height: 440px;
+  top: -110px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+  animation: driftOne 18s ease-in-out infinite alternate;
+}
+
+.ambient-orb.two {
+  width: 520px;
+  height: 520px;
+  top: 28%;
+  right: -140px;
+  background: radial-gradient(circle, rgba(220, 220, 220, 0.11) 0%, rgba(220, 220, 220, 0) 70%);
+  animation: driftTwo 22s ease-in-out infinite alternate;
+}
+
+.ambient-orb.three {
+  width: 480px;
+  height: 480px;
+  bottom: -150px;
+  left: 24%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 70%);
+  animation: driftThree 20s ease-in-out infinite alternate;
+}
+
+.ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.72) 15%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.72) 15%, transparent 78%);
+}
+
+@keyframes driftOne {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(55px, 38px, 0) scale(1.07); }
+  100% { transform: translate3d(20px, 75px, 0) scale(0.96); }
+}
+
+@keyframes driftTwo {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-65px, -30px, 0) scale(1.08); }
+  100% { transform: translate3d(-30px, 45px, 0) scale(0.98); }
+}
+
+@keyframes driftThree {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(48px, -42px, 0) scale(1.06); }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
+
+/* Monochrome SVG icons */
+.ico {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ico svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ico-sm {
+  width: 15px;
+  height: 15px;
+}
+
+.ico-rank {
+  width: 16px;
+  height: 16px;
 }
 
 .auth {
+  position: relative;
+  z-index: 1;
   max-width: 400px;
-  margin: 9vh auto;
+  margin: 8vh auto;
   background: var(--panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 40px 28px;
+  padding: 36px 28px;
   text-align: center;
-}
-
-.login-logo, .header-logo {
-  background: #fff;
-  color: #000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  animation: fadeIn 0.5s var(--ease-smooth) both;
 }
 
 .login-logo {
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
-  margin: 0 auto 18px;
+  width: 64px;
+  height: 64px;
+  background: #f4f4f4;
+  color: #080808;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
   font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  box-shadow: 0 0 32px rgba(255, 255, 255, 0.14);
 }
 
-.auth h2 {
-  font-size: 26px;
-  font-weight: 800;
-  margin-bottom: 6px;
-}
-
-.auth .sub {
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 1.6px;
-  margin-bottom: 26px;
-}
+.auth h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: 0.4px; }
+.auth .sub { color: var(--muted); font-size: 12px; letter-spacing: 1.8px; margin-bottom: 24px; }
 
 button {
   padding: 12px 16px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 10px;
-  background: #fff;
-  color: #000;
+  background: #f4f4f4;
+  color: #080808;
   font-weight: 700;
   cursor: pointer;
   margin: 4px 0;
-  transition: 0.2s ease;
+  transition: transform 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), opacity 0.22s var(--ease-smooth);
 }
 
 button:hover {
-  opacity: 0.88;
+  background: #ffffff;
   transform: translateY(-1px);
 }
 
+button:active {
+  transform: translateY(0) scale(0.985);
+}
+
 button.secondary {
-  background: transparent;
-  color: #cfcfcf;
-  border: 1px solid #333;
+  background: rgba(255, 255, 255, 0.02);
+  color: #d4d4d4;
+  border: 1px solid var(--line);
+}
+
+button.secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--line-strong);
+  color: #ffffff;
 }
 
 button.danger {
   background: transparent;
-  color: #aaa;
-  border: 1px solid #333;
+  color: #9e9e9e;
+  border: 1px solid var(--line);
+}
+
+button.danger:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--line-strong);
+  color: #ffffff;
 }
 
 input, textarea, select {
@@ -113,22 +234,26 @@ input, textarea, select {
   width: 100%;
   padding: 13px 14px;
   margin: 8px 0;
-  background: #101010;
-  color: white;
-  border: 1px solid #333;
+  background: rgba(10, 10, 10, 0.78);
+  color: var(--white);
+  border: 1px solid var(--line);
   border-radius: 10px;
   font-size: 14px;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
 }
 
 input:focus, textarea:focus, select:focus {
-  border-color: #666;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(16, 16, 16, 0.92);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
 }
 
 .hidden { display: none !important; }
 
 .wrap {
+  position: relative;
+  z-index: 1;
   max-width: 1100px;
   margin: auto;
   padding: 18px;
@@ -138,7 +263,13 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
 
 .header-left {
@@ -148,22 +279,38 @@ input:focus, textarea:focus, select:focus {
 }
 
 .header-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  width: 38px;
+  height: 38px;
+  background: #f4f4f4;
+  color: #080808;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
   font-size: 14px;
+  letter-spacing: -0.4px;
+}
+
+.btn-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-columns: 215px minmax(0, 1fr);
   gap: 18px;
 }
 
 .side {
   background: var(--panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 12px;
   height: fit-content;
   position: sticky;
@@ -171,41 +318,69 @@ input:focus, textarea:focus, select:focus {
 }
 
 .side button {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   text-align: left;
   background: transparent;
-  color: #9a9a9a;
-  margin: 2px 0;
-  padding: 12px 14px;
+  color: #969696;
+  border-color: transparent;
+  margin: 3px 0;
+  padding: 11px 12px;
   border-radius: 10px;
   font-weight: 500;
+  transform: none;
 }
 
-.side button:hover,
+.side button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6e6e6;
+  transform: translateX(2px);
+}
+
 .side button.active {
-  background: #1f1f1f;
-  color: #fff;
+  background: #f4f4f4;
+  color: #080808;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
 .panel {
   background: var(--panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 18px;
   margin-bottom: 14px;
+  transition: border-color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
 }
 
-.page h1 {
-  font-size: 26px;
-  font-weight: 800;
-  margin-bottom: 4px;
+.panel:hover {
+  border-color: var(--line-strong);
 }
 
-.muted {
-  color: var(--muted);
-  font-size: 13px;
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
+
+.page-title-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f4f4f4;
+}
+
+.page h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.2px; }
+.muted { color: var(--muted); font-size: 13px; }
 
 .statrow {
   display: grid;
@@ -215,83 +390,134 @@ input:focus, textarea:focus, select:focus {
 }
 
 .stat-card {
-  background: var(--soft);
-  border: 1px solid #252525;
+  background: rgba(20, 20, 20, 0.78);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 16px;
-  transition: 0.2s ease;
+  transition: transform 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), background-color 0.25s var(--ease-smooth);
 }
 
 .stat-card:hover {
-  border-color: #3a3a3a;
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  background: rgba(28, 28, 28, 0.88);
 }
 
-.stat-card .label {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 6px;
+.stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
-.stat-card .value {
-  font-size: 22px;
-  font-weight: 800;
-}
+.stat-card .label { font-size: 12px; color: var(--muted); }
+.stat-card .value { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
 
 .rank-badge {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   margin-top: 12px;
-  padding: 8px 14px;
+  padding: 7px 14px;
   border-radius: 30px;
-  font-size: 13px;
+  font-size: 12px;
+  letter-spacing: 0.6px;
   font-weight: 700;
-  background: #1a1a1a;
-  border: 1px solid #3a3a3a;
-  color: #ddd;
-  letter-spacing: 0.3px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line-strong);
+  color: #f0f0f0;
+  transition: background-color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+}
+
+.rank-badge:hover {
+  background: rgba(255, 255, 255, 0.11);
+  transform: translateY(-1px);
 }
 
 .quote-box {
-  background: #121212;
-  border: 1px solid #2a2a2a;
-  border-radius: 14px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  border: 1px solid var(--line);
+  border-radius: 12px;
   padding: 16px 18px;
   margin: 16px 0;
   font-style: italic;
-  color: #bdbdbd;
+  color: #cfcfcf;
   font-size: 14px;
   line-height: 1.55;
 }
 
+.quote-icon {
+  color: #b5b5b5;
+  margin-top: 2px;
+}
+
 .habit {
-  padding: 12px 0;
-  border-bottom: 1px solid #252525;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 8px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  transition: background-color 0.2s var(--ease-smooth);
+}
+
+.habit:hover {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .habit:last-child { border: 0; }
+
+.habit-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #e8e8e8;
+}
+
+.habit-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d4d4d4;
+  flex-shrink: 0;
+}
+
+.habit-check {
+  width: 18px !important;
+  height: 18px;
+  margin: 0 !important;
+  accent-color: #f4f4f4;
+  cursor: pointer;
+}
 
 .chat {
   max-height: 420px;
   overflow: auto;
   margin: 12px 0;
+  padding-right: 4px;
 }
 
 .msg {
   padding: 12px 14px;
   margin: 8px 0;
-  background: #1c1c1c;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   max-width: 88%;
   overflow-wrap: anywhere;
+  animation: fadeIn 0.28s var(--ease-smooth) both;
 }
 
 .mine {
   margin-left: auto;
-  background: #262626;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .media {
@@ -300,6 +526,7 @@ input:focus, textarea:focus, select:focus {
   display: block;
   margin-top: 10px;
   border-radius: 10px;
+  border: 1px solid var(--line);
 }
 
 .avatar {
@@ -307,13 +534,14 @@ input:focus, textarea:focus, select:focus {
   height: 46px;
   border-radius: 50%;
   object-fit: cover;
-  background: #333;
+  background: #242424;
+  border: 1px solid var(--line);
 }
 
 .avatar.big {
   width: 88px;
   height: 88px;
-  border: 2px solid #444;
+  border: 2px solid var(--line-strong);
 }
 
 .posthead {
@@ -325,17 +553,19 @@ input:focus, textarea:focus, select:focus {
 
 .post {
   padding: 16px 0;
-  border-bottom: 1px solid #252525;
+  border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
+  animation: fadeIn 0.3s var(--ease-smooth) both;
 }
 
 .post:last-child { border: 0; }
 
 .comment {
   margin: 8px 0 8px 16px;
-  padding: 10px;
-  background: #1a1a1a;
-  border-radius: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
 }
 
 .inline {
@@ -348,6 +578,21 @@ input:focus, textarea:focus, select:focus {
 .inline > * { min-width: 0; }
 .inline input { flex: 1; }
 
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb,
+  .fade-in,
+  .auth,
+  .msg,
+  .post,
+  button,
+  .panel,
+  .stat-card,
+  .habit {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @media (max-width: 800px) {
   .layout { display: block; }
 
@@ -357,11 +602,13 @@ input:focus, textarea:focus, select:focus {
     padding: 8px;
     gap: 4px;
     position: static;
+    margin-bottom: 14px;
   }
 
   .side button {
     white-space: nowrap;
     width: auto;
+    flex-shrink: 0;
   }
 
   .statrow { grid-template-columns: 1fr; }
@@ -369,7 +616,15 @@ input:focus, textarea:focus, select:focus {
 }
 </style>
 </head>
+
 <body>
+
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-orb one"></div>
+  <div class="ambient-orb two"></div>
+  <div class="ambient-orb three"></div>
+  <div class="ambient-grid"></div>
+</div>
 
 <div id="auth" class="auth">
   <div class="login-logo">MG</div>
@@ -379,9 +634,9 @@ input:focus, textarea:focus, select:focus {
   <input id="email" type="email" placeholder="Email" autocomplete="email">
   <input id="password" type="password" placeholder="Password" autocomplete="current-password">
 
-  <button onclick="signIn()">Log In</button>
-  <button class="secondary" onclick="signUp()">Create Account</button>
-  <button class="secondary" onclick="resetPass()">Forgot Password</button>
+  <button style="width:100%" onclick="signIn()"><span class="btn-content"><span class="ico ico-sm" data-icon="login"></span><span>Log In</span></span></button>
+  <button style="width:100%" class="secondary" onclick="signUp()"><span class="btn-content"><span class="ico ico-sm" data-icon="user-plus"></span><span>Create Account</span></span></button>
+  <button style="width:100%" class="secondary" onclick="resetPass()"><span class="btn-content"><span class="ico ico-sm" data-icon="key"></span><span>Forgot Password</span></span></button>
 
   <p id="authMsg" class="muted" style="margin-top:14px"></p>
 </div>
@@ -393,71 +648,96 @@ input:focus, textarea:focus, select:focus {
       <div class="header-logo">MG</div>
       <b>MR.GIIBYE FITNESS</b>
     </div>
-    <button class="secondary" onclick="signOut()">Log Out</button>
+    <button class="secondary" onclick="signOut()"><span class="btn-content"><span class="ico ico-sm" data-icon="logout"></span><span>Log Out</span></span></button>
   </header>
 
   <div class="layout">
-    <nav class="side">
-      <button onclick="page('home')">Home</button>
-      <button onclick="page('community')">Community Chat</button>
-      <button onclick="page('feed')">Community Feed</button>
-      <button onclick="page('advice')">Advice Feed</button>
-      <button onclick="page('stats')">Stats & Habits</button>
-      <button onclick="page('meal')">Meal Journal</button>
-      <button onclick="page('profile')">Profile</button>
+
+    <nav class="side" aria-label="Main navigation">
+      <button data-nav="home" onclick="page('home')"><span class="ico" data-icon="home"></span><span>Home</span></button>
+      <button data-nav="community" onclick="page('community')"><span class="ico" data-icon="chat"></span><span>Community Chat</span></button>
+      <button data-nav="feed" onclick="page('feed')"><span class="ico" data-icon="feed"></span><span>Community Feed</span></button>
+      <button data-nav="advice" onclick="page('advice')"><span class="ico" data-icon="advice"></span><span>Advice Feed</span></button>
+      <button data-nav="stats" onclick="page('stats')"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></button>
+      <button data-nav="meal" onclick="page('meal')"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></button>
+      <button data-nav="profile" onclick="page('profile')"><span class="ico" data-icon="profile"></span><span>Profile</span></button>
     </nav>
 
     <main>
+
       <section id="home" class="page fade-in">
-        <h1>Welcome back, <span id="homeName">G</span></h1>
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="home"></span></span>
+          <h1>Welcome back, <span id="homeName">G</span>!</h1>
+        </div>
         <p class="muted">Build yourself. Build your future.</p>
 
-        <div class="rank-badge" id="rankBadge">RANK: STARTER</div>
+        <div class="rank-badge" id="rankBadge"><span class="ico ico-rank" data-icon="rank-starter"></span><span>RANK: STARTER</span></div>
 
         <div class="quote-box" id="dailyQuote">
-          Pain is temporary. Quitting lasts forever.
+          <span class="ico quote-icon" data-icon="quote"></span>
+          <span id="dailyQuoteText">Pain is temporary. Quitting lasts forever.</span>
         </div>
 
         <div class="statrow">
           <div class="stat-card">
-            <div class="label">Today's Progress</div>
+            <div class="stat-head">
+              <div class="label">Today's Progress</div>
+              <span class="ico ico-sm muted" data-icon="progress"></span>
+            </div>
             <div class="value" id="progress">0%</div>
           </div>
+
           <div class="stat-card">
-            <div class="label">Completed Habits</div>
+            <div class="stat-head">
+              <div class="label">Completed Habits</div>
+              <span class="ico ico-sm muted" data-icon="check-circle"></span>
+            </div>
             <div class="value" id="doneCount">0</div>
           </div>
+
           <div class="stat-card">
-            <div class="label">Rank</div>
+            <div class="stat-head">
+              <div class="label">Rank</div>
+              <span class="ico ico-sm muted" data-icon="award"></span>
+            </div>
             <div class="value" id="rank" style="font-size:17px">STARTER</div>
           </div>
         </div>
 
         <div class="panel">
-          <h3 style="margin-bottom:12px">Daily Habits</h3>
+          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits</span></h3>
           <div id="habitList"></div>
         </div>
       </section>
 
       <section id="community" class="page hidden">
-        <h1>Community Chat</h1>
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="chat"></span></span>
+          <h1>Community Chat</h1>
+        </div>
         <p class="muted">Talk with members and share encouragement.</p>
 
         <div class="panel">
-          <button class="secondary" onclick="loadMessages()">Refresh Messages</button>
+          <button class="secondary" onclick="loadMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Messages</span></span></button>
           <span id="chatStatus" class="muted"></span>
 
           <div id="messages" class="chat"></div>
 
           <textarea id="messageText" rows="3" maxlength="1500" placeholder="Write a message..."></textarea>
-          <label class="muted">Attach an image (optional)</label>
+
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach an image (optional)</span></label>
           <input id="chatImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-          <button onclick="sendMessage()">Send Message</button>
+
+          <button onclick="sendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
         </div>
       </section>
 
       <section id="feed" class="page hidden">
-        <h1>Community Feed</h1>
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="feed"></span></span>
+          <h1>Community Feed</h1>
+        </div>
         <p class="muted">Share updates, photos and videos with the community.</p>
 
         <div class="panel">
@@ -467,61 +747,83 @@ input:focus, textarea:focus, select:focus {
           </select>
 
           <textarea id="postText" rows="4" maxlength="3000" placeholder="Share something with the community..."></textarea>
-          <label class="muted">Upload an image or video (max 25 MB)</label>
+
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="media"></span><span>Upload an image or video (max 25 MB)</span></label>
           <input id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
-          <button onclick="publishPost()">Publish Post</button>
+
+          <button onclick="publishPost()"><span class="btn-content"><span class="ico ico-sm" data-icon="publish"></span><span>Publish Post</span></span></button>
         </div>
 
         <div class="panel" id="communityPosts">Loading posts...</div>
       </section>
 
       <section id="advice" class="page hidden">
-        <h1>Advice Feed</h1>
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="advice"></span></span>
+          <h1>Advice Feed</h1>
+        </div>
         <p class="muted">Practical tips and supportive advice from members.</p>
 
         <div class="panel">
           <textarea id="adviceText" rows="3" maxlength="3000" placeholder="Share a helpful tip or lesson..."></textarea>
-          <label class="muted">Optional image or video (max 25 MB)</label>
+
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="media"></span><span>Optional image or video (max 25 MB)</span></label>
           <input id="adviceMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
-          <button onclick="publishAdvice()">Share Advice</button>
+
+          <button onclick="publishAdvice()"><span class="btn-content"><span class="ico ico-sm" data-icon="advice"></span><span>Share Advice</span></span></button>
         </div>
 
         <div class="panel" id="advicePosts">Loading advice...</div>
       </section>
 
       <section id="stats" class="page hidden">
-        <h1>Stats & Habits</h1>
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="stats"></span></span>
+          <h1>Stats &amp; Habits</h1>
+        </div>
         <p class="muted">Track your progress.</p>
 
         <div class="panel">
           <input id="newHabit" placeholder="New Habit">
-          <button onclick="addHabit()">Add Habit</button>
+          <button onclick="addHabit()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Add Habit</span></span></button>
           <div id="habitManage" style="margin-top:14px"></div>
         </div>
       </section>
 
       <section id="meal" class="page hidden">
-        <h1>Meal Journal</h1>
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="meal"></span></span>
+          <h1>Meal Journal</h1>
+        </div>
+
         <div class="panel">
           <input id="mealName" placeholder="Meal Name">
           <textarea id="mealNote" placeholder="Notes"></textarea>
-          <button onclick="addMeal()">Save Meal</button>
+          <button onclick="addMeal()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Meal</span></span></button>
           <div id="meals" style="margin-top:14px"></div>
         </div>
       </section>
 
       <section id="profile" class="page hidden">
-        <h1>Profile</h1>
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="profile"></span></span>
+          <h1>Profile</h1>
+        </div>
+
         <div class="panel">
           <img id="avatarPreview" class="avatar big" alt="Profile picture" style="margin-bottom:12px">
-          <label class="muted">Profile Picture</label>
+
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Profile Picture</span></label>
           <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp">
+
           <input id="displayName" maxlength="40" placeholder="Display Name">
           <textarea id="bio" maxlength="160" placeholder="Short bio"></textarea>
-          <button onclick="saveProfile()">Save Profile</button>
+
+          <button onclick="saveProfile()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Profile</span></span></button>
           <p id="profileEmail" class="muted" style="margin-top:12px"></p>
         </div>
       </section>
+
     </main>
   </div>
 </div>
@@ -553,38 +855,109 @@ const quotes = [
   "Excuses are for the average."
 ];
 
+const ICONS = {
+  home: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+  chat: `<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1v-9a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>`,
+  feed: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
+  advice: `<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1.2 1.4 1.4 2.4h5.2c.2-1 .7-1.8 1.4-2.4A6.5 6.5 0 0 0 12 3z"/></svg>`,
+  stats: `<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
+  meal: `<svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3v18M17 3c2.2 0 4 1.8 4 4v5h-4"/></svg>`,
+  profile: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`,
+  login: `<svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>`,
+  "user-plus": `<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg>`,
+  key: `<svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l10-10M17 6l3 3M14 9l2.5 2.5"/></svg>`,
+  logout: `<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>`,
+  quote: `<svg viewBox="0 0 24 24"><path d="M10 7H5v6h4v4H5M19 7h-5v6h4v4h-4"/></svg>`,
+  progress: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>`,
+  "check-circle": `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>`,
+  award: `<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"/></svg>`,
+  habits: `<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>`,
+  refresh: `<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/></svg>`,
+  image: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-6 6-2.5-2.5L3 19"/></svg>`,
+  media: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="16" rx="2"/><path d="M17 9l4-2.5v11L17 15"/></svg>`,
+  send: `<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>`,
+  publish: `<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7M4 21h16"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>`,
+  save: `<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>`,
+  comment: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-1 1v-8.5A8.5 8.5 0 0 1 11.5 3h1A8.5 8.5 0 0 1 21 11.5z"/></svg>`,
+  "rank-starter": `<svg viewBox="0 0 24 24"><polygon points="12 3 14.8 9 21.3 9.8 16.5 14.3 17.8 20.8 12 17.5 6.2 20.8 7.5 14.3 2.7 9.8 9.2 9"/></svg>`,
+  "rank-beginner": `<svg viewBox="0 0 24 24"><path d="M12 20V10M12 14c-4 0-7-2.5-7-6 4 0 7 2 7 6zM12 11c4 0 7-2.5 7-6-4 0-7 2-7 6z"/></svg>`,
+  "rank-disciplined": `<svg viewBox="0 0 24 24"><path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/></svg>`,
+  "rank-elite": `<svg viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10"/></svg>`,
+  "rank-legend": `<svg viewBox="0 0 24 24"><path d="M3 18L5 7l5 5 2-6 2 6 5-5 2 11H3zm0 2h18"/></svg>`,
+  "rank-stayhard": `<svg viewBox="0 0 24 24"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4.4 2.5-5.8.2 2.1 1.4 3.3 2.5 3.3 0-2.7 0-5.2 0-7.5z"/></svg>`
+};
+
+function iconHtml(name, extraClass = "") {
+  return `<span class="ico ${extraClass}">${ICONS[name] || ""}</span>`;
+}
+
+function hydrateIcons(root = document) {
+  root.querySelectorAll("[data-icon]").forEach(el => {
+    const key = el.getAttribute("data-icon");
+    if (ICONS[key]) {
+      el.innerHTML = ICONS[key];
+    }
+  });
+}
+
 const $ = id => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0, 10);
 
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
 }[c]));
 
 function fileExt(file) {
-  return (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  return (file.name.split(".").pop() || "jpg")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
 function mediaHtml(url, type) {
   if (!url) return "";
+
   return type === "video"
     ? `<video class="media" controls preload="metadata" src="${esc(url)}"></video>`
     : `<img class="media" loading="lazy" src="${esc(url)}" alt="Shared image">`;
 }
 
 function getRankInfo(completed, total) {
-  if (total === 0) return { name: "STARTER" };
+  if (total === 0) return { name: "STARTER", icon: "rank-starter" };
+
   const percent = completed / total;
-  if (percent >= 1) return { name: "STAY HARD" };
-  if (percent >= 0.75) return { name: "LEGEND" };
-  if (percent >= 0.5) return { name: "ELITE" };
-  if (percent >= 0.25) return { name: "DISCIPLINED" };
-  return { name: "BEGINNER" };
+
+  if (percent >= 1) return { name: "STAY HARD", icon: "rank-stayhard" };
+  if (percent >= 0.75) return { name: "LEGEND", icon: "rank-legend" };
+  if (percent >= 0.5) return { name: "ELITE", icon: "rank-elite" };
+  if (percent >= 0.25) return { name: "DISCIPLINED", icon: "rank-disciplined" };
+
+  return { name: "BEGINNER", icon: "rank-beginner" };
+}
+
+function setActiveNav(pageName) {
+  document.querySelectorAll(".side button[data-nav]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-nav") === pageName);
+  });
 }
 
 function page(pageName) {
-  document.querySelectorAll(".page").forEach(s => s.classList.add("hidden"));
+  document.querySelectorAll(".page").forEach(s => {
+    s.classList.add("hidden");
+    s.classList.remove("fade-in");
+  });
+
   const el = $(pageName);
+
   if (!el) return;
+
+  setActiveNav(pageName);
+  void el.offsetWidth;
   el.classList.remove("hidden");
   el.classList.add("fade-in");
 
@@ -599,52 +972,77 @@ function page(pageName) {
 async function signIn() {
   const email = $("email").value.trim();
   const password = $("password").value;
+
   if (!email || !password) {
     $("authMsg").textContent = "Please enter your email and password.";
     return;
   }
+
   $("authMsg").textContent = "Signing in...";
-  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
   $("authMsg").textContent = error?.message || "";
 }
 
 async function signUp() {
   const email = $("email").value.trim();
   const password = $("password").value;
+
   if (!email || !password) {
     $("authMsg").textContent = "Please enter your email and password.";
     return;
   }
+
   if (password.length < 6) {
     $("authMsg").textContent = "Password must be at least 6 characters.";
     return;
   }
+
   $("authMsg").textContent = "Creating your account...";
-  const { data: result, error } = await db.auth.signUp({ email, password });
+
+  const { data: result, error } = await db.auth.signUp({
+    email,
+    password
+  });
+
   if (error) {
     $("authMsg").textContent = error.message;
     return;
   }
-  $("authMsg").textContent = result.session
-    ? "Account created successfully."
-    : "Account created. Please check your email to confirm before logging in.";
+
+  if (result.session) {
+    $("authMsg").textContent = "Account created successfully.";
+  } else {
+    $("authMsg").textContent = "Account created. Please check your email to confirm your account before logging in.";
+  }
 }
 
 async function resetPass() {
   const email = $("email").value.trim();
+
   if (!email) {
     $("authMsg").textContent = "Please enter your email address first.";
     return;
   }
+
   const { error } = await db.auth.resetPasswordForEmail(email, {
     redirectTo: location.origin + location.pathname
   });
-  $("authMsg").textContent = error?.message || "Password reset email requested.";
+
+  $("authMsg").textContent =
+    error?.message || "Password reset email requested.";
 }
 
 async function signOut() {
   const { error } = await db.auth.signOut();
-  if (error) alert("Log out failed: " + error.message);
+
+  if (error) {
+    alert("Log out failed: " + error.message);
+  }
 }
 
 async function loadData() {
@@ -658,26 +1056,41 @@ async function loadData() {
     alert("Could not load your data: " + error.message);
     return;
   }
-  if (result?.data) data = { ...data, ...result.data };
+
+  if (result?.data) {
+    data = { ...data, ...result.data };
+  }
+
   renderAll();
 }
 
 async function save() {
   if (!user) return;
-  const { error } = await db.from("user_data").upsert({
-    user_id: user.id,
-    data,
-    updated_at: new Date().toISOString()
-  }, { onConflict: "user_id" });
-  if (error) alert("Save failed: " + error.message);
+
+  const { error } = await db
+    .from("user_data")
+    .upsert({
+      user_id: user.id,
+      data,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id"
+    });
+
+  if (error) {
+    alert("Save failed: " + error.message);
+  }
 }
 
 function renderAll() {
   renderHabits();
   renderMeals();
   renderProfile();
+
   $("homeName").textContent = data.name || "G";
-  $("dailyQuote").textContent = quotes[Math.floor(Math.random() * quotes.length)];
+
+  $("dailyQuoteText").textContent =
+    quotes[Math.floor(Math.random() * quotes.length)];
 }
 
 function renderHabits() {
@@ -687,60 +1100,78 @@ function renderHabits() {
 
   $("habitList").innerHTML = data.habits.map((habit, index) => `
     <div class="habit">
-      <span>${esc(habit)}</span>
-      <input style="width:auto" type="checkbox"
+      <span class="habit-label"><span class="habit-dot"></span><span>${esc(habit)}</span></span>
+      <input
+        class="habit-check"
+        type="checkbox"
         ${completed.includes(index) ? "checked" : ""}
-        onchange="toggleHabit(${index}, this.checked)">
+        onchange="toggleHabit(${index}, this.checked)"
+      >
     </div>
   `).join("") || "<p class='muted'>No habits yet.</p>";
 
   $("habitManage").innerHTML = data.habits.map((habit, index) => `
     <div class="habit">
-      <span>${esc(habit)}</span>
-      <button class="danger" onclick="removeHabit(${index})">Delete</button>
+      <span class="habit-label"><span class="habit-dot"></span><span>${esc(habit)}</span></span>
+      <button class="danger" onclick="removeHabit(${index})"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>
     </div>
   `).join("");
 
   $("doneCount").textContent = completed.length;
-  $("progress").textContent = Math.round(completed.length / Math.max(1, total) * 100) + "%";
+
+  $("progress").textContent =
+    Math.round(completed.length / Math.max(1, total) * 100) + "%";
+
   $("rank").textContent = rankInfo.name;
-  $("rankBadge").textContent = "RANK: " + rankInfo.name;
+
+  $("rankBadge").innerHTML =
+    `${iconHtml(rankInfo.icon, "ico-rank")}<span>RANK: ${esc(rankInfo.name)}</span>`;
 }
 
 async function toggleHabit(index, checked) {
   let completed = data.done[today()] || [];
+
   data.done[today()] = checked
     ? [...new Set([...completed, index])]
     : completed.filter(item => item !== index);
+
   renderHabits();
   await save();
 }
 
 async function addHabit() {
   const value = $("newHabit").value.trim();
+
   if (!value) return;
+
   data.habits.push(value);
   $("newHabit").value = "";
+
   renderHabits();
   await save();
 }
 
 async function removeHabit(index) {
   data.habits.splice(index, 1);
+
   renderHabits();
   await save();
 }
 
 async function addMeal() {
   const name = $("mealName").value.trim();
+
   if (!name) return;
+
   data.meals.unshift({
     name,
     note: $("mealNote").value,
     created_at: new Date().toISOString()
   });
+
   $("mealName").value = "";
   $("mealNote").value = "";
+
   await save();
   renderMeals();
 }
@@ -748,9 +1179,12 @@ async function addMeal() {
 function renderMeals() {
   $("meals").innerHTML = (data.meals || []).map(meal => `
     <div class="habit">
-      <span>
-        <b>${esc(meal.name)}</b><br>
-        <small class="muted">${esc(meal.note)}</small>
+      <span class="habit-label" style="align-items:flex-start">
+        <span class="habit-dot" style="margin-top:8px"></span>
+        <span>
+          <b>${esc(meal.name)}</b><br>
+          <small class="muted">${esc(meal.note)}</small>
+        </span>
       </span>
     </div>
   `).join("") || "<p class='muted'>No meals yet.</p>";
@@ -759,32 +1193,55 @@ function renderMeals() {
 function renderProfile() {
   $("displayName").value = data.name || "";
   $("bio").value = data.bio || "";
+
   $("avatarPreview").src = data.avatar_url ||
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23333'/%3E%3Ctext x='50%25' y='55%25' fill='white' text-anchor='middle' font-size='30'%3E%2B%3C/text%3E%3C/svg%3E";
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3Ctext x='50%25' y='55%25' fill='%23f4f4f4' text-anchor='middle' font-size='30'%3E%2B%3C/text%3E%3C/svg%3E";
+
   $("profileEmail").textContent = user?.email || "";
 }
 
 async function saveProfile() {
   try {
     const file = $("avatarFile").files[0];
+
     if (file) {
-      if (file.size > 5 * 1024 * 1024) throw Error("Profile image limit: 5 MB.");
-      if (!file.type.startsWith("image/")) throw Error("Please choose an image.");
-      const path = user.id + "/avatar-" + Date.now() + "." + fileExt(file);
-      const { error } = await db.storage.from("community-media").upload(path, file, {
-        upsert: true,
-        contentType: file.type
-      });
+      if (file.size > 5 * 1024 * 1024) {
+        throw Error("Profile image limit: 5 MB.");
+      }
+
+      if (!file.type.startsWith("image/")) {
+        throw Error("Please choose an image.");
+      }
+
+      const path =
+        user.id + "/avatar-" + Date.now() + "." + fileExt(file);
+
+      const { error } = await db.storage
+        .from("community-media")
+        .upload(path, file, {
+          upsert: true,
+          contentType: file.type
+        });
+
       if (error) throw error;
-      data.avatar_url = db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
+
+      data.avatar_url = db.storage
+        .from("community-media")
+        .getPublicUrl(path).data.publicUrl;
     }
+
     $("avatarFile").value = "";
+
     data.name = $("displayName").value.trim();
     data.bio = $("bio").value.trim();
+
     await save();
     renderProfile();
+
     $("homeName").textContent = data.name || "G";
+
     alert("Profile saved.");
+
   } catch (error) {
     alert("Could not save profile: " + error.message);
   }
@@ -792,13 +1249,37 @@ async function saveProfile() {
 
 async function uploadMedia(file) {
   if (!file) return { url: null, type: null };
-  if (file.size > 25 * 1024 * 1024) throw Error("Media size limit: 25 MB.");
-  const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"];
-  if (!allowed.includes(file.type)) throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
+
+  if (file.size > 25 * 1024 * 1024) {
+    throw Error("Media size limit: 25 MB.");
+  }
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "video/mp4",
+    "video/webm"
+  ];
+
+  if (!allowed.includes(file.type)) {
+    throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
+  }
+
   const type = file.type.startsWith("video/") ? "video" : "image";
-  const path = user.id + "/feed-" + Date.now() + "." + fileExt(file);
-  const { error } = await db.storage.from("community-media").upload(path, file, { contentType: file.type });
+
+  const path =
+    user.id + "/feed-" + Date.now() + "." + fileExt(file);
+
+  const { error } = await db.storage
+    .from("community-media")
+    .upload(path, file, {
+      contentType: file.type
+    });
+
   if (error) throw error;
+
   return {
     url: db.storage.from("community-media").getPublicUrl(path).data.publicUrl,
     type
@@ -806,38 +1287,64 @@ async function uploadMedia(file) {
 }
 
 async function publishPost() {
-  await createCommunityPost("post", $("postText").value, $("postMedia").files[0], "postText", "postMedia");
+  await createCommunityPost(
+    "post",
+    $("postText").value,
+    $("postMedia").files[0],
+    "postText",
+    "postMedia"
+  );
 }
 
 async function publishAdvice() {
-  await createCommunityPost("advice", $("adviceText").value, $("adviceMedia").files[0], "adviceText", "adviceMedia");
+  await createCommunityPost(
+    "advice",
+    $("adviceText").value,
+    $("adviceMedia").files[0],
+    "adviceText",
+    "adviceMedia"
+  );
 }
 
 async function createCommunityPost(kind, text, file, textId, fileId) {
   try {
-    if (!text.trim() && !file) throw Error("Write a message or attach media first.");
+    if (!text.trim() && !file) {
+      throw Error("Write a message or attach media first.");
+    }
+
     const media = await uploadMedia(file);
-    const { error } = await db.from("community_posts").insert({
-      user_id: user.id,
-      display_name: data.name || user.email.split("@")[0],
-      avatar_url: data.avatar_url || null,
-      post_type: kind,
-      content: text.trim(),
-      media_url: media.url,
-      media_type: media.type
-    });
+
+    const { error } = await db
+      .from("community_posts")
+      .insert({
+        user_id: user.id,
+        display_name: data.name || user.email.split("@")[0],
+        avatar_url: data.avatar_url || null,
+        post_type: kind,
+        content: text.trim(),
+        media_url: media.url,
+        media_type: media.type
+      });
+
     if (error) throw error;
+
     $(textId).value = "";
     $(fileId).value = "";
+
     await loadPosts(kind);
+
   } catch (error) {
     alert("Could not publish: " + error.message);
   }
 }
 
 async function loadPosts(kind) {
-  const target = kind === "advice" ? "advicePosts" : "communityPosts";
+  const target = kind === "advice"
+    ? "advicePosts"
+    : "communityPosts";
+
   $(target).textContent = "Loading...";
+
   const { data: rows, error } = await db
     .from("community_posts")
     .select("*")
@@ -846,33 +1353,64 @@ async function loadPosts(kind) {
     .limit(60);
 
   if (error) {
-    $(target).textContent = "Could not load posts: " + error.message;
+    $(target).textContent =
+      "Could not load posts: " + error.message;
     return;
   }
 
-  $(target).innerHTML = (rows || []).map(post => postCard(post)).join("") || "No posts yet. Be the first to share.";
-  for (const post of rows || []) await loadComments(post.id);
+  $(target).innerHTML =
+    (rows || []).map(post => postCard(post)).join("") ||
+    "No posts yet. Be the first to share.";
+
+  for (const post of rows || []) {
+    await loadComments(post.id);
+  }
 }
 
 function postCard(post) {
   const ownPost = post.user_id === user.id;
+
   return `
     <article class="post">
+
       <div class="posthead">
-        <img class="avatar" src="${esc(post.avatar_url || "")}" onerror="this.style.visibility='hidden'" alt="">
+        <img
+          class="avatar"
+          src="${esc(post.avatar_url || "")}"
+          onerror="this.style.visibility='hidden'"
+          alt=""
+        >
+
         <div>
           <b>${esc(post.display_name || "Member")}</b>
           <div class="muted">${new Date(post.created_at).toLocaleString()}</div>
         </div>
       </div>
+
       <p>${esc(post.content)}</p>
+
       ${mediaHtml(post.media_url, post.media_type)}
+
       <div class="inline" style="margin-top:10px">
-        <input id="comment-${esc(post.id)}" maxlength="1000" placeholder="Write a comment...">
-        <button onclick="addComment('${esc(post.id)}')">Comment</button>
-        ${ownPost ? `<button class="danger" onclick="deletePost('${esc(post.id)}')">Delete</button>` : ""}
+        <input
+          id="comment-${esc(post.id)}"
+          maxlength="1000"
+          placeholder="Write a comment..."
+        >
+
+        <button onclick="addComment('${esc(post.id)}')"><span class="btn-content">${iconHtml("comment", "ico-sm")}<span>Comment</span></span></button>
+
+        ${ownPost
+          ? `<button class="danger" onclick="deletePost('${esc(post.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
+          : ""}
       </div>
-      <div id="comments-${esc(post.id)}" class="muted" style="margin-top:8px">Loading comments...</div>
+
+      <div
+        id="comments-${esc(post.id)}"
+        class="muted"
+        style="margin-top:8px"
+      >Loading comments...</div>
+
     </article>
   `;
 }
@@ -880,34 +1418,45 @@ function postCard(post) {
 async function addComment(postId) {
   const input = $("comment-" + postId);
   const content = input.value.trim();
+
   if (!content) return;
-  const { error } = await db.from("post_comments").insert({
-    post_id: postId,
-    user_id: user.id,
-    display_name: data.name || user.email.split("@")[0],
-    content
-  });
+
+  const { error } = await db
+    .from("post_comments")
+    .insert({
+      post_id: postId,
+      user_id: user.id,
+      display_name: data.name || user.email.split("@")[0],
+      content
+    });
+
   if (error) {
     alert("Comment failed: " + error.message);
     return;
   }
+
   input.value = "";
+
   await loadComments(postId);
 }
 
 async function loadComments(postId) {
   const box = $("comments-" + postId);
+
   if (!box) return;
+
   const { data: rows, error } = await db
     .from("post_comments")
     .select("*")
     .eq("post_id", postId)
     .order("created_at", { ascending: true })
     .limit(40);
+
   if (error) {
     box.textContent = "Could not load comments.";
     return;
   }
+
   box.innerHTML = (rows || []).map(c => `
     <div class="comment">
       <b>${esc(c.display_name || "Member")}</b>
@@ -919,9 +1468,15 @@ async function loadComments(postId) {
 
 async function deletePost(id) {
   if (!confirm("Delete this post?")) return;
-  const { error } = await db.from("community_posts").delete().eq("id", id);
-  if (error) alert(error.message);
-  else {
+
+  const { error } = await db
+    .from("community_posts")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert(error.message);
+  } else {
     await loadPosts("post");
     await loadPosts("advice");
   }
@@ -931,19 +1486,31 @@ async function sendMessage() {
   try {
     const text = $("messageText").value.trim();
     const file = $("chatImage").files[0];
+
     if (!text && !file) return;
+
     const media = await uploadMedia(file);
-    if (media.type === "video") throw Error("Chat attachments currently support images only.");
-    const { error } = await db.from("community_messages").insert({
-      user_id: user.id,
-      display_name: data.name || user.email.split("@")[0],
-      message: text,
-      image_url: media.url
-    });
+
+    if (media.type === "video") {
+      throw Error("Chat attachments currently support images only.");
+    }
+
+    const { error } = await db
+      .from("community_messages")
+      .insert({
+        user_id: user.id,
+        display_name: data.name || user.email.split("@")[0],
+        message: text,
+        image_url: media.url
+      });
+
     if (error) throw error;
+
     $("messageText").value = "";
     $("chatImage").value = "";
+
     await loadMessages();
+
   } catch (error) {
     alert("Message failed: " + error.message);
   }
@@ -951,6 +1518,7 @@ async function sendMessage() {
 
 async function loadMessages() {
   $("chatStatus").textContent = "Loading...";
+
   const { data: rows, error } = await db
     .from("community_messages")
     .select("*")
@@ -963,13 +1531,24 @@ async function loadMessages() {
   }
 
   $("chatStatus").textContent = "";
+
   $("messages").innerHTML = (rows || []).map(m => `
     <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+
       <b>${esc(m.display_name || "Member")}</b>
+
       <div>${esc(m.message)}</div>
-      ${m.image_url ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">` : ""}
+
+      ${m.image_url
+        ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">`
+        : ""}
+
       <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-      ${m.user_id === user.id ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')">Delete</button>` : ""}
+
+      ${m.user_id === user.id
+        ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
+        : ""}
+
     </div>
   `).join("") || "No messages yet.";
 
@@ -978,17 +1557,34 @@ async function loadMessages() {
 
 async function deleteMessage(id) {
   if (!confirm("Delete this message?")) return;
-  const { error } = await db.from("community_messages").delete().eq("id", id);
-  if (error) alert(error.message);
-  else await loadMessages();
+
+  const { error } = await db
+    .from("community_messages")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert(error.message);
+  } else {
+    await loadMessages();
+  }
 }
+
+hydrateIcons(document);
+setActiveNav("home");
 
 db.auth.onAuthStateChange(async (_, session) => {
   user = session?.user || null;
+
   $("auth").classList.toggle("hidden", !!user);
   $("app").classList.toggle("hidden", !user);
-  if (user) await loadData();
+
+  if (user) {
+    setActiveNav("home");
+    await loadData();
+  }
 });
 </script>
+
 </body>
 </html>
