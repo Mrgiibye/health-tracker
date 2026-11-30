@@ -117,11 +117,6 @@ body {
   }
 }
 
-@keyframes scanSweep {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(260px); }
-}
-
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
 
 /* Monochrome SVG icons */
@@ -307,7 +302,7 @@ input:focus, textarea:focus, select:focus {
 .wrap {
   position: relative;
   z-index: 1;
-  max-width: 1100px;
+  max-width: 1120px;
   margin: auto;
   padding: 18px;
 }
@@ -470,97 +465,81 @@ input:focus, textarea:focus, select:focus {
 .page h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.2px; }
 .muted { color: var(--muted); font-size: 13px; }
 
-/* Leaderboard / Member Ranks */
-.rank-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+/* Food Advice (Short notes + 3 parts: Fruits / Meats / Drinks) */
+.advice-note-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-left: 3px solid #f4f4f4;
+  border-radius: 12px;
+  padding: 14px 16px;
   margin-top: 12px;
 }
 
-.rank-row {
+.advice-note-list {
+  padding-left: 18px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: #e2e2e2;
+}
+
+.advice-note-list li { margin-bottom: 5px; }
+
+.food-part-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(20, 20, 20, 0.82);
-  border: 1px solid var(--line);
-  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
+  gap: 10px;
+  margin-top: 18px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
 }
 
-.rank-row:hover {
-  transform: translateY(-1px);
+.food-part-title h3 {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.food-item-card {
+  background: rgba(20, 20, 20, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
+}
+
+.food-item-card:hover {
+  transform: translateY(-2px);
   border-color: var(--line-strong);
 }
 
-.rank-row.is-me {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.34);
-}
-
-.rank-row-left {
+.food-item-top {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.rank-pos {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--line);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 800;
-  flex-shrink: 0;
-}
-
-.rank-pos.top1 {
-  background: #f4f4f4;
-  color: #080808;
-  border-color: #f4f4f4;
-}
-
-.rank-user-meta {
-  min-width: 0;
-}
-
-.rank-user-name {
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rank-row-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.rank-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
+.kcal-tag {
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.5px;
-  background: rgba(255, 255, 255, 0.07);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
   border: 1px solid var(--line-strong);
   color: #f4f4f4;
+  white-space: nowrap;
 }
 
-/* Monochrome PRO Comparison Hub */
+/* Monochrome PRO Comparison + Pricing + Subscribe */
 .pro-hero {
   text-align: center;
   padding: 10px 6px 4px;
@@ -578,6 +557,66 @@ input:focus, textarea:focus, select:focus {
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.3px;
+}
+
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.price-card {
+  background: rgba(14, 14, 14, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
+}
+
+.price-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+
+.price-card.selected {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: #f4f4f4;
+}
+
+.price-amount {
+  font-size: 24px;
+  font-weight: 900;
+  margin: 6px 0 4px;
+}
+
+.sub-status-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-sub-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(14, 14, 14, 0.78);
+  flex-wrap: wrap;
 }
 
 .pro-table-card {
@@ -638,6 +677,94 @@ input:focus, textarea:focus, select:focus {
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 14px;
+}
+
+/* Leaderboard / Member Ranks */
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.82);
+  border: 1px solid var(--line);
+  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
+}
+
+.rank-row:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+}
+
+.rank-row.is-me {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.rank-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rank-pos {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.rank-pos.top1 {
+  background: #f4f4f4;
+  color: #080808;
+  border-color: #f4f4f4;
+}
+
+.rank-user-meta { min-width: 0; }
+
+.rank-user-name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.rank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line-strong);
+  color: #f4f4f4;
 }
 
 .statrow {
@@ -807,7 +934,7 @@ input:focus, textarea:focus, select:focus {
 .inline > * { min-width: 0; }
 .inline input { flex: 1; }
 
-/* Exercise Guides */
+/* Exercise Guides with compact monochrome diagram illustration */
 .filter-bar {
   display: flex;
   gap: 8px;
@@ -848,7 +975,7 @@ input:focus, textarea:focus, select:focus {
   background: rgba(20, 20, 20, 0.82);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 16px;
+  padding: 15px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -867,6 +994,27 @@ input:focus, textarea:focus, select:focus {
   gap: 10px;
 }
 
+.exercise-illus {
+  height: 84px;
+  border-radius: 10px;
+  background: rgba(11, 11, 11, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.exercise-illus svg {
+  width: 140px;
+  height: 70px;
+  stroke: #f0f0f0;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .exercise-meta {
   font-size: 12px;
   color: var(--muted);
@@ -876,113 +1024,18 @@ input:focus, textarea:focus, select:focus {
 .exercise-steps {
   padding-left: 18px;
   color: #dcdcdc;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
-.exercise-steps li { margin-bottom: 5px; }
+.exercise-steps li { margin-bottom: 4px; }
 
 .exercise-note {
   background: rgba(255, 255, 255, 0.04);
   border-left: 2px solid rgba(255, 255, 255, 0.35);
-  padding: 9px 12px;
+  padding: 8px 11px;
   border-radius: 8px;
   font-size: 12.5px;
   color: #cccccc;
-}
-
-/* Food Scanner */
-.scan-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 12px;
-}
-
-.preview-box {
-  position: relative;
-  min-height: 230px;
-  border: 1px dashed var(--line-strong);
-  border-radius: 12px;
-  background: rgba(10, 10, 10, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 10px;
-  text-align: center;
-}
-
-.preview-box img {
-  max-width: 100%;
-  max-height: 260px;
-  border-radius: 10px;
-  object-fit: cover;
-  display: block;
-}
-
-.preview-box.scanning::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 36px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0));
-  animation: scanSweep 1.3s linear infinite;
-  pointer-events: none;
-}
-
-.verdict-box {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  padding: 14px;
-  margin-top: 10px;
-  animation: fadeIn 0.35s var(--ease-smooth) both;
-}
-
-.verdict-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  flex-wrap: wrap;
-}
-
-.macro-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.macro-item {
-  background: rgba(12, 12, 12, 0.82);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px 8px;
-  text-align: center;
-}
-
-.macro-item .k { font-size: 11px; color: var(--muted); }
-.macro-item .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
-
-.scan-tips {
-  margin-top: 10px;
-  padding-left: 18px;
-  font-size: 13px;
-  color: #d4d4d4;
-}
-
-.scan-tips li { margin-bottom: 4px; }
-
-.api-box {
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: rgba(12, 12, 12, 0.65);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -995,8 +1048,8 @@ input:focus, textarea:focus, select:focus {
   .stat-card,
   .habit,
   .rank-row,
-  .exercise-card,
-  .preview-box.scanning::after {
+  .food-item-card,
+  .exercise-card {
     animation: none !important;
     transition: none !important;
   }
@@ -1023,10 +1076,9 @@ input:focus, textarea:focus, select:focus {
   }
 
   .statrow,
-  .exercise-grid,
-  .scan-layout { grid-template-columns: 1fr; }
-
-  .macro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-grid,
+  .food-grid,
+  .exercise-grid { grid-template-columns: 1fr; }
 
   .wrap { padding: 12px; }
 }
@@ -1081,7 +1133,7 @@ input:focus, textarea:focus, select:focus {
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
       <button data-nav="community" onclick="page('community')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Community Chat</span></span><span class="pro-pill">PRO</span></button>
       <button data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">PRO</span></button>
-      <button data-nav="scanner" onclick="page('scanner')"><span class="nav-left"><span class="ico" data-icon="scan"></span><span>Food Scan</span></span><span class="pro-pill">PRO</span></button>
+      <button data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
     </nav>
 
     <main>
@@ -1202,14 +1254,14 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM HUB -->
+      <!-- PREMIUM HUB: PRICING + SUBSCRIBE + COMPARISON + OWNER STATS -->
       <section id="premium" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="award"></span></span>
           <h1>Premium</h1>
           <span class="pro-pill">PRO</span>
         </div>
-        <p class="muted">Elevate your training with community chat, form guides and photo calorie scanning.</p>
+        <p class="muted">Select a monthly plan and register now — payment details will be sent when billing opens.</p>
 
         <div class="panel">
           <div class="pro-hero">
@@ -1219,6 +1271,30 @@ input:focus, textarea:focus, select:focus {
               <span class="pro-pill">PRO</span>
             </div>
             <h2>Enhance your training experience</h2>
+          </div>
+
+          <div class="price-grid">
+            <div id="planCard1" class="price-card selected" onclick="selectPlan('$1/month', 1)">
+              <span class="pro-pill">STARTER PRO</span>
+              <div class="price-amount">$1 / month</div>
+              <p class="muted">Community Chat, 18 Exercise Guides &amp; Food Advice.</p>
+            </div>
+
+            <div id="planCard2" class="price-card" onclick="selectPlan('$2/month', 2)">
+              <span class="pro-pill">SUPPORTER PRO</span>
+              <div class="price-amount">$2 / month</div>
+              <p class="muted">Same full PRO access with extra support for app upkeep.</p>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <button id="subscribeBtn" style="width:100%" onclick="subscribePro()">
+              <span class="btn-content"><span class="ico ico-sm" data-icon="award"></span><span id="subscribeBtnText">Subscribe — $1/month</span></span>
+            </button>
+          </div>
+
+          <div id="mySubStatus" class="sub-status-box">
+            <b>Subscription Status:</b> <span class="muted">Not registered yet.</span>
           </div>
 
           <div class="pro-table-card">
@@ -1241,22 +1317,49 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Detailed Exercise Guides</span>
+              <span>18 Illustrated Exercise Guides</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>AI Food Photo Calorie &amp; Health Scan</span>
+              <span>Food Advice (3 Parts + Calories)</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
           </div>
 
           <div class="pro-subtabs">
-            <button onclick="page('community')"><span class="btn-content"><span class="ico ico-sm" data-icon="chat"></span><span>Open Community Chat</span></span></button>
-            <button class="secondary" onclick="page('exercises')"><span class="btn-content"><span class="ico ico-sm" data-icon="dumbbell"></span><span>Open Exercise Guides</span></span></button>
-            <button class="secondary" onclick="page('scanner')"><span class="btn-content"><span class="ico ico-sm" data-icon="scan"></span><span>Open Food Scan</span></span></button>
+            <button class="secondary" onclick="page('community')"><span class="btn-content"><span class="ico ico-sm" data-icon="chat"></span><span>Community Chat</span></span></button>
+            <button class="secondary" onclick="page('exercises')"><span class="btn-content"><span class="ico ico-sm" data-icon="dumbbell"></span><span>Exercise Guides</span></span></button>
+            <button class="secondary" onclick="page('advice')"><span class="btn-content"><span class="ico ico-sm" data-icon="meal"></span><span>Food Advice</span></span></button>
+          </div>
+        </div>
+
+        <!-- PRIVATE STATS FOR APP OWNER -->
+        <div id="ownerStatsPanel" class="panel">
+          <div class="inline" style="justify-content:space-between">
+            <h3 style="display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="stats"></span><span>Subscriber Stats (Owner)</span></h3>
+            <button class="secondary" onclick="loadSubscriptionStats()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Stats</span></span></button>
+          </div>
+
+          <div class="statrow" style="margin:12px 0">
+            <div class="stat-card">
+              <div class="label">Total Registered</div>
+              <div class="value" id="statTotalSubs">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Active Paid</div>
+              <div class="value" id="statActiveSubs">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Est. Monthly ($)</div>
+              <div class="value" id="statEstRevenue">$0</div>
+            </div>
+          </div>
+
+          <div id="adminSubList" class="admin-sub-list">
+            <p class="muted">No registrations loaded yet.</p>
           </div>
         </div>
       </section>
@@ -1289,83 +1392,71 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM 2: DETAILED EXERCISE GUIDES -->
+      <!-- PREMIUM 2: DETAILED EXERCISE GUIDES (18 EXERCISES + ILLUSTRATIONS) -->
       <section id="exercises" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="dumbbell"></span></span>
           <h1>Exercise Guides</h1>
           <span class="pro-pill">PREMIUM</span>
         </div>
-        <p class="muted">Step-by-step form cues, muscle targets and common mistakes to prevent injury.</p>
+        <p class="muted">18 movements with visual form diagrams, step-by-step cues and common mistake fixes.</p>
 
         <div class="panel">
-          <input id="exerciseSearch" type="search" placeholder="Search movement (e.g. Squat, Push-Up, Plank, Pull-Up)..." oninput="renderExercises()">
+          <input id="exerciseSearch" type="search" placeholder="Search movement (e.g. Squat, Push-Up, Plank, Row, Dip, Curl)..." oninput="renderExercises()">
 
           <div class="filter-bar" id="exerciseFilters">
-            <button class="chip active" data-group="all" onclick="setExerciseGroup('all')">All</button>
+            <button class="chip active" data-group="all" onclick="setExerciseGroup('all')">All (18)</button>
             <button class="chip" data-group="chest" onclick="setExerciseGroup('chest')">Chest &amp; Push</button>
             <button class="chip" data-group="back" onclick="setExerciseGroup('back')">Back &amp; Pull</button>
             <button class="chip" data-group="legs" onclick="setExerciseGroup('legs')">Legs &amp; Glutes</button>
             <button class="chip" data-group="core" onclick="setExerciseGroup('core')">Core &amp; Stability</button>
+            <button class="chip" data-group="arms" onclick="setExerciseGroup('arms')">Shoulders &amp; Arms</button>
           </div>
 
           <div id="exerciseList" class="exercise-grid"></div>
         </div>
       </section>
 
-      <!-- PREMIUM 3: AI FOOD PHOTO SCANNER -->
-      <section id="scanner" class="page hidden">
+      <!-- PREMIUM 3: FOOD ADVICE (SHORT NOTES + 3 PARTS + CALORIES) -->
+      <section id="advice" class="page hidden">
         <div class="page-title">
-          <span class="page-title-icon"><span class="ico" data-icon="scan"></span></span>
-          <h1>Food Scan</h1>
+          <span class="page-title-icon"><span class="ico" data-icon="meal"></span></span>
+          <h1>Food Advice</h1>
           <span class="pro-pill">PREMIUM</span>
         </div>
-        <p class="muted">Snap or upload a meal photo — AI automatically detects the dish, estimates calories &amp; macros, and rates whether it supports your physique goals.</p>
+        <p class="muted">Short, high-signal nutrition rules, key warnings, and calorie estimates across 3 parts.</p>
 
         <div class="panel">
-          <div class="scan-layout">
-            <div>
-              <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="scan"></span><span>Take photo or upload meal image</span></label>
-              <input id="foodPhotoInput" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onchange="handleFoodFile(this.files[0])">
-              <div class="file-picker">
-                <label for="foodPhotoInput" class="file-choose-btn">Choose File</label>
-                <span id="foodPhotoName" class="file-name-text">No file chosen</span>
-              </div>
-
-              <select id="scanGoal">
-                <option value="lean">Goal: Lean Muscle &amp; Clean Energy</option>
-                <option value="cut">Goal: Fat Loss / Calorie Deficit</option>
-                <option value="bulk">Goal: Muscle Gain / Surplus</option>
-              </select>
-
-              <button id="scanBtn" style="width:100%" onclick="analyzeFoodWithAI()">
-                <span class="btn-content"><span class="ico ico-sm" data-icon="scan"></span><span>Scan Photo Now</span></span>
-              </button>
-
-              <div class="api-box">
-                <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="key"></span><span>Gemini Vision API Key (saved locally in browser)</span></label>
-                <div class="inline">
-                  <input id="geminiApiKey" type="password" placeholder="Paste Gemini API key (AIza...)" onchange="saveGeminiKey()">
-                  <button class="secondary" type="button" onclick="saveGeminiKey()">Save Key</button>
-                </div>
-                <small class="muted">Create a free/active key in Google AI Studio if you see "API key not valid".</small>
-              </div>
-            </div>
-
-            <div>
-              <div class="preview-box" id="foodPreviewBox">
-                <span class="muted">No food photo selected yet.</span>
-              </div>
-
-              <div id="foodScanResult" class="verdict-box">
-                <div class="verdict-head">
-                  <b>Ready to scan</b>
-                  <span class="pro-pill">AI VISION</span>
-                </div>
-                <p class="muted">Capture or upload a food photo and press Scan Photo Now to identify the meal, calories, protein, carbs, fat and health verdict.</p>
-              </div>
-            </div>
+          <div class="advice-note-card">
+            <b>Core Advice &amp; Key Warnings</b>
+            <ul class="advice-note-list">
+              <li><b>Protein + Whole Food First:</b> Keeps you full longer and protects muscle while cutting.</li>
+              <li><b>Watch Hidden Calories:</b> Cooking oil, sauces, sugar syrups, and large portions spike calories fast.</li>
+              <li><b>Don't Drink Sugar:</b> Liquid sugar raises calories without filling you up.</li>
+              <li><b>Timing &amp; Balance:</b> Pair carbs/fruit around workouts; keep late-night meals light.</li>
+            </ul>
           </div>
+
+          <div class="food-part-title">
+            <h3>Part 1 · Fruits (Trái cây)</h3>
+            <span class="pro-pill">LOW–MED CALORIE</span>
+          </div>
+          <p class="muted">Rich in fiber, vitamins, and hydration. Eat whole fruit over juice; watch ripe sweet fruits if cutting.</p>
+          <div id="foodPart1" class="food-grid"></div>
+
+          <div class="food-part-title">
+            <h3>Part 2 · Meats (Thịt)</h3>
+            <span class="pro-pill">HIGH PROTEIN</span>
+          </div>
+          <p class="muted">Prioritize lean cuts; grill, steam, or air-fry instead of deep-frying or heavy fatty sauces.</p>
+          <div id="foodPart2" class="food-grid"></div>
+
+          <div class="food-part-title">
+            <h3>Part 3 · Ingredient Drinks (Nước uống từ nguyên liệu)</h3>
+            <span class="pro-pill">CLEAN HYDRATION</span>
+          </div>
+          <p class="muted">Make drinks from real ingredients; skip condensed milk, heavy cream, and excess sugar.</p>
+          <div id="foodPart3" class="food-grid"></div>
         </div>
       </section>
 
@@ -1376,14 +1467,16 @@ input:focus, textarea:focus, select:focus {
 <script>
 const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
-const GEMINI_KEY_STORAGE = "mrgiibye_gemini_api_key";
+
+// Add your admin email(s) here in lowercase to view all subscriber stats
+const ADMIN_EMAILS = [];
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let user = null;
 let currentExerciseGroup = "all";
-let lastFoodAnalysis = null;
-let selectedFoodFile = null;
+let selectedPlan = { label: "$1/month", amount: 1 };
+let mySubscription = null;
 
 let data = {
   habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
@@ -1391,7 +1484,8 @@ let data = {
   meals: [],
   name: "",
   bio: "",
-  avatar_url: ""
+  avatar_url: "",
+  subscription: null
 };
 
 const quotes = [
@@ -1404,84 +1498,276 @@ const quotes = [
   "Excuses are for the average."
 ];
 
+const FOOD_FRUITS = [
+  { name: "Apple (1 medium ~180g)", kcal: "~95 kcal", note: "High fiber, steady energy, easy pre/post snack." },
+  { name: "Banana (1 medium ~120g)", kcal: "~105 kcal", note: "Quick carbs + potassium; great before training." },
+  { name: "Strawberries / Berries (150g)", kcal: "~50 kcal", note: "Low calorie, high volume, great for fat loss." },
+  { name: "Watermelon (200g)", kcal: "~60 kcal", note: "Mostly water; hydrates well, low calorie density." },
+  { name: "Orange (1 medium ~150g)", kcal: "~70 kcal", note: "Vitamin C + fiber; refreshing and filling." },
+  { name: "Avocado (1/2 fruit ~100g)", kcal: "~160 kcal", note: "Healthy fats; nutrient-dense, portion-watch when cutting." }
+];
+
+const FOOD_MEATS = [
+  { name: "Chicken Breast (150g cooked)", kcal: "~245 kcal", note: "Very lean, ~46g protein; top pick for muscle & cut." },
+  { name: "Lean Beef / Sirloin (150g cooked)", kcal: "~290 kcal", note: "Rich in protein, iron & creatine; trim visible fat." },
+  { name: "Salmon Fillet (150g cooked)", kcal: "~310 kcal", note: "High protein + omega-3; supports recovery & heart." },
+  { name: "Pork Tenderloin (150g cooked)", kcal: "~215 kcal", note: "Lean pork cut; much lower fat than pork belly." },
+  { name: "Turkey Breast (150g cooked)", kcal: "~210 kcal", note: "Clean high-protein option; low saturated fat." },
+  { name: "White Fish / Tilapia or Cod (150g)", kcal: "~150 kcal", note: "Very low calorie, high protein; light and easy to digest." }
+];
+
+const FOOD_DRINKS = [
+  { name: "Lemon + Warm/Cold Water (300ml)", kcal: "~10 kcal", note: "Zero-sugar hydration; fresh start in the morning." },
+  { name: "Black Coffee (no sugar/cream, 250ml)", kcal: "~5 kcal", note: "Boosts alertness & workout focus; avoid late night." },
+  { name: "Green Tea / Matcha (unsweetened)", kcal: "~5–35 kcal", note: "Antioxidants + mild caffeine; skip heavy sweet milk." },
+  { name: "Cucumber + Mint Infused Water", kcal: "~10 kcal", note: "Crisp hydration with almost zero calories." },
+  { name: "Ginger + Honey Lemon Tea (1 tsp honey)", kcal: "~45 kcal", note: "Warming & soothing; measure honey so calories stay low." },
+  { name: "Banana + Unsweetened Soy/Almond Milk", kcal: "~160 kcal", note: "Simple whole-ingredient shake; filling post-workout." }
+];
+
+/* Compact monochrome diagram illustrations for exercise cards */
+const EXERCISE_DIAGRAMS = {
+  push: `<svg viewBox="0 0 140 70"><line x1="12" y1="60" x2="128" y2="60" opacity="0.35"/><circle cx="104" cy="34" r="6"/><path d="M98 38L54 44L26 42"/><path d="M78 41L74 60"/><path d="M26 42L22 60"/></svg>`,
+  pull: `<svg viewBox="0 0 140 70"><line x1="12" y1="60" x2="128" y2="60" opacity="0.35"/><circle cx="78" cy="24" r="6"/><path d="M76 30L56 46L34 44"/><path d="M56 46L50 60"/><path d="M34 44L28 60"/><line x1="76" y1="34" x2="94" y2="26"/></svg>`,
+  squat: `<svg viewBox="0 0 140 70"><line x1="12" y1="62" x2="128" y2="62" opacity="0.35"/><circle cx="72" cy="20" r="6"/><path d="M72 26L62 42L78 46L78 62"/><path d="M62 42L52 62"/><path d="M74 30L94 34"/></svg>`,
+  core: `<svg viewBox="0 0 140 70"><line x1="12" y1="58" x2="128" y2="58" opacity="0.35"/><circle cx="102" cy="36" r="6"/><path d="M96 40L44 40L20 42"/><line x1="86" y1="40" x2="86" y2="58"/><line x1="44" y1="40" x2="22" y2="58"/></svg>`,
+  arms: `<svg viewBox="0 0 140 70"><line x1="12" y1="62" x2="128" y2="62" opacity="0.35"/><circle cx="70" cy="18" r="6"/><path d="M70 24V44L60 62M70 44L80 62"/><path d="M70 28L52 20M70 28L88 20"/></svg>`
+};
+
 const EXERCISES = [
   {
     id: "pushup",
     name: "Standard Push-Up",
     group: "chest",
     groupLabel: "Chest & Push",
+    diagram: "push",
     target: "Chest, Anterior Deltoid, Triceps",
     steps: [
-      "Place hands slightly wider than shoulder-width, wrists under shoulders, body in a straight plank line.",
-      "Brace core and glutes; inhale while lowering chest toward the floor with elbows at ~35-45 degrees.",
-      "Press through the whole palm back to lockout without letting hips sag or flare up."
+      "Hands slightly wider than shoulder-width, body straight from head to heels.",
+      "Lower chest toward floor with elbows at ~35-45 degrees; press back up smoothly."
     ],
-    mistake: "Avoid flaring elbows straight out to 90 degrees or dropping the lower back."
+    mistake: "Avoid sagging hips or flaring elbows straight out to 90 degrees."
+  },
+  {
+    id: "decline-pushup",
+    name: "Decline Push-Up",
+    group: "chest",
+    groupLabel: "Chest & Push",
+    diagram: "push",
+    target: "Upper Chest, Front Delts, Triceps",
+    steps: [
+      "Elevate feet on a step or bench and place hands firmly on the floor.",
+      "Keep core braced tight while lowering upper chest under control."
+    ],
+    mistake: "Do not let lower back arch as feet are elevated."
+  },
+  {
+    id: "diamond-pushup",
+    name: "Close-Grip / Diamond Push-Up",
+    group: "chest",
+    groupLabel: "Chest & Push",
+    diagram: "push",
+    target: "Triceps, Inner Chest",
+    steps: [
+      "Place hands close together under chest with elbows tracking closer to ribs.",
+      "Lower with control and extend elbows fully at the top."
+    ],
+    mistake: "Avoid rushing the bottom half without triceps control."
+  },
+  {
+    id: "pike-pushup",
+    name: "Pike Push-Up",
+    group: "chest",
+    groupLabel: "Chest & Push",
+    diagram: "arms",
+    target: "Shoulders (Deltoids), Upper Chest, Triceps",
+    steps: [
+      "Start in an inverted V with hips high and hands shoulder-width apart.",
+      "Bend elbows to lower head toward floor between hands, then press up."
+    ],
+    mistake: "Avoid turning it into a flat push-up by dropping hips too low."
   },
   {
     id: "row",
-    name: "Inverted / Bent-Over Row",
+    name: "Bent-Over / Inverted Row",
     group: "back",
     groupLabel: "Back & Pull",
-    target: "Latissimus Dorsi, Rhomboids, Rear Delts, Biceps",
+    diagram: "pull",
+    target: "Lats, Rhomboids, Rear Delts, Biceps",
     steps: [
-      "Hinge at the hips with a flat neutral spine and grip the bar/dumbbells slightly wider than shoulder-width.",
-      "Initiate the pull by retracting shoulder blades and driving elbows back past the torso.",
-      "Pause briefly at peak contraction, then lower under control without rounding the spine."
+      "Hinge hips with a flat back and pull elbows back past the torso.",
+      "Squeeze shoulder blades together at the top before lowering."
     ],
-    mistake: "Avoid jerking the torso up and down or shrugging shoulders into the ears."
+    mistake: "Avoid rounding the spine or jerking with momentum."
+  },
+  {
+    id: "pullup",
+    name: "Pull-Up / Chin-Up",
+    group: "back",
+    groupLabel: "Back & Pull",
+    diagram: "pull",
+    target: "Latissimus Dorsi, Upper Back, Biceps",
+    steps: [
+      "Hang with active shoulders, pull chest toward bar, and lower to full extension.",
+      "Keep legs slightly forward and core engaged to prevent swinging."
+    ],
+    mistake: "Avoid half-reps or kicking up forcefully."
+  },
+  {
+    id: "superman-pull",
+    name: "Superman Lat Squeeze",
+    group: "back",
+    groupLabel: "Back & Pull",
+    diagram: "pull",
+    target: "Mid/Lower Back, Rear Delts, Spinal Erectors",
+    steps: [
+      "Lie face down, lift chest and arms slightly off floor, and pull elbows back.",
+      "Hold the contraction for 1-2 seconds, then lower smoothly."
+    ],
+    mistake: "Avoid cranking the neck upward; keep gaze slightly down."
+  },
+  {
+    id: "reverse-snow-angel",
+    name: "Reverse Angel / Scapular Raise",
+    group: "back",
+    groupLabel: "Back & Pull",
+    diagram: "pull",
+    target: "Upper Back, Rotator Cuff, Rear Delts",
+    steps: [
+      "Lie face down with arms by sides; sweep arms overhead without touching floor.",
+      "Return smoothly to starting position while keeping shoulder blades down."
+    ],
+    mistake: "Do not shrug traps into the ears during the sweep."
   },
   {
     id: "squat",
     name: "Bodyweight / Goblet Squat",
     group: "legs",
     groupLabel: "Legs & Glutes",
-    target: "Quadriceps, Glutes, Hamstrings, Core",
+    diagram: "squat",
+    target: "Quads, Glutes, Hamstrings, Core",
     steps: [
-      "Stand shoulder-width apart with toes slightly turned out; brace ribs down over pelvis.",
-      "Sit hips back and down together while tracking knees in line with the middle toes.",
-      "Drive through mid-foot to stand tall, keeping chest proud and heels planted."
+      "Feet shoulder-width apart, toes slightly out; sit hips back and down.",
+      "Keep knees tracking over toes and drive up through mid-foot."
     ],
-    mistake: "Avoid letting heels lift off the floor or knees collapse inward at the bottom."
-  },
-  {
-    id: "plank",
-    name: "Forearm Plank",
-    group: "core",
-    groupLabel: "Core & Stability",
-    target: "Transverse Abdominis, Rectus Abdominis, Obliques",
-    steps: [
-      "Position elbows directly under shoulders with forearms parallel and body straight from head to heels.",
-      "Squeeze glutes and gently tuck pelvis slightly while pulling ribs toward hips.",
-      "Breathe steadily through short, controlled nasal/mouth breaths for 20-60 seconds."
-    ],
-    mistake: "Avoid holding breath, arching the lower back, or piking hips high."
+    mistake: "Avoid heels lifting off the floor or knees caving inward."
   },
   {
     id: "lunge",
     name: "Reverse Lunge",
     group: "legs",
     groupLabel: "Legs & Glutes",
-    target: "Glutes, Quads, Balance & Hip Stabilizers",
+    diagram: "squat",
+    target: "Glutes, Quads, Balance",
     steps: [
-      "Step one foot straight back and lower the back knee gently toward the floor while keeping torso upright.",
-      "Keep front shin mostly vertical and front knee aligned over mid-foot.",
-      "Push through the front heel to return smoothly to standing."
+      "Step one foot back and lower back knee gently while keeping torso tall.",
+      "Push through front heel to stand back up evenly."
     ],
-    mistake: "Avoid taking too short a step that pushes the front knee far past the toes."
+    mistake: "Avoid taking too short a step that jams the front knee forward."
   },
   {
-    id: "hollow-hold",
-    name: "Dead Bug / Core Brace",
+    id: "split-squat",
+    name: "Bulgarian / Split Squat",
+    group: "legs",
+    groupLabel: "Legs & Glutes",
+    diagram: "squat",
+    target: "Quads, Glutes, Single-Leg Stability",
+    steps: [
+      "Stagger stance with rear foot elevated or planted; lower straight down.",
+      "Keep front shin vertical and drive evenly through the lead leg."
+    ],
+    mistake: "Avoid wobbling side to side; brace core on every rep."
+  },
+  {
+    id: "glute-bridge",
+    name: "Glute Bridge / Hip Thrust",
+    group: "legs",
+    groupLabel: "Legs & Glutes",
+    diagram: "squat",
+    target: "Glutes, Hamstrings",
+    steps: [
+      "Lie on back with knees bent and feet flat; drive hips up by squeezing glutes.",
+      "Pause at top without over-arching lower back, then lower slowly."
+    ],
+    mistake: "Avoid pushing mostly through toes instead of heels/mid-foot."
+  },
+  {
+    id: "plank",
+    name: "Forearm Plank",
     group: "core",
     groupLabel: "Core & Stability",
-    target: "Deep Core, Hip Flexor Control",
+    diagram: "core",
+    target: "Deep Core, Abs, Obliques",
     steps: [
-      "Lie on your back with knees above hips (90 degrees) and arms reaching toward the ceiling.",
-      "Press lower back firmly into the floor before moving anything.",
-      "Slowly extend opposite arm and leg just above the floor, then return to start."
+      "Elbows under shoulders, body in a straight line from head to heels.",
+      "Brace abs and squeeze glutes while breathing steadily."
     ],
-    mistake: "Do not extend limbs so low that the lower back lifts off the ground."
+    mistake: "Avoid sagging lower back or piking hips up high."
+  },
+  {
+    id: "dead-bug",
+    name: "Dead Bug",
+    group: "core",
+    groupLabel: "Core & Stability",
+    diagram: "core",
+    target: "Transverse Abdominis, Core Control",
+    steps: [
+      "Press lower back into floor with knees at 90 degrees and arms up.",
+      "Slowly extend opposite arm and leg, return, and switch sides."
+    ],
+    mistake: "Do not let lower back lift off the floor as legs extend."
+  },
+  {
+    id: "mountain-climber",
+    name: "Controlled Mountain Climber",
+    group: "core",
+    groupLabel: "Core & Stability",
+    diagram: "core",
+    target: "Core, Hip Flexors, Conditioning",
+    steps: [
+      "Start in high plank with shoulders stacked over wrists.",
+      "Drive knees forward alternately while keeping hips level."
+    ],
+    mistake: "Avoid bouncing hips up and down rapidly with sloppy form."
+  },
+  {
+    id: "ohp",
+    name: "Overhead Shoulder Press",
+    group: "arms",
+    groupLabel: "Shoulders & Arms",
+    diagram: "arms",
+    target: "Deltoids, Triceps, Upper Traps",
+    steps: [
+      "Brace core and press weights/bar overhead until arms are straight.",
+      "Lower under control back to shoulder height."
+    ],
+    mistake: "Avoid leaning back excessively with ribs flared out."
+  },
+  {
+    id: "lateral-raise",
+    name: "Lateral Raise",
+    group: "arms",
+    groupLabel: "Shoulders & Arms",
+    diagram: "arms",
+    target: "Side Deltoids (Shoulder Width)",
+    steps: [
+      "Raise arms out to the sides with a slight elbow bend up to shoulder height.",
+      "Lower slowly for 2-3 seconds without swinging torso."
+    ],
+    mistake: "Avoid lifting too heavy and shrugging with momentum."
+  },
+  {
+    id: "bicep-curl",
+    name: "Bicep Curl",
+    group: "arms",
+    groupLabel: "Shoulders & Arms",
+    diagram: "arms",
+    target: "Biceps Brachii, Forearms",
+    steps: [
+      "Keep elbows pinned near sides and curl weights up without swinging.",
+      "Squeeze at top and lower all the way down smoothly."
+    ],
+    mistake: "Avoid swinging hips/back to heave the weight up."
   }
 ];
 
@@ -1493,7 +1779,6 @@ const ICONS = {
   meal: `<svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3v18M17 3c2.2 0 4 1.8 4 4v5h-4"/></svg>`,
   profile: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`,
   dumbbell: `<svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>`,
-  scan: `<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>`,
   login: `<svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>`,
   "user-plus": `<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg>`,
   key: `<svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l10-10M17 6l3 3M14 9l2.5 2.5"/></svg>`,
@@ -1556,6 +1841,168 @@ function fileExt(file) {
     .replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
+function isAdminUser() {
+  if (!user?.email) return false;
+  return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
+}
+
+/* Food Advice 3 Parts Renderer */
+function renderFoodCards(targetId, items) {
+  const el = $(targetId);
+  if (!el) return;
+  el.innerHTML = items.map(item => `
+    <div class="food-item-card">
+      <div class="food-item-top">
+        <b>${esc(item.name)}</b>
+        <span class="kcal-tag">${esc(item.kcal)}</span>
+      </div>
+      <p class="muted">${esc(item.note)}</p>
+    </div>
+  `).join("");
+}
+
+function renderFoodAdvice() {
+  renderFoodCards("foodPart1", FOOD_FRUITS);
+  renderFoodCards("foodPart2", FOOD_MEATS);
+  renderFoodCards("foodPart3", FOOD_DRINKS);
+}
+
+/* Premium Pricing & Registration */
+function selectPlan(label, amount) {
+  selectedPlan = { label, amount };
+  $("planCard1").classList.toggle("selected", amount === 1);
+  $("planCard2").classList.toggle("selected", amount === 2);
+  $("subscribeBtnText").textContent = `Subscribe — ${label}`;
+}
+
+function renderMySubscription() {
+  const box = $("mySubStatus");
+  if (!mySubscription) {
+    box.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet. Choose $1/month or $2/month and click Subscribe.</span>`;
+    return;
+  }
+
+  const stateText = mySubscription.status === "active"
+    ? "ACTIVE PRO"
+    : "REGISTERED — Awaiting payment notice from owner";
+
+  box.innerHTML = `
+    <div class="verdict-head">
+      <b>Plan: ${esc(mySubscription.plan_price)}</b>
+      <span class="pro-pill">${esc(stateText)}</span>
+    </div>
+    <p class="muted">Registered on ${new Date(mySubscription.created_at).toLocaleString()}. Payment instructions will be sent when billing opens.</p>
+  `;
+}
+
+async function subscribePro() {
+  if (!user) return;
+  const btn = $("subscribeBtn");
+  btn.disabled = true;
+
+  try {
+    const record = {
+      user_id: user.id,
+      email: user.email || "",
+      plan_price: selectedPlan.label,
+      amount_usd: selectedPlan.amount,
+      status: mySubscription?.status === "active" ? "active" : "pending_payment",
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = await db
+      .from("subscriptions")
+      .upsert(record, { onConflict: "user_id" });
+
+    if (error) {
+      data.subscription = { ...record, created_at: new Date().toISOString() };
+      await save();
+      mySubscription = data.subscription;
+    } else {
+      const { data: row } = await db
+        .from("subscriptions")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      mySubscription = row || { ...record, created_at: new Date().toISOString() };
+    }
+
+    renderMySubscription();
+    await loadSubscriptionStats();
+    alert(`Registered ${selectedPlan.label}. You will be notified when payment opens.`);
+  } catch (err) {
+    alert("Could not register subscription: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadSubscriptionStats() {
+  const listEl = $("adminSubList");
+
+  let rows = [];
+  const res = await db
+    .from("subscriptions")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  if (!res.error && Array.isArray(res.data)) {
+    rows = res.data;
+  } else if (mySubscription) {
+    rows = [mySubscription];
+  }
+
+  const totalCount = rows.length;
+  const activeRows = rows.filter(r => r.status === "active");
+  const estMonthly = rows.reduce((sum, r) => sum + (Number(r.amount_usd) || 0), 0);
+
+  $("statTotalSubs").textContent = String(totalCount);
+  $("statActiveSubs").textContent = String(activeRows.length);
+  $("statEstRevenue").textContent = "$" + estMonthly;
+
+  const canViewAll = isAdminUser() || ADMIN_EMAILS.length === 0;
+  if (!canViewAll) {
+    listEl.innerHTML = `<p class="muted">Add your email to ADMIN_EMAILS in code to manage all member registrations.</p>`;
+    return;
+  }
+
+  if (!rows.length) {
+    listEl.innerHTML = `<p class="muted">No subscriptions registered yet.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = rows.map(r => `
+    <div class="admin-sub-row">
+      <div>
+        <b>${esc(r.email || r.user_id)}</b>
+        <div class="muted">${esc(r.plan_price)} · Status: ${esc(r.status)} · ${new Date(r.created_at).toLocaleDateString()}</div>
+      </div>
+      <div class="inline">
+        <button class="secondary" style="padding:7px 11px;font-size:12px" onclick="setSubStatus('${esc(r.user_id)}', 'active')">Mark Active</button>
+        <button class="danger" style="padding:7px 11px;font-size:12px" onclick="setSubStatus('${esc(r.user_id)}', 'pending_payment')">Pending</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function setSubStatus(targetUserId, status) {
+  const { error } = await db
+    .from("subscriptions")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("user_id", targetUserId);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+  if (user && targetUserId === user.id && mySubscription) {
+    mySubscription.status = status;
+    renderMySubscription();
+  }
+  await loadSubscriptionStats();
+}
+
 function getRankInfo(completed, total) {
   if (total === 0) return { name: "STARTER", icon: "rank-starter" };
 
@@ -1591,12 +2038,16 @@ function page(pageName) {
   el.classList.add("fade-in");
 
   if (pageName === "ranks") loadLeaderboard();
+  if (pageName === "premium") {
+    renderMySubscription();
+    loadSubscriptionStats();
+  }
   if (pageName === "community") loadMessages();
   if (pageName === "stats") renderHabits();
   if (pageName === "meal") renderMeals();
   if (pageName === "profile") renderProfile();
   if (pageName === "exercises") renderExercises();
-  if (pageName === "scanner") loadGeminiKey();
+  if (pageName === "advice") renderFoodAdvice();
 }
 
 /* Member Ranks / Leaderboard */
@@ -1605,7 +2056,6 @@ async function loadLeaderboard() {
   const listEl = $("leaderboardList");
   statusEl.textContent = "Loading ranks...";
 
-  // Try public view member_ranks first, fallback to user_data
   let rows = null;
   let queryErr = null;
 
@@ -1732,6 +2182,10 @@ function renderExercises() {
         <span class="pro-pill">FORM GUIDE</span>
       </div>
 
+      <div class="exercise-illus" aria-hidden="true">
+        ${EXERCISE_DIAGRAMS[ex.diagram] || EXERCISE_DIAGRAMS.push}
+      </div>
+
       <ol class="exercise-steps">
         ${ex.steps.map(step => `<li>${esc(step)}</li>`).join("")}
       </ol>
@@ -1741,228 +2195,6 @@ function renderExercises() {
       </div>
     </article>
   `).join("") || "<p class='muted'>No matching exercise guides found.</p>";
-}
-
-/* Food Scan AI Vision Logic */
-function loadGeminiKey() {
-  const saved = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
-  if ($("geminiApiKey") && saved) {
-    $("geminiApiKey").value = saved;
-  }
-}
-
-function saveGeminiKey() {
-  const key = ($("geminiApiKey")?.value || "").trim();
-  if (key) {
-    localStorage.setItem(GEMINI_KEY_STORAGE, key);
-  } else {
-    localStorage.removeItem(GEMINI_KEY_STORAGE);
-  }
-}
-
-function handleFoodFile(file) {
-  selectedFoodFile = file || null;
-  syncFileName("foodPhotoInput", "foodPhotoName");
-  const box = $("foodPreviewBox");
-
-  if (!file) {
-    box.innerHTML = "<span class='muted'>No food photo selected yet.</span>";
-    return;
-  }
-
-  if (!file.type.startsWith("image/")) {
-    selectedFoodFile = null;
-    syncFileName("foodPhotoInput", "foodPhotoName");
-    alert("Please choose a valid image file.");
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = e => {
-    box.innerHTML = `<img src="${e.target.result}" alt="Food preview">`;
-  };
-  reader.readAsDataURL(file);
-}
-
-function resizeImageToBase64(file, maxDim = 1024) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read image."));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("Invalid image file."));
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > maxDim || height > maxDim) {
-          if (width > height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-        resolve({
-          mimeType: "image/jpeg",
-          base64: dataUrl.split(",")[1]
-        });
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-async function analyzeFoodWithAI() {
-  if (!selectedFoodFile) {
-    alert("Please take or upload a food photo first.");
-    return;
-  }
-
-  const apiKey = ($("geminiApiKey").value || localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
-  if (!apiKey) {
-    alert("Please enter your Gemini Vision API key first.");
-    $("geminiApiKey").focus();
-    return;
-  }
-  saveGeminiKey();
-
-  const btn = $("scanBtn");
-  const previewBox = $("foodPreviewBox");
-  const resultBox = $("foodScanResult");
-  const goal = $("scanGoal").value;
-
-  btn.disabled = true;
-  previewBox.classList.add("scanning");
-  resultBox.innerHTML = `
-    <div class="verdict-head">
-      <b>Scanning meal...</b>
-      <span class="pro-pill">ANALYZING</span>
-    </div>
-    <p class="muted">Identifying food items, portion size, calories and macronutrients...</p>
-  `;
-
-  try {
-    const { mimeType, base64 } = await resizeImageToBase64(selectedFoodFile, 1024);
-
-    const prompt = [
-      "Analyze this meal image for a fitness nutrition tracker.",
-      `User fitness goal: ${goal === "cut" ? "fat loss / calorie deficit" : goal === "bulk" ? "muscle gain / calorie surplus" : "lean muscle & clean energy"}.`,
-      "Identify all visible food items, estimate total portion weight in grams, calories (kcal), protein (g), carbs (g), and fat (g).",
-      "Decide if this meal is good or needs caution for the user's goal, and give 2 concise practical tips.",
-      "Respond ONLY with valid JSON matching this exact schema (no markdown, no extra text):",
-      '{"dish_name":"string","estimated_grams":number,"calories":number,"protein_g":number,"carbs_g":number,"fat_g":number,"verdict_badge":"GOOD FOR GOAL | MODERATE | HIGH CALORIE","is_healthy":boolean,"summary":"string","tips":["string","string"]}'
-    ].join("\n");
-
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: mimeType, data: base64 } }
-              ]
-            }
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: "application/json"
-          }
-        })
-      }
-    );
-
-    const payload = await response.json();
-    if (!response.ok) {
-      throw new Error(payload?.error?.message || `API error (${response.status})`);
-    }
-
-    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-    const parsed = JSON.parse(cleaned);
-
-    const dishName = parsed.dish_name || "Scanned Meal";
-    const grams = Math.round(Number(parsed.estimated_grams) || 0);
-    const kcal = Math.round(Number(parsed.calories) || 0);
-    const proteinG = Math.round(Number(parsed.protein_g) || 0);
-    const carbsG = Math.round(Number(parsed.carbs_g) || 0);
-    const fatG = Math.round(Number(parsed.fat_g) || 0);
-    const badge = parsed.verdict_badge || (parsed.is_healthy ? "GOOD FOR GOAL" : "MODERATE");
-    const summary = parsed.summary || "";
-    const tips = Array.isArray(parsed.tips) ? parsed.tips : [];
-
-    lastFoodAnalysis = {
-      name: `${dishName}${grams ? ` (~${grams}g)` : ""} · ${kcal} kcal`,
-      note: `${badge} — P: ${proteinG}g, C: ${carbsG}g, F: ${fatG}g. ${summary}`
-    };
-
-    resultBox.innerHTML = `
-      <div class="verdict-head">
-        <b>${esc(dishName)}</b>
-        <span class="pro-pill">${esc(badge)}</span>
-      </div>
-      <p class="muted" style="margin-bottom:6px">${grams ? `Estimated portion: ~${grams}g` : "Estimated from photo"}</p>
-      <p style="font-size:13.5px;color:#e4e4e4">${esc(summary)}</p>
-
-      <div class="macro-grid">
-        <div class="macro-item">
-          <div class="k">CALORIES</div>
-          <div class="v">${kcal} kcal</div>
-        </div>
-        <div class="macro-item">
-          <div class="k">PROTEIN</div>
-          <div class="v">${proteinG}g</div>
-        </div>
-        <div class="macro-item">
-          <div class="k">CARBS</div>
-          <div class="v">${carbsG}g</div>
-        </div>
-        <div class="macro-item">
-          <div class="k">FAT</div>
-          <div class="v">${fatG}g</div>
-        </div>
-      </div>
-
-      ${tips.length ? `<ul class="scan-tips">${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-
-      <button class="secondary" style="margin-top:12px" onclick="logScannedMeal()">
-        <span class="btn-content">${iconHtml("save", "ico-sm")}<span>Log to Meal Journal</span></span>
-      </button>
-    `;
-  } catch (err) {
-    resultBox.innerHTML = `
-      <div class="verdict-head">
-        <b>Scan failed</b>
-        <span class="pro-pill">ERROR</span>
-      </div>
-      <p class="muted">${esc(err.message)}</p>
-    `;
-  } finally {
-    btn.disabled = false;
-    previewBox.classList.remove("scanning");
-  }
-}
-
-async function logScannedMeal() {
-  if (!lastFoodAnalysis) return;
-  data.meals.unshift({
-    name: lastFoodAnalysis.name,
-    note: lastFoodAnalysis.note,
-    created_at: new Date().toISOString()
-  });
-  await save();
-  renderMeals();
-  alert("Saved scan estimate to Meal Journal.");
 }
 
 async function signIn() {
@@ -2059,6 +2291,14 @@ async function loadData() {
     await save();
   }
 
+  const subRes = await db
+    .from("subscriptions")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  mySubscription = (!subRes.error && subRes.data) ? subRes.data : (data.subscription || null);
+
   renderAll();
 }
 
@@ -2085,7 +2325,8 @@ function renderAll() {
   renderMeals();
   renderProfile();
   renderExercises();
-  loadGeminiKey();
+  renderFoodAdvice();
+  renderMySubscription();
 
   $("homeName").textContent = data.name || "G";
 
@@ -2379,7 +2620,7 @@ async function deleteMessage(id) {
 hydrateIcons(document);
 setActiveNav("home");
 renderExercises();
-loadGeminiKey();
+renderFoodAdvice();
 
 db.auth.onAuthStateChange(async (_, session) => {
   user = session?.user || null;
