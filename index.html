@@ -272,9 +272,7 @@ input:focus, textarea:focus, select:focus {
   transition: border-color 0.22s var(--ease-smooth);
 }
 
-.file-picker:hover {
-  border-color: var(--line-strong);
-}
+.file-picker:hover { border-color: var(--line-strong); }
 
 .file-choose-btn {
   display: inline-flex;
@@ -471,6 +469,96 @@ input:focus, textarea:focus, select:focus {
 
 .page h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.2px; }
 .muted { color: var(--muted); font-size: 13px; }
+
+/* Leaderboard / Member Ranks */
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.82);
+  border: 1px solid var(--line);
+  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
+}
+
+.rank-row:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+}
+
+.rank-row.is-me {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.rank-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rank-pos {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.rank-pos.top1 {
+  background: #f4f4f4;
+  color: #080808;
+  border-color: #f4f4f4;
+}
+
+.rank-user-meta {
+  min-width: 0;
+}
+
+.rank-user-name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-row-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.rank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line-strong);
+  color: #f4f4f4;
+}
 
 /* Monochrome PRO Comparison Hub */
 .pro-hero {
@@ -694,12 +782,13 @@ input:focus, textarea:focus, select:focus {
 }
 
 .avatar {
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   object-fit: cover;
   background: #242424;
   border: 1px solid var(--line);
+  flex-shrink: 0;
 }
 
 .avatar.big {
@@ -905,6 +994,7 @@ input:focus, textarea:focus, select:focus {
   .panel,
   .stat-card,
   .habit,
+  .rank-row,
   .exercise-card,
   .preview-box.scanning::after {
     animation: none !important;
@@ -982,6 +1072,7 @@ input:focus, textarea:focus, select:focus {
     <nav class="side" aria-label="Main navigation">
       <div class="side-group-label">Core</div>
       <button data-nav="home" onclick="page('home')"><span class="nav-left"><span class="ico" data-icon="home"></span><span>Home</span></span></button>
+      <button data-nav="ranks" onclick="page('ranks')"><span class="nav-left"><span class="ico" data-icon="trophy"></span><span>Member Ranks</span></span></button>
       <button data-nav="stats" onclick="page('stats')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></span></button>
       <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span></button>
@@ -1002,7 +1093,7 @@ input:focus, textarea:focus, select:focus {
         </div>
         <p class="muted">Build yourself. Build your future.</p>
 
-        <div class="rank-badge" id="rankBadge"><span class="ico ico-rank" data-icon="rank-starter"></span><span>RANK: STARTER</span></div>
+        <div class="rank-badge" id="rankBadge" style="cursor:pointer" onclick="page('ranks')" title="View all member ranks"><span class="ico ico-rank" data-icon="rank-starter"></span><span>RANK: STARTER</span></div>
 
         <div class="quote-box" id="dailyQuote">
           <span class="ico quote-icon" data-icon="quote"></span>
@@ -1026,10 +1117,10 @@ input:focus, textarea:focus, select:focus {
             <div class="value" id="doneCount">0</div>
           </div>
 
-          <div class="stat-card">
+          <div class="stat-card" style="cursor:pointer" onclick="page('ranks')">
             <div class="stat-head">
-              <div class="label">Rank</div>
-              <span class="ico ico-sm muted" data-icon="award"></span>
+              <div class="label">Rank (View All)</div>
+              <span class="ico ico-sm muted" data-icon="trophy"></span>
             </div>
             <div class="value" id="rank" style="font-size:17px">STARTER</div>
           </div>
@@ -1038,6 +1129,24 @@ input:focus, textarea:focus, select:focus {
         <div class="panel">
           <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits</span></h3>
           <div id="habitList"></div>
+        </div>
+      </section>
+
+      <!-- MEMBER RANKS / LEADERBOARD -->
+      <section id="ranks" class="page hidden">
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="trophy"></span></span>
+          <h1>Member Ranks</h1>
+        </div>
+        <p class="muted">Live discipline leaderboard based on today's habit completion and total completed habits.</p>
+
+        <div class="panel">
+          <div class="inline" style="justify-content:space-between">
+            <button class="secondary" onclick="loadLeaderboard()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Ranks</span></span></button>
+            <span id="rankBoardStatus" class="muted"></span>
+          </div>
+
+          <div id="leaderboardList" class="rank-list"></div>
         </div>
       </section>
 
@@ -1093,7 +1202,7 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM HUB (FREE vs PRO monochrome comparison + quick jump) -->
+      <!-- PREMIUM HUB -->
       <section id="premium" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="award"></span></span>
@@ -1120,7 +1229,7 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Daily habits &amp; meal journal</span>
+              <span>Daily habits, member ranks &amp; meal journal</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
@@ -1378,6 +1487,7 @@ const EXERCISES = [
 
 const ICONS = {
   home: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+  trophy: `<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>`,
   chat: `<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1v-9a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>`,
   stats: `<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
   meal: `<svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3v18M17 3c2.2 0 4 1.8 4 4v5h-4"/></svg>`,
@@ -1480,12 +1590,115 @@ function page(pageName) {
   el.classList.remove("hidden");
   el.classList.add("fade-in");
 
+  if (pageName === "ranks") loadLeaderboard();
   if (pageName === "community") loadMessages();
   if (pageName === "stats") renderHabits();
   if (pageName === "meal") renderMeals();
   if (pageName === "profile") renderProfile();
   if (pageName === "exercises") renderExercises();
   if (pageName === "scanner") loadGeminiKey();
+}
+
+/* Member Ranks / Leaderboard */
+async function loadLeaderboard() {
+  const statusEl = $("rankBoardStatus");
+  const listEl = $("leaderboardList");
+  statusEl.textContent = "Loading ranks...";
+
+  // Try public view member_ranks first, fallback to user_data
+  let rows = null;
+  let queryErr = null;
+
+  const viewRes = await db
+    .from("member_ranks")
+    .select("user_id, display_name, avatar_url, habits, done, updated_at")
+    .limit(100);
+
+  if (!viewRes.error) {
+    rows = viewRes.data;
+  } else {
+    const tableRes = await db
+      .from("user_data")
+      .select("user_id, data, updated_at")
+      .limit(100);
+    if (tableRes.error) {
+      queryErr = tableRes.error;
+    } else {
+      rows = (tableRes.data || []).map(r => ({
+        user_id: r.user_id,
+        display_name: r.data?.name || "Member",
+        avatar_url: r.data?.avatar_url || "",
+        habits: r.data?.habits || [],
+        done: r.data?.done || {},
+        updated_at: r.updated_at
+      }));
+    }
+  }
+
+  if (queryErr) {
+    statusEl.textContent = "";
+    listEl.innerHTML = `<p class="muted">Could not load member ranks (${esc(queryErr.message)}). Run the SQL policy in Supabase to enable public rank viewing.</p>`;
+    return;
+  }
+
+  const todayKey = today();
+
+  const ranked = (rows || []).map(row => {
+    const habits = Array.isArray(row.habits) ? row.habits : [];
+    const doneMap = row.done && typeof row.done === "object" ? row.done : {};
+    const todayDone = Array.isArray(doneMap[todayKey]) ? doneMap[todayKey] : [];
+    const totalHabits = habits.length;
+    const completedToday = todayDone.length;
+    const pct = totalHabits > 0 ? Math.min(100, Math.round((completedToday / totalHabits) * 100)) : 0;
+
+    let allTimeCompleted = 0;
+    Object.values(doneMap).forEach(arr => {
+      if (Array.isArray(arr)) allTimeCompleted += arr.length;
+    });
+
+    const rankInfo = getRankInfo(completedToday, totalHabits);
+
+    return {
+      user_id: row.user_id,
+      name: (row.display_name || "").trim() || "Member",
+      avatar_url: row.avatar_url || "",
+      pct,
+      completedToday,
+      totalHabits,
+      allTimeCompleted,
+      rankInfo
+    };
+  });
+
+  ranked.sort((a, b) => {
+    if (b.pct !== a.pct) return b.pct - a.pct;
+    if (b.allTimeCompleted !== a.allTimeCompleted) return b.allTimeCompleted - a.allTimeCompleted;
+    return a.name.localeCompare(b.name);
+  });
+
+  statusEl.textContent = `${ranked.length} member${ranked.length === 1 ? "" : "s"}`;
+
+  const fallbackAvatar =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3Ctext x='50%25' y='56%25' fill='%23f4f4f4' text-anchor='middle' font-size='22'%3EMG%3C/text%3E%3C/svg%3E";
+
+  listEl.innerHTML = ranked.map((m, idx) => {
+    const isMe = user && m.user_id === user.id;
+    return `
+      <div class="rank-row ${isMe ? "is-me" : ""}">
+        <div class="rank-row-left">
+          <span class="rank-pos ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
+          <img class="avatar" src="${esc(m.avatar_url || fallbackAvatar)}" onerror="this.src='${fallbackAvatar}'" alt="">
+          <div class="rank-user-meta">
+            <div class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</div>
+            <div class="muted">Today: ${m.completedToday}/${m.totalHabits} (${m.pct}%) · Total: ${m.allTimeCompleted} habits</div>
+          </div>
+        </div>
+        <div class="rank-row-right">
+          <span class="rank-chip">${iconHtml(m.rankInfo.icon, "ico-sm")}<span>${esc(m.rankInfo.name)}</span></span>
+        </div>
+      </div>
+    `;
+  }).join("") || "<p class='muted'>No members found yet.</p>";
 }
 
 /* Exercise Guides Logic */
@@ -1798,7 +2011,7 @@ async function signUp() {
   }
 
   if (result.session) {
-    $("authMsg").textContent = "Account created successfully.";
+    $("authMsg").textContent = "";
   } else {
     $("authMsg").textContent = "Account created. Please check your email to confirm your account before logging in.";
   }
@@ -1842,6 +2055,8 @@ async function loadData() {
 
   if (result?.data) {
     data = { ...data, ...result.data };
+  } else {
+    await save();
   }
 
   renderAll();
