@@ -870,7 +870,7 @@ function postCard(post) {
       <div class="inline" style="margin-top:10px">
         <input id="comment-${esc(post.id)}" maxlength="1000" placeholder="Write a comment...">
         <button onclick="addComment('${esc(post.id)}')">Comment</button>
-        \( {ownPost ? `<button class="danger" onclick="deletePost(' \){esc(post.id)}')">Delete</button>` : ""}
+        ${ownPost ? `<button class="danger" onclick="deletePost('${esc(post.id)}')">Delete</button>` : ""}
       </div>
       <div id="comments-${esc(post.id)}" class="muted" style="margin-top:8px">Loading comments...</div>
     </article>
@@ -956,20 +956,23 @@ async function loadMessages() {
     .select("*")
     .order("created_at", { ascending: true })
     .limit(100);
+
   if (error) {
     $("chatStatus").textContent = error.message;
     return;
   }
+
   $("chatStatus").textContent = "";
   $("messages").innerHTML = (rows || []).map(m => `
     <div class="msg ${m.user_id === user.id ? "mine" : ""}">
       <b>${esc(m.display_name || "Member")}</b>
       <div>${esc(m.message)}</div>
-      \( {m.image_url ? `<img class="media" src=" \){esc(m.image_url)}" alt="Shared image">` : ""}
+      ${m.image_url ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">` : ""}
       <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-      \( {m.user_id === user.id ? `<button class="danger" onclick="deleteMessage(' \){esc(m.id)}')">Delete</button>` : ""}
+      ${m.user_id === user.id ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')">Delete</button>` : ""}
     </div>
   `).join("") || "No messages yet.";
+
   $("messages").scrollTop = $("messages").scrollHeight;
 }
 
