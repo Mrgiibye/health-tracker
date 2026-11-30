@@ -657,7 +657,6 @@ input:focus, textarea:focus, select:focus {
       <button data-nav="home" onclick="page('home')"><span class="ico" data-icon="home"></span><span>Home</span></button>
       <button data-nav="community" onclick="page('community')"><span class="ico" data-icon="chat"></span><span>Community Chat</span></button>
       <button data-nav="feed" onclick="page('feed')"><span class="ico" data-icon="feed"></span><span>Community Feed</span></button>
-      <button data-nav="advice" onclick="page('advice')"><span class="ico" data-icon="advice"></span><span>Advice Feed</span></button>
       <button data-nav="stats" onclick="page('stats')"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></button>
       <button data-nav="profile" onclick="page('profile')"><span class="ico" data-icon="profile"></span><span>Profile</span></button>
@@ -743,7 +742,6 @@ input:focus, textarea:focus, select:focus {
         <div class="panel">
           <select id="postType">
             <option value="post">Community Post</option>
-            <option value="advice">Advice / Tip</option>
           </select>
 
           <textarea id="postText" rows="4" maxlength="3000" placeholder="Share something with the community..."></textarea>
@@ -755,25 +753,6 @@ input:focus, textarea:focus, select:focus {
         </div>
 
         <div class="panel" id="communityPosts">Loading posts...</div>
-      </section>
-
-      <section id="advice" class="page hidden">
-        <div class="page-title">
-          <span class="page-title-icon"><span class="ico" data-icon="advice"></span></span>
-          <h1>Advice Feed</h1>
-        </div>
-        <p class="muted">Practical tips and supportive advice from members.</p>
-
-        <div class="panel">
-          <textarea id="adviceText" rows="3" maxlength="3000" placeholder="Share a helpful tip or lesson..."></textarea>
-
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="media"></span><span>Optional image or video (max 25 MB)</span></label>
-          <input id="adviceMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
-
-          <button onclick="publishAdvice()"><span class="btn-content"><span class="ico ico-sm" data-icon="advice"></span><span>Share Advice</span></span></button>
-        </div>
-
-        <div class="panel" id="advicePosts">Loading advice...</div>
       </section>
 
       <section id="stats" class="page hidden">
@@ -859,7 +838,6 @@ const ICONS = {
   home: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
   chat: `<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1v-9a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>`,
   feed: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
-  advice: `<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1.2 1.4 1.4 2.4h5.2c.2-1 .7-1.8 1.4-2.4A6.5 6.5 0 0 0 12 3z"/></svg>`,
   stats: `<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
   meal: `<svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3v18M17 3c2.2 0 4 1.8 4 4v5h-4"/></svg>`,
   profile: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`,
@@ -963,7 +941,6 @@ function page(pageName) {
 
   if (pageName === "community") loadMessages();
   if (pageName === "feed") loadPosts("post");
-  if (pageName === "advice") loadPosts("advice");
   if (pageName === "stats") renderHabits();
   if (pageName === "meal") renderMeals();
   if (pageName === "profile") renderProfile();
@@ -1296,16 +1273,6 @@ async function publishPost() {
   );
 }
 
-async function publishAdvice() {
-  await createCommunityPost(
-    "advice",
-    $("adviceText").value,
-    $("adviceMedia").files[0],
-    "adviceText",
-    "adviceMedia"
-  );
-}
-
 async function createCommunityPost(kind, text, file, textId, fileId) {
   try {
     if (!text.trim() && !file) {
@@ -1339,9 +1306,7 @@ async function createCommunityPost(kind, text, file, textId, fileId) {
 }
 
 async function loadPosts(kind) {
-  const target = kind === "advice"
-    ? "advicePosts"
-    : "communityPosts";
+  const target = "communityPosts";
 
   $(target).textContent = "Loading...";
 
@@ -1478,7 +1443,6 @@ async function deletePost(id) {
     alert(error.message);
   } else {
     await loadPosts("post");
-    await loadPosts("advice");
   }
 }
 
