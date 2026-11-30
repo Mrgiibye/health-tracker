@@ -465,7 +465,7 @@ input:focus, textarea:focus, select:focus {
 .page h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.2px; }
 .muted { color: var(--muted); font-size: 13px; }
 
-/* Food Advice (Short notes + 3 parts: Fruits / Meats / Drinks) */
+/* Food Advice */
 .advice-note-card {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--line);
@@ -494,10 +494,7 @@ input:focus, textarea:focus, select:focus {
   flex-wrap: wrap;
 }
 
-.food-part-title h3 {
-  font-size: 17px;
-  font-weight: 800;
-}
+.food-part-title h3 { font-size: 17px; font-weight: 800; }
 
 .food-grid {
   display: grid;
@@ -600,22 +597,12 @@ input:focus, textarea:focus, select:focus {
   background: rgba(255, 255, 255, 0.04);
 }
 
-.admin-sub-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.admin-sub-row {
+.verdict-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: rgba(14, 14, 14, 0.78);
+  gap: 8px;
+  margin-bottom: 6px;
   flex-wrap: wrap;
 }
 
@@ -934,7 +921,7 @@ input:focus, textarea:focus, select:focus {
 .inline > * { min-width: 0; }
 .inline input { flex: 1; }
 
-/* Exercise Guides with compact monochrome diagram illustration */
+/* Exercise Guides */
 .filter-bar {
   display: flex;
   gap: 8px;
@@ -1131,9 +1118,10 @@ input:focus, textarea:focus, select:focus {
 
       <div class="side-group-label">Premium</div>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
-      <button data-nav="community" onclick="page('community')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Community Chat</span></span><span class="pro-pill">PRO</span></button>
-      <button data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">PRO</span></button>
-      <button data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
+      <!-- Hidden until user's subscription is active -->
+      <button class="pro-only-nav hidden" data-nav="community" onclick="page('community')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Community Chat</span></span><span class="pro-pill">PRO</span></button>
+      <button class="pro-only-nav hidden" data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">PRO</span></button>
+      <button class="pro-only-nav hidden" data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
     </nav>
 
     <main>
@@ -1254,14 +1242,14 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM HUB: PRICING + SUBSCRIBE + COMPARISON + OWNER STATS -->
+      <!-- PREMIUM HUB: PRICING + SUBSCRIBE + COMPARISON (PRO FEATURES APPEAR ONLY WHEN ACTIVE) -->
       <section id="premium" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="award"></span></span>
           <h1>Premium</h1>
           <span class="pro-pill">PRO</span>
         </div>
-        <p class="muted">Select a monthly plan and register now — payment details will be sent when billing opens.</p>
+        <p class="muted">Select a monthly plan and register now — payment notice will be sent when billing opens.</p>
 
         <div class="panel">
           <div class="pro-hero">
@@ -1297,6 +1285,19 @@ input:focus, textarea:focus, select:focus {
             <b>Subscription Status:</b> <span class="muted">Not registered yet.</span>
           </div>
 
+          <!-- Unlocked PRO tools appear here ONLY when subscription status is 'active' -->
+          <div id="unlockedProBox" class="sub-status-box hidden">
+            <div class="verdict-head">
+              <b>PRO Features Unlocked</b>
+              <span class="pro-pill">ACTIVE</span>
+            </div>
+            <div class="pro-subtabs">
+              <button onclick="page('community')"><span class="btn-content"><span class="ico ico-sm" data-icon="chat"></span><span>Community Chat</span></span></button>
+              <button class="secondary" onclick="page('exercises')"><span class="btn-content"><span class="ico ico-sm" data-icon="dumbbell"></span><span>Exercise Guides</span></span></button>
+              <button class="secondary" onclick="page('advice')"><span class="btn-content"><span class="ico ico-sm" data-icon="meal"></span><span>Food Advice</span></span></button>
+            </div>
+          </div>
+
           <div class="pro-table-card">
             <div class="pro-table-head">
               <span>FEATURE</span>
@@ -1327,39 +1328,6 @@ input:focus, textarea:focus, select:focus {
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
-          </div>
-
-          <div class="pro-subtabs">
-            <button class="secondary" onclick="page('community')"><span class="btn-content"><span class="ico ico-sm" data-icon="chat"></span><span>Community Chat</span></span></button>
-            <button class="secondary" onclick="page('exercises')"><span class="btn-content"><span class="ico ico-sm" data-icon="dumbbell"></span><span>Exercise Guides</span></span></button>
-            <button class="secondary" onclick="page('advice')"><span class="btn-content"><span class="ico ico-sm" data-icon="meal"></span><span>Food Advice</span></span></button>
-          </div>
-        </div>
-
-        <!-- PRIVATE STATS FOR APP OWNER -->
-        <div id="ownerStatsPanel" class="panel">
-          <div class="inline" style="justify-content:space-between">
-            <h3 style="display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="stats"></span><span>Subscriber Stats (Owner)</span></h3>
-            <button class="secondary" onclick="loadSubscriptionStats()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Stats</span></span></button>
-          </div>
-
-          <div class="statrow" style="margin:12px 0">
-            <div class="stat-card">
-              <div class="label">Total Registered</div>
-              <div class="value" id="statTotalSubs">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="label">Active Paid</div>
-              <div class="value" id="statActiveSubs">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="label">Est. Monthly ($)</div>
-              <div class="value" id="statEstRevenue">$0</div>
-            </div>
-          </div>
-
-          <div id="adminSubList" class="admin-sub-list">
-            <p class="muted">No registrations loaded yet.</p>
           </div>
         </div>
       </section>
@@ -1392,7 +1360,7 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM 2: DETAILED EXERCISE GUIDES (18 EXERCISES + ILLUSTRATIONS) -->
+      <!-- PREMIUM 2: DETAILED EXERCISE GUIDES -->
       <section id="exercises" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="dumbbell"></span></span>
@@ -1417,7 +1385,7 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM 3: FOOD ADVICE (SHORT NOTES + 3 PARTS + CALORIES) -->
+      <!-- PREMIUM 3: FOOD ADVICE -->
       <section id="advice" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="meal"></span></span>
@@ -1467,9 +1435,6 @@ input:focus, textarea:focus, select:focus {
 <script>
 const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
-
-// Add your admin email(s) here in lowercase to view all subscriber stats
-const ADMIN_EMAILS = [];
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -1525,7 +1490,6 @@ const FOOD_DRINKS = [
   { name: "Banana + Unsweetened Soy/Almond Milk", kcal: "~160 kcal", note: "Simple whole-ingredient shake; filling post-workout." }
 ];
 
-/* Compact monochrome diagram illustrations for exercise cards */
 const EXERCISE_DIAGRAMS = {
   push: `<svg viewBox="0 0 140 70"><line x1="12" y1="60" x2="128" y2="60" opacity="0.35"/><circle cx="104" cy="34" r="6"/><path d="M98 38L54 44L26 42"/><path d="M78 41L74 60"/><path d="M26 42L22 60"/></svg>`,
   pull: `<svg viewBox="0 0 140 70"><line x1="12" y1="60" x2="128" y2="60" opacity="0.35"/><circle cx="78" cy="24" r="6"/><path d="M76 30L56 46L34 44"/><path d="M56 46L50 60"/><path d="M34 44L28 60"/><line x1="76" y1="34" x2="94" y2="26"/></svg>`,
@@ -1535,240 +1499,24 @@ const EXERCISE_DIAGRAMS = {
 };
 
 const EXERCISES = [
-  {
-    id: "pushup",
-    name: "Standard Push-Up",
-    group: "chest",
-    groupLabel: "Chest & Push",
-    diagram: "push",
-    target: "Chest, Anterior Deltoid, Triceps",
-    steps: [
-      "Hands slightly wider than shoulder-width, body straight from head to heels.",
-      "Lower chest toward floor with elbows at ~35-45 degrees; press back up smoothly."
-    ],
-    mistake: "Avoid sagging hips or flaring elbows straight out to 90 degrees."
-  },
-  {
-    id: "decline-pushup",
-    name: "Decline Push-Up",
-    group: "chest",
-    groupLabel: "Chest & Push",
-    diagram: "push",
-    target: "Upper Chest, Front Delts, Triceps",
-    steps: [
-      "Elevate feet on a step or bench and place hands firmly on the floor.",
-      "Keep core braced tight while lowering upper chest under control."
-    ],
-    mistake: "Do not let lower back arch as feet are elevated."
-  },
-  {
-    id: "diamond-pushup",
-    name: "Close-Grip / Diamond Push-Up",
-    group: "chest",
-    groupLabel: "Chest & Push",
-    diagram: "push",
-    target: "Triceps, Inner Chest",
-    steps: [
-      "Place hands close together under chest with elbows tracking closer to ribs.",
-      "Lower with control and extend elbows fully at the top."
-    ],
-    mistake: "Avoid rushing the bottom half without triceps control."
-  },
-  {
-    id: "pike-pushup",
-    name: "Pike Push-Up",
-    group: "chest",
-    groupLabel: "Chest & Push",
-    diagram: "arms",
-    target: "Shoulders (Deltoids), Upper Chest, Triceps",
-    steps: [
-      "Start in an inverted V with hips high and hands shoulder-width apart.",
-      "Bend elbows to lower head toward floor between hands, then press up."
-    ],
-    mistake: "Avoid turning it into a flat push-up by dropping hips too low."
-  },
-  {
-    id: "row",
-    name: "Bent-Over / Inverted Row",
-    group: "back",
-    groupLabel: "Back & Pull",
-    diagram: "pull",
-    target: "Lats, Rhomboids, Rear Delts, Biceps",
-    steps: [
-      "Hinge hips with a flat back and pull elbows back past the torso.",
-      "Squeeze shoulder blades together at the top before lowering."
-    ],
-    mistake: "Avoid rounding the spine or jerking with momentum."
-  },
-  {
-    id: "pullup",
-    name: "Pull-Up / Chin-Up",
-    group: "back",
-    groupLabel: "Back & Pull",
-    diagram: "pull",
-    target: "Latissimus Dorsi, Upper Back, Biceps",
-    steps: [
-      "Hang with active shoulders, pull chest toward bar, and lower to full extension.",
-      "Keep legs slightly forward and core engaged to prevent swinging."
-    ],
-    mistake: "Avoid half-reps or kicking up forcefully."
-  },
-  {
-    id: "superman-pull",
-    name: "Superman Lat Squeeze",
-    group: "back",
-    groupLabel: "Back & Pull",
-    diagram: "pull",
-    target: "Mid/Lower Back, Rear Delts, Spinal Erectors",
-    steps: [
-      "Lie face down, lift chest and arms slightly off floor, and pull elbows back.",
-      "Hold the contraction for 1-2 seconds, then lower smoothly."
-    ],
-    mistake: "Avoid cranking the neck upward; keep gaze slightly down."
-  },
-  {
-    id: "reverse-snow-angel",
-    name: "Reverse Angel / Scapular Raise",
-    group: "back",
-    groupLabel: "Back & Pull",
-    diagram: "pull",
-    target: "Upper Back, Rotator Cuff, Rear Delts",
-    steps: [
-      "Lie face down with arms by sides; sweep arms overhead without touching floor.",
-      "Return smoothly to starting position while keeping shoulder blades down."
-    ],
-    mistake: "Do not shrug traps into the ears during the sweep."
-  },
-  {
-    id: "squat",
-    name: "Bodyweight / Goblet Squat",
-    group: "legs",
-    groupLabel: "Legs & Glutes",
-    diagram: "squat",
-    target: "Quads, Glutes, Hamstrings, Core",
-    steps: [
-      "Feet shoulder-width apart, toes slightly out; sit hips back and down.",
-      "Keep knees tracking over toes and drive up through mid-foot."
-    ],
-    mistake: "Avoid heels lifting off the floor or knees caving inward."
-  },
-  {
-    id: "lunge",
-    name: "Reverse Lunge",
-    group: "legs",
-    groupLabel: "Legs & Glutes",
-    diagram: "squat",
-    target: "Glutes, Quads, Balance",
-    steps: [
-      "Step one foot back and lower back knee gently while keeping torso tall.",
-      "Push through front heel to stand back up evenly."
-    ],
-    mistake: "Avoid taking too short a step that jams the front knee forward."
-  },
-  {
-    id: "split-squat",
-    name: "Bulgarian / Split Squat",
-    group: "legs",
-    groupLabel: "Legs & Glutes",
-    diagram: "squat",
-    target: "Quads, Glutes, Single-Leg Stability",
-    steps: [
-      "Stagger stance with rear foot elevated or planted; lower straight down.",
-      "Keep front shin vertical and drive evenly through the lead leg."
-    ],
-    mistake: "Avoid wobbling side to side; brace core on every rep."
-  },
-  {
-    id: "glute-bridge",
-    name: "Glute Bridge / Hip Thrust",
-    group: "legs",
-    groupLabel: "Legs & Glutes",
-    diagram: "squat",
-    target: "Glutes, Hamstrings",
-    steps: [
-      "Lie on back with knees bent and feet flat; drive hips up by squeezing glutes.",
-      "Pause at top without over-arching lower back, then lower slowly."
-    ],
-    mistake: "Avoid pushing mostly through toes instead of heels/mid-foot."
-  },
-  {
-    id: "plank",
-    name: "Forearm Plank",
-    group: "core",
-    groupLabel: "Core & Stability",
-    diagram: "core",
-    target: "Deep Core, Abs, Obliques",
-    steps: [
-      "Elbows under shoulders, body in a straight line from head to heels.",
-      "Brace abs and squeeze glutes while breathing steadily."
-    ],
-    mistake: "Avoid sagging lower back or piking hips up high."
-  },
-  {
-    id: "dead-bug",
-    name: "Dead Bug",
-    group: "core",
-    groupLabel: "Core & Stability",
-    diagram: "core",
-    target: "Transverse Abdominis, Core Control",
-    steps: [
-      "Press lower back into floor with knees at 90 degrees and arms up.",
-      "Slowly extend opposite arm and leg, return, and switch sides."
-    ],
-    mistake: "Do not let lower back lift off the floor as legs extend."
-  },
-  {
-    id: "mountain-climber",
-    name: "Controlled Mountain Climber",
-    group: "core",
-    groupLabel: "Core & Stability",
-    diagram: "core",
-    target: "Core, Hip Flexors, Conditioning",
-    steps: [
-      "Start in high plank with shoulders stacked over wrists.",
-      "Drive knees forward alternately while keeping hips level."
-    ],
-    mistake: "Avoid bouncing hips up and down rapidly with sloppy form."
-  },
-  {
-    id: "ohp",
-    name: "Overhead Shoulder Press",
-    group: "arms",
-    groupLabel: "Shoulders & Arms",
-    diagram: "arms",
-    target: "Deltoids, Triceps, Upper Traps",
-    steps: [
-      "Brace core and press weights/bar overhead until arms are straight.",
-      "Lower under control back to shoulder height."
-    ],
-    mistake: "Avoid leaning back excessively with ribs flared out."
-  },
-  {
-    id: "lateral-raise",
-    name: "Lateral Raise",
-    group: "arms",
-    groupLabel: "Shoulders & Arms",
-    diagram: "arms",
-    target: "Side Deltoids (Shoulder Width)",
-    steps: [
-      "Raise arms out to the sides with a slight elbow bend up to shoulder height.",
-      "Lower slowly for 2-3 seconds without swinging torso."
-    ],
-    mistake: "Avoid lifting too heavy and shrugging with momentum."
-  },
-  {
-    id: "bicep-curl",
-    name: "Bicep Curl",
-    group: "arms",
-    groupLabel: "Shoulders & Arms",
-    diagram: "arms",
-    target: "Biceps Brachii, Forearms",
-    steps: [
-      "Keep elbows pinned near sides and curl weights up without swinging.",
-      "Squeeze at top and lower all the way down smoothly."
-    ],
-    mistake: "Avoid swinging hips/back to heave the weight up."
-  }
+  { id: "pushup", name: "Standard Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "push", target: "Chest, Anterior Deltoid, Triceps", steps: ["Hands slightly wider than shoulder-width, body straight from head to heels.", "Lower chest toward floor with elbows at ~35-45 degrees; press back up smoothly."], mistake: "Avoid sagging hips or flaring elbows straight out to 90 degrees." },
+  { id: "decline-pushup", name: "Decline Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "push", target: "Upper Chest, Front Delts, Triceps", steps: ["Elevate feet on a step or bench and place hands firmly on the floor.", "Keep core braced tight while lowering upper chest under control."], mistake: "Do not let lower back arch as feet are elevated." },
+  { id: "diamond-pushup", name: "Close-Grip / Diamond Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "push", target: "Triceps, Inner Chest", steps: ["Place hands close together under chest with elbows tracking closer to ribs.", "Lower with control and extend elbows fully at the top."], mistake: "Avoid rushing the bottom half without triceps control." },
+  { id: "pike-pushup", name: "Pike Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "arms", target: "Shoulders (Deltoids), Upper Chest, Triceps", steps: ["Start in an inverted V with hips high and hands shoulder-width apart.", "Bend elbows to lower head toward floor between hands, then press up."], mistake: "Avoid turning it into a flat push-up by dropping hips too low." },
+  { id: "row", name: "Bent-Over / Inverted Row", group: "back", groupLabel: "Back & Pull", diagram: "pull", target: "Lats, Rhomboids, Rear Delts, Biceps", steps: ["Hinge hips with a flat back and pull elbows back past the torso.", "Squeeze shoulder blades together at the top before lowering."], mistake: "Avoid rounding the spine or jerking with momentum." },
+  { id: "pullup", name: "Pull-Up / Chin-Up", group: "back", groupLabel: "Back & Pull", diagram: "pull", target: "Latissimus Dorsi, Upper Back, Biceps", steps: ["Hang with active shoulders, pull chest toward bar, and lower to full extension.", "Keep legs slightly forward and core engaged to prevent swinging."], mistake: "Avoid half-reps or kicking up forcefully." },
+  { id: "superman-pull", name: "Superman Lat Squeeze", group: "back", groupLabel: "Back & Pull", diagram: "pull", target: "Mid/Lower Back, Rear Delts, Spinal Erectors", steps: ["Lie face down, lift chest and arms slightly off floor, and pull elbows back.", "Hold the contraction for 1-2 seconds, then lower smoothly."], mistake: "Avoid cranking the neck upward; keep gaze slightly down." },
+  { id: "reverse-snow-angel", name: "Reverse Angel / Scapular Raise", group: "back", groupLabel: "Back & Pull", diagram: "pull", target: "Upper Back, Rotator Cuff, Rear Delts", steps: ["Lie face down with arms by sides; sweep arms overhead without touching floor.", "Return smoothly to starting position while keeping shoulder blades down."], mistake: "Do not shrug traps into the ears during the sweep." },
+  { id: "squat", name: "Bodyweight / Goblet Squat", group: "legs", groupLabel: "Legs & Glutes", diagram: "squat", target: "Quads, Glutes, Hamstrings, Core", steps: ["Feet shoulder-width apart, toes slightly out; sit hips back and down.", "Keep knees tracking over toes and drive up through mid-foot."], mistake: "Avoid heels lifting off the floor or knees caving inward." },
+  { id: "lunge", name: "Reverse Lunge", group: "legs", groupLabel: "Legs & Glutes", diagram: "squat", target: "Glutes, Quads, Balance", steps: ["Step one foot back and lower back knee gently while keeping torso tall.", "Push through front heel to stand back up evenly."], mistake: "Avoid taking too short a step that jams the front knee forward." },
+  { id: "split-squat", name: "Bulgarian / Split Squat", group: "legs", groupLabel: "Legs & Glutes", diagram: "squat", target: "Quads, Glutes, Single-Leg Stability", steps: ["Stagger stance with rear foot elevated or planted; lower straight down.", "Keep front shin vertical and drive evenly through the lead leg."], mistake: "Avoid wobbling side to side; brace core on every rep." },
+  { id: "glute-bridge", name: "Glute Bridge / Hip Thrust", group: "legs", groupLabel: "Legs & Glutes", diagram: "squat", target: "Glutes, Hamstrings", steps: ["Lie on back with knees bent and feet flat; drive hips up by squeezing glutes.", "Pause at top without over-arching lower back, then lower slowly."], mistake: "Avoid pushing mostly through toes instead of heels/mid-foot." },
+  { id: "plank", name: "Forearm Plank", group: "core", groupLabel: "Core & Stability", diagram: "core", target: "Deep Core, Abs, Obliques", steps: ["Elbows under shoulders, body in a straight line from head to heels.", "Brace abs and squeeze glutes while breathing steadily."], mistake: "Avoid sagging lower back or piking hips up high." },
+  { id: "dead-bug", name: "Dead Bug", group: "core", groupLabel: "Core & Stability", diagram: "core", target: "Transverse Abdominis, Core Control", steps: ["Press lower back into floor with knees at 90 degrees and arms up.", "Slowly extend opposite arm and leg, return, and switch sides."], mistake: "Do not let lower back lift off the floor as legs extend." },
+  { id: "mountain-climber", name: "Controlled Mountain Climber", group: "core", groupLabel: "Core & Stability", diagram: "core", target: "Core, Hip Flexors, Conditioning", steps: ["Start in high plank with shoulders stacked over wrists.", "Drive knees forward alternately while keeping hips level."], mistake: "Avoid bouncing hips up and down rapidly with sloppy form." },
+  { id: "ohp", name: "Overhead Shoulder Press", group: "arms", groupLabel: "Shoulders & Arms", diagram: "arms", target: "Deltoids, Triceps, Upper Traps", steps: ["Brace core and press weights/bar overhead until arms are straight.", "Lower under control back to shoulder height."], mistake: "Avoid leaning back excessively with ribs flared out." },
+  { id: "lateral-raise", name: "Lateral Raise", group: "arms", groupLabel: "Shoulders & Arms", diagram: "arms", target: "Side Deltoids (Shoulder Width)", steps: ["Raise arms out to the sides with a slight elbow bend up to shoulder height.", "Lower slowly for 2-3 seconds without swinging torso."], mistake: "Avoid lifting too heavy and shrugging with momentum." },
+  { id: "bicep-curl", name: "Bicep Curl", group: "arms", groupLabel: "Shoulders & Arms", diagram: "arms", target: "Biceps Brachii, Forearms", steps: ["Keep elbows pinned near sides and curl weights up without swinging.", "Squeeze at top and lower all the way down smoothly."], mistake: "Avoid swinging hips/back to heave the weight up." }
 ];
 
 const ICONS = {
@@ -1803,6 +1551,22 @@ const ICONS = {
   "rank-legend": `<svg viewBox="0 0 24 24"><path d="M3 18L5 7l5 5 2-6 2 6 5-5 2 11H3zm0 2h18"/></svg>`,
   "rank-stayhard": `<svg viewBox="0 0 24 24"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4.4 2.5-5.8.2 2.1 1.4 3.3 2.5 3.3 0-2.7 0-5.2 0-7.5z"/></svg>`
 };
+
+const PRO_PAGES = ["community", "exercises", "advice"];
+
+function hasActivePro() {
+  return mySubscription?.status === "active";
+}
+
+function syncProVisibility() {
+  const unlocked = hasActivePro();
+  document.querySelectorAll(".pro-only-nav").forEach(el => {
+    el.classList.toggle("hidden", !unlocked);
+  });
+  if ($("unlockedProBox")) {
+    $("unlockedProBox").classList.toggle("hidden", !unlocked);
+  }
+}
 
 function iconHtml(name, extraClass = "") {
   return `<span class="ico ${extraClass}">${ICONS[name] || ""}</span>`;
@@ -1841,12 +1605,6 @@ function fileExt(file) {
     .replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
-function isAdminUser() {
-  if (!user?.email) return false;
-  return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
-}
-
-/* Food Advice 3 Parts Renderer */
 function renderFoodCards(targetId, items) {
   const el = $(targetId);
   if (!el) return;
@@ -1867,7 +1625,6 @@ function renderFoodAdvice() {
   renderFoodCards("foodPart3", FOOD_DRINKS);
 }
 
-/* Premium Pricing & Registration */
 function selectPlan(label, amount) {
   selectedPlan = { label, amount };
   $("planCard1").classList.toggle("selected", amount === 1);
@@ -1879,6 +1636,7 @@ function renderMySubscription() {
   const box = $("mySubStatus");
   if (!mySubscription) {
     box.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet. Choose $1/month or $2/month and click Subscribe.</span>`;
+    syncProVisibility();
     return;
   }
 
@@ -1893,6 +1651,7 @@ function renderMySubscription() {
     </div>
     <p class="muted">Registered on ${new Date(mySubscription.created_at).toLocaleString()}. Payment instructions will be sent when billing opens.</p>
   `;
+  syncProVisibility();
 }
 
 async function subscribePro() {
@@ -1928,7 +1687,6 @@ async function subscribePro() {
     }
 
     renderMySubscription();
-    await loadSubscriptionStats();
     alert(`Registered ${selectedPlan.label}. You will be notified when payment opens.`);
   } catch (err) {
     alert("Could not register subscription: " + err.message);
@@ -1937,82 +1695,13 @@ async function subscribePro() {
   }
 }
 
-async function loadSubscriptionStats() {
-  const listEl = $("adminSubList");
-
-  let rows = [];
-  const res = await db
-    .from("subscriptions")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(200);
-
-  if (!res.error && Array.isArray(res.data)) {
-    rows = res.data;
-  } else if (mySubscription) {
-    rows = [mySubscription];
-  }
-
-  const totalCount = rows.length;
-  const activeRows = rows.filter(r => r.status === "active");
-  const estMonthly = rows.reduce((sum, r) => sum + (Number(r.amount_usd) || 0), 0);
-
-  $("statTotalSubs").textContent = String(totalCount);
-  $("statActiveSubs").textContent = String(activeRows.length);
-  $("statEstRevenue").textContent = "$" + estMonthly;
-
-  const canViewAll = isAdminUser() || ADMIN_EMAILS.length === 0;
-  if (!canViewAll) {
-    listEl.innerHTML = `<p class="muted">Add your email to ADMIN_EMAILS in code to manage all member registrations.</p>`;
-    return;
-  }
-
-  if (!rows.length) {
-    listEl.innerHTML = `<p class="muted">No subscriptions registered yet.</p>`;
-    return;
-  }
-
-  listEl.innerHTML = rows.map(r => `
-    <div class="admin-sub-row">
-      <div>
-        <b>${esc(r.email || r.user_id)}</b>
-        <div class="muted">${esc(r.plan_price)} · Status: ${esc(r.status)} · ${new Date(r.created_at).toLocaleDateString()}</div>
-      </div>
-      <div class="inline">
-        <button class="secondary" style="padding:7px 11px;font-size:12px" onclick="setSubStatus('${esc(r.user_id)}', 'active')">Mark Active</button>
-        <button class="danger" style="padding:7px 11px;font-size:12px" onclick="setSubStatus('${esc(r.user_id)}', 'pending_payment')">Pending</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-async function setSubStatus(targetUserId, status) {
-  const { error } = await db
-    .from("subscriptions")
-    .update({ status, updated_at: new Date().toISOString() })
-    .eq("user_id", targetUserId);
-
-  if (error) {
-    alert("Update failed: " + error.message);
-    return;
-  }
-  if (user && targetUserId === user.id && mySubscription) {
-    mySubscription.status = status;
-    renderMySubscription();
-  }
-  await loadSubscriptionStats();
-}
-
 function getRankInfo(completed, total) {
   if (total === 0) return { name: "STARTER", icon: "rank-starter" };
-
   const percent = completed / total;
-
   if (percent >= 1) return { name: "STAY HARD", icon: "rank-stayhard" };
   if (percent >= 0.75) return { name: "LEGEND", icon: "rank-legend" };
   if (percent >= 0.5) return { name: "ELITE", icon: "rank-elite" };
   if (percent >= 0.25) return { name: "DISCIPLINED", icon: "rank-disciplined" };
-
   return { name: "BEGINNER", icon: "rank-beginner" };
 }
 
@@ -2023,13 +1712,16 @@ function setActiveNav(pageName) {
 }
 
 function page(pageName) {
+  if (PRO_PAGES.includes(pageName) && !hasActivePro()) {
+    pageName = "premium";
+  }
+
   document.querySelectorAll(".page").forEach(s => {
     s.classList.add("hidden");
     s.classList.remove("fade-in");
   });
 
   const el = $(pageName);
-
   if (!el) return;
 
   setActiveNav(pageName);
@@ -2038,10 +1730,7 @@ function page(pageName) {
   el.classList.add("fade-in");
 
   if (pageName === "ranks") loadLeaderboard();
-  if (pageName === "premium") {
-    renderMySubscription();
-    loadSubscriptionStats();
-  }
+  if (pageName === "premium") renderMySubscription();
   if (pageName === "community") loadMessages();
   if (pageName === "stats") renderHabits();
   if (pageName === "meal") renderMeals();
@@ -2050,7 +1739,6 @@ function page(pageName) {
   if (pageName === "advice") renderFoodAdvice();
 }
 
-/* Member Ranks / Leaderboard */
 async function loadLeaderboard() {
   const statusEl = $("rankBoardStatus");
   const listEl = $("leaderboardList");
@@ -2087,7 +1775,7 @@ async function loadLeaderboard() {
 
   if (queryErr) {
     statusEl.textContent = "";
-    listEl.innerHTML = `<p class="muted">Could not load member ranks (${esc(queryErr.message)}). Run the SQL policy in Supabase to enable public rank viewing.</p>`;
+    listEl.innerHTML = `<p class="muted">Could not load member ranks (${esc(queryErr.message)}).</p>`;
     return;
   }
 
@@ -2151,7 +1839,6 @@ async function loadLeaderboard() {
   }).join("") || "<p class='muted'>No members found yet.</p>";
 }
 
-/* Exercise Guides Logic */
 function setExerciseGroup(group) {
   currentExerciseGroup = group;
   document.querySelectorAll("#exerciseFilters .chip").forEach(btn => {
@@ -2208,11 +1895,7 @@ async function signIn() {
 
   $("authMsg").textContent = "Signing in...";
 
-  const { error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
+  const { error } = await db.auth.signInWithPassword({ email, password });
   $("authMsg").textContent = error?.message || "";
 }
 
@@ -2232,10 +1915,7 @@ async function signUp() {
 
   $("authMsg").textContent = "Creating your account...";
 
-  const { data: result, error } = await db.auth.signUp({
-    email,
-    password
-  });
+  const { data: result, error } = await db.auth.signUp({ email, password });
 
   if (error) {
     $("authMsg").textContent = error.message;
@@ -2251,26 +1931,19 @@ async function signUp() {
 
 async function resetPass() {
   const email = $("email").value.trim();
-
   if (!email) {
     $("authMsg").textContent = "Please enter your email address first.";
     return;
   }
-
   const { error } = await db.auth.resetPasswordForEmail(email, {
     redirectTo: location.origin + location.pathname
   });
-
-  $("authMsg").textContent =
-    error?.message || "Password reset email requested.";
+  $("authMsg").textContent = error?.message || "Password reset email requested.";
 }
 
 async function signOut() {
   const { error } = await db.auth.signOut();
-
-  if (error) {
-    alert("Log out failed: " + error.message);
-  }
+  if (error) alert("Log out failed: " + error.message);
 }
 
 async function loadData() {
@@ -2304,20 +1977,15 @@ async function loadData() {
 
 async function save() {
   if (!user) return;
-
   const { error } = await db
     .from("user_data")
     .upsert({
       user_id: user.id,
       data,
       updated_at: new Date().toISOString()
-    }, {
-      onConflict: "user_id"
-    });
+    }, { onConflict: "user_id" });
 
-  if (error) {
-    alert("Save failed: " + error.message);
-  }
+  if (error) alert("Save failed: " + error.message);
 }
 
 function renderAll() {
@@ -2329,9 +1997,7 @@ function renderAll() {
   renderMySubscription();
 
   $("homeName").textContent = data.name || "G";
-
-  $("dailyQuoteText").textContent =
-    quotes[Math.floor(Math.random() * quotes.length)];
+  $("dailyQuoteText").textContent = quotes[Math.floor(Math.random() * quotes.length)];
 }
 
 function renderHabits() {
@@ -2359,19 +2025,13 @@ function renderHabits() {
   `).join("");
 
   $("doneCount").textContent = completed.length;
-
-  $("progress").textContent =
-    Math.round(completed.length / Math.max(1, total) * 100) + "%";
-
+  $("progress").textContent = Math.round(completed.length / Math.max(1, total) * 100) + "%";
   $("rank").textContent = rankInfo.name;
-
-  $("rankBadge").innerHTML =
-    `${iconHtml(rankInfo.icon, "ico-rank")}<span>RANK: ${esc(rankInfo.name)}</span>`;
+  $("rankBadge").innerHTML = `${iconHtml(rankInfo.icon, "ico-rank")}<span>RANK: ${esc(rankInfo.name)}</span>`;
 }
 
 async function toggleHabit(index, checked) {
   let completed = data.done[today()] || [];
-
   data.done[today()] = checked
     ? [...new Set([...completed, index])]
     : completed.filter(item => item !== index);
@@ -2382,37 +2042,29 @@ async function toggleHabit(index, checked) {
 
 async function addHabit() {
   const value = $("newHabit").value.trim();
-
   if (!value) return;
-
   data.habits.push(value);
   $("newHabit").value = "";
-
   renderHabits();
   await save();
 }
 
 async function removeHabit(index) {
   data.habits.splice(index, 1);
-
   renderHabits();
   await save();
 }
 
 async function addMeal() {
   const name = $("mealName").value.trim();
-
   if (!name) return;
-
   data.meals.unshift({
     name,
     note: $("mealNote").value,
     created_at: new Date().toISOString()
   });
-
   $("mealName").value = "";
   $("mealNote").value = "";
-
   await save();
   renderMeals();
 }
@@ -2434,56 +2086,34 @@ function renderMeals() {
 function renderProfile() {
   $("displayName").value = data.name || "";
   $("bio").value = data.bio || "";
-
   $("avatarPreview").src = data.avatar_url ||
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3Ctext x='50%25' y='55%25' fill='%23f4f4f4' text-anchor='middle' font-size='30'%3E%2B%3C/text%3E%3C/svg%3E";
-
   $("profileEmail").textContent = user?.email || "";
 }
 
 async function saveProfile() {
   try {
     const file = $("avatarFile").files[0];
-
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        throw Error("Profile image limit: 5 MB.");
-      }
-
-      if (!file.type.startsWith("image/")) {
-        throw Error("Please choose an image.");
-      }
-
-      const path =
-        user.id + "/avatar-" + Date.now() + "." + fileExt(file);
-
-      const { error } = await db.storage
-        .from("community-media")
-        .upload(path, file, {
-          upsert: true,
-          contentType: file.type
-        });
-
+      if (file.size > 5 * 1024 * 1024) throw Error("Profile image limit: 5 MB.");
+      if (!file.type.startsWith("image/")) throw Error("Please choose an image.");
+      const path = user.id + "/avatar-" + Date.now() + "." + fileExt(file);
+      const { error } = await db.storage.from("community-media").upload(path, file, {
+        upsert: true,
+        contentType: file.type
+      });
       if (error) throw error;
-
-      data.avatar_url = db.storage
-        .from("community-media")
-        .getPublicUrl(path).data.publicUrl;
+      data.avatar_url = db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
     }
 
     $("avatarFile").value = "";
     syncFileName("avatarFile", "avatarFileName");
-
     data.name = $("displayName").value.trim();
     data.bio = $("bio").value.trim();
-
     await save();
     renderProfile();
-
     $("homeName").textContent = data.name || "G";
-
     alert("Profile saved.");
-
   } catch (error) {
     alert("Could not save profile: " + error.message);
   }
@@ -2491,37 +2121,13 @@ async function saveProfile() {
 
 async function uploadMedia(file) {
   if (!file) return { url: null, type: null };
-
-  if (file.size > 25 * 1024 * 1024) {
-    throw Error("Media size limit: 25 MB.");
-  }
-
-  const allowed = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-    "video/mp4",
-    "video/webm"
-  ];
-
-  if (!allowed.includes(file.type)) {
-    throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
-  }
-
+  if (file.size > 25 * 1024 * 1024) throw Error("Media size limit: 25 MB.");
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm"];
+  if (!allowed.includes(file.type)) throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
   const type = file.type.startsWith("video/") ? "video" : "image";
-
-  const path =
-    user.id + "/feed-" + Date.now() + "." + fileExt(file);
-
-  const { error } = await db.storage
-    .from("community-media")
-    .upload(path, file, {
-      contentType: file.type
-    });
-
+  const path = user.id + "/feed-" + Date.now() + "." + fileExt(file);
+  const { error } = await db.storage.from("community-media").upload(path, file, { contentType: file.type });
   if (error) throw error;
-
   return {
     url: db.storage.from("community-media").getPublicUrl(path).data.publicUrl,
     type
@@ -2532,32 +2138,20 @@ async function sendMessage() {
   try {
     const text = $("messageText").value.trim();
     const file = $("chatImage").files[0];
-
     if (!text && !file) return;
-
     const media = await uploadMedia(file);
-
-    if (media.type === "video") {
-      throw Error("Chat attachments currently support images only.");
-    }
-
-    const { error } = await db
-      .from("community_messages")
-      .insert({
-        user_id: user.id,
-        display_name: data.name || user.email.split("@")[0],
-        message: text,
-        image_url: media.url
-      });
-
+    if (media.type === "video") throw Error("Chat attachments currently support images only.");
+    const { error } = await db.from("community_messages").insert({
+      user_id: user.id,
+      display_name: data.name || user.email.split("@")[0],
+      message: text,
+      image_url: media.url
+    });
     if (error) throw error;
-
     $("messageText").value = "";
     $("chatImage").value = "";
     syncFileName("chatImage", "chatImageName");
-
     await loadMessages();
-
   } catch (error) {
     alert("Message failed: " + error.message);
   }
@@ -2565,7 +2159,6 @@ async function sendMessage() {
 
 async function loadMessages() {
   $("chatStatus").textContent = "Loading...";
-
   const { data: rows, error } = await db
     .from("community_messages")
     .select("*")
@@ -2576,26 +2169,17 @@ async function loadMessages() {
     $("chatStatus").textContent = error.message;
     return;
   }
-
   $("chatStatus").textContent = "";
 
   $("messages").innerHTML = (rows || []).map(m => `
     <div class="msg ${m.user_id === user.id ? "mine" : ""}">
-
       <b>${esc(m.display_name || "Member")}</b>
-
       <div>${esc(m.message)}</div>
-
-      ${m.image_url
-        ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">`
-        : ""}
-
+      ${m.image_url ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">` : ""}
       <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-
       ${m.user_id === user.id
         ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
         : ""}
-
     </div>
   `).join("") || "No messages yet.";
 
@@ -2604,20 +2188,13 @@ async function loadMessages() {
 
 async function deleteMessage(id) {
   if (!confirm("Delete this message?")) return;
-
-  const { error } = await db
-    .from("community_messages")
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    alert(error.message);
-  } else {
-    await loadMessages();
-  }
+  const { error } = await db.from("community_messages").delete().eq("id", id);
+  if (error) alert(error.message);
+  else await loadMessages();
 }
 
 hydrateIcons(document);
+syncProVisibility();
 setActiveNav("home");
 renderExercises();
 renderFoodAdvice();
@@ -2631,6 +2208,9 @@ db.auth.onAuthStateChange(async (_, session) => {
   if (user) {
     setActiveNav("home");
     await loadData();
+  } else {
+    mySubscription = null;
+    syncProVisibility();
   }
 });
 </script>
