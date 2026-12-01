@@ -116,6 +116,37 @@ body {
   }
 }
 
+@keyframes pushDip {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(8px); }
+}
+
+@keyframes pullRow {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(6px); }
+}
+
+@keyframes squatDrop {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(7px); }
+}
+
+@keyframes corePulse {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(3px); }
+}
+
+@keyframes armLift {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.anim-push { animation: pushDip 1.8s ease-in-out infinite; transform-origin: center; }
+.anim-pull { animation: pullRow 1.8s ease-in-out infinite; transform-origin: center; }
+.anim-squat { animation: squatDrop 1.8s ease-in-out infinite; transform-origin: center; }
+.anim-core { animation: corePulse 2s ease-in-out infinite; transform-origin: center; }
+.anim-arms { animation: armLift 1.8s ease-in-out infinite; transform-origin: center; }
+
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
 
 .ico {
@@ -1015,22 +1046,24 @@ input:focus, textarea:focus, select:focus {
 }
 
 .exercise-illus {
-  height: 84px;
-  border-radius: 10px;
-  background: rgba(11, 11, 11, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  height: 112px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(16, 16, 16, 0.95), rgba(9, 9, 9, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.11);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
+  padding: 8px 12px;
+  overflow: hidden;
 }
 
 .exercise-illus svg {
-  width: 140px;
-  height: 70px;
-  stroke: #f0f0f0;
+  width: 100%;
+  max-width: 220px;
+  height: 94px;
+  stroke: #f4f4f4;
   fill: none;
-  stroke-width: 2;
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -1069,7 +1102,12 @@ input:focus, textarea:focus, select:focus {
   .habit,
   .rank-row,
   .food-item-card,
-  .exercise-card {
+  .exercise-card,
+  .anim-push,
+  .anim-pull,
+  .anim-squat,
+  .anim-core,
+  .anim-arms {
     animation: none !important;
     transition: none !important;
   }
@@ -1413,7 +1451,7 @@ input:focus, textarea:focus, select:focus {
           <h1>Exercise Guides</h1>
           <span class="pro-pill">PREMIUM</span>
         </div>
-        <p class="muted">18 movements with visual form diagrams, step-by-step cues and common mistake fixes.</p>
+        <p class="muted">18 movements with clear animated form diagrams, step-by-step cues and common mistake fixes.</p>
 
         <div class="panel">
           <input id="exerciseSearch" type="search" placeholder="Search movement (e.g. Squat, Push-Up, Plank, Row, Dip, Curl)..." oninput="renderExercises()">
@@ -1558,28 +1596,117 @@ const FOOD_DRINKS = [
 ];
 
 const EXERCISE_DIAGRAMS = {
-  push: `<svg viewBox="0 0 140 70"><line x1="12" y1="60" x2="128" y2="60" opacity="0.35"/><circle cx="104" cy="34" r="6"/><path d="M98 38L54 44L26 42"/><path d="M78 41L74 60"/><path d="M26 42L22 60"/></svg>`,
-  pull: `<svg viewBox="0 0 140 70"><line x1="12" y1="60" x2="128" y2="60" opacity="0.35"/><circle cx="78" cy="24" r="6"/><path d="M76 30L56 46L34 44"/><path d="M56 46L50 60"/><path d="M34 44L28 60"/><line x1="76" y1="34" x2="94" y2="26"/></svg>`,
-  squat: `<svg viewBox="0 0 140 70"><line x1="12" y1="62" x2="128" y2="62" opacity="0.35"/><circle cx="72" cy="20" r="6"/><path d="M72 26L62 42L78 46L78 62"/><path d="M62 42L52 62"/><path d="M74 30L94 34"/></svg>`,
-  core: `<svg viewBox="0 0 140 70"><line x1="12" y1="58" x2="128" y2="58" opacity="0.35"/><circle cx="102" cy="36" r="6"/><path d="M96 40L44 40L20 42"/><line x1="86" y1="40" x2="86" y2="58"/><line x1="44" y1="40" x2="22" y2="58"/></svg>`,
-  arms: `<svg viewBox="0 0 140 70"><line x1="12" y1="62" x2="128" y2="62" opacity="0.35"/><circle cx="70" cy="18" r="6"/><path d="M70 24V44L60 62M70 44L80 62"/><path d="M70 28L52 20M70 28L88 20"/></svg>`
+  push: `
+    <svg viewBox="0 0 220 94">
+      <line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/>
+      <g class="anim-push">
+        <circle cx="164" cy="36" r="7"/>
+        <path d="M157 42L96 50L44 50"/>
+        <line x1="128" y1="46" x2="124" y2="78"/>
+        <line x1="44" y1="50" x2="36" y2="78"/>
+        <path d="M124 62L132 68L124 74" opacity="0.7"/>
+      </g>
+    </svg>
+  `,
+  decline: `
+    <svg viewBox="0 0 220 94">
+      <line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/>
+      <rect x="24" y="54" width="32" height="24" rx="3" opacity="0.5"/>
+      <g class="anim-push">
+        <circle cx="166" cy="40" r="7"/>
+        <path d="M159 45L104 49L44 54"/>
+        <line x1="132" y1="47" x2="128" y2="78"/>
+        <path d="M128 60L136 66L128 72" opacity="0.7"/>
+      </g>
+    </svg>
+  `,
+  pull: `
+    <svg viewBox="0 0 220 94">
+      <line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/>
+      <circle cx="122" cy="24" r="7"/>
+      <path d="M118 31L88 50L52 50"/>
+      <line x1="88" y1="50" x2="80" y2="78"/>
+      <line x1="52" y1="50" x2="44" y2="78"/>
+      <g class="anim-pull">
+        <path d="M118 36L146 28"/>
+        <path d="M138 22L148 28L138 35" opacity="0.75"/>
+      </g>
+    </svg>
+  `,
+  pullup: `
+    <svg viewBox="0 0 220 94">
+      <line x1="55" y1="14" x2="165" y2="14" stroke-width="3"/>
+      <g class="anim-pull">
+        <circle cx="110" cy="36" r="7"/>
+        <line x1="110" y1="43" x2="110" y2="68"/>
+        <path d="M110 47L86 14M110 47L134 14"/>
+        <path d="M110 68L102 84M110 68L118 84"/>
+      </g>
+    </svg>
+  `,
+  squat: `
+    <svg viewBox="0 0 220 94">
+      <line x1="16" y1="82" x2="204" y2="82" opacity="0.35"/>
+      <g class="anim-squat">
+        <circle cx="112" cy="22" r="7"/>
+        <path d="M112 29L94 49L122 54L122 82"/>
+        <path d="M94 49L80 82"/>
+        <path d="M112 34L142 38"/>
+        <path d="M104 42L96 50L104 58" opacity="0.7"/>
+      </g>
+    </svg>
+  `,
+  bridge: `
+    <svg viewBox="0 0 220 94">
+      <line x1="16" y1="80" x2="204" y2="80" opacity="0.35"/>
+      <circle cx="52" cy="73" r="6.5"/>
+      <path d="M58 75L114 52L154 78"/>
+      <line x1="154" y1="78" x2="174" y2="80"/>
+      <path d="M114 48L114 34" opacity="0.75"/>
+      <path d="M108 40L114 33L120 40" opacity="0.75"/>
+    </svg>
+  `,
+  core: `
+    <svg viewBox="0 0 220 94">
+      <line x1="16" y1="76" x2="204" y2="76" opacity="0.35"/>
+      <g class="anim-core">
+        <circle cx="164" cy="46" r="7"/>
+        <path d="M157 50L78 50L36 53"/>
+        <line x1="136" y1="50" x2="136" y2="76"/>
+        <line x1="78" y1="50" x2="38" y2="76"/>
+      </g>
+    </svg>
+  `,
+  arms: `
+    <svg viewBox="0 0 220 94">
+      <line x1="16" y1="84" x2="204" y2="84" opacity="0.35"/>
+      <circle cx="110" cy="22" r="7"/>
+      <line x1="110" y1="29" x2="110" y2="58"/>
+      <line x1="110" y1="58" x2="96" y2="84"/>
+      <line x1="110" y1="58" x2="124" y2="84"/>
+      <g class="anim-arms">
+        <path d="M110 34L76 22"/>
+        <path d="M110 34L144 22"/>
+      </g>
+    </svg>
+  `
 };
 
 const EXERCISES = [
   { id: "pushup", name: "Standard Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "push", target: "Chest, Anterior Deltoid, Triceps", steps: ["Hands slightly wider than shoulder-width, body straight from head to heels.", "Lower chest toward floor with elbows at ~35-45 degrees; press back up smoothly."], mistake: "Avoid sagging hips or flaring elbows straight out to 90 degrees." },
-  { id: "decline-pushup", name: "Decline Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "push", target: "Upper Chest, Front Delts, Triceps", steps: ["Elevate feet on a step or bench and place hands firmly on the floor.", "Keep core braced tight while lowering upper chest under control."], mistake: "Do not let lower back arch as feet are elevated." },
+  { id: "decline-pushup", name: "Decline Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "decline", target: "Upper Chest, Front Delts, Triceps", steps: ["Elevate feet on a step or bench and place hands firmly on the floor.", "Keep core braced tight while lowering upper chest under control."], mistake: "Do not let lower back arch as feet are elevated." },
   { id: "diamond-pushup", name: "Close-Grip / Diamond Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "push", target: "Triceps, Inner Chest", steps: ["Place hands close together under chest with elbows tracking closer to ribs.", "Lower with control and extend elbows fully at the top."], mistake: "Avoid rushing the bottom half without triceps control." },
   { id: "pike-pushup", name: "Pike Push-Up", group: "chest", groupLabel: "Chest & Push", diagram: "arms", target: "Shoulders (Deltoids), Upper Chest, Triceps", steps: ["Start in an inverted V with hips high and hands shoulder-width apart.", "Bend elbows to lower head toward floor between hands, then press up."], mistake: "Avoid turning it into a flat push-up by dropping hips too low." },
   { id: "row", name: "Bent-Over / Inverted Row", group: "back", groupLabel: "Back & Pull", diagram: "pull", target: "Lats, Rhomboids, Rear Delts, Biceps", steps: ["Hinge hips with a flat back and pull elbows back past the torso.", "Squeeze shoulder blades together at the top before lowering."], mistake: "Avoid rounding the spine or jerking with momentum." },
-  { id: "pullup", name: "Pull-Up / Chin-Up", group: "back", groupLabel: "Back & Pull", diagram: "pull", target: "Latissimus Dorsi, Upper Back, Biceps", steps: ["Hang with active shoulders, pull chest toward bar, and lower to full extension.", "Keep legs slightly forward and core engaged to prevent swinging."], mistake: "Avoid half-reps or kicking up forcefully." },
+  { id: "pullup", name: "Pull-Up / Chin-Up", group: "back", groupLabel: "Back & Pull", diagram: "pullup", target: "Latissimus Dorsi, Upper Back, Biceps", steps: ["Hang with active shoulders, pull chest toward bar, and lower to full extension.", "Keep legs slightly forward and core engaged to prevent swinging."], mistake: "Avoid half-reps or kicking up forcefully." },
   { id: "superman-pull", name: "Superman Lat Squeeze", group: "back", groupLabel: "Back & Pull", diagram: "pull", target: "Mid/Lower Back, Rear Delts, Spinal Erectors", steps: ["Lie face down, lift chest and arms slightly off floor, and pull elbows back.", "Hold the contraction for 1-2 seconds, then lower smoothly."], mistake: "Avoid cranking the neck upward; keep gaze slightly down." },
   { id: "reverse-snow-angel", name: "Reverse Angel / Scapular Raise", group: "back", groupLabel: "Back & Pull", diagram: "pull", target: "Upper Back, Rotator Cuff, Rear Delts", steps: ["Lie face down with arms by sides; sweep arms overhead without touching floor.", "Return smoothly to starting position while keeping shoulder blades down."], mistake: "Do not shrug traps into the ears during the sweep." },
   { id: "squat", name: "Bodyweight / Goblet Squat", group: "legs", groupLabel: "Legs & Glutes", diagram: "squat", target: "Quads, Glutes, Hamstrings, Core", steps: ["Feet shoulder-width apart, toes slightly out; sit hips back and down.", "Keep knees tracking over toes and drive up through mid-foot."], mistake: "Avoid heels lifting off the floor or knees caving inward." },
   { id: "lunge", name: "Reverse Lunge", group: "legs", groupLabel: "Legs & Glutes", diagram: "squat", target: "Glutes, Quads, Balance", steps: ["Step one foot back and lower back knee gently while keeping torso tall.", "Push through front heel to stand back up evenly."], mistake: "Avoid taking too short a step that jams the front knee forward." },
   { id: "split-squat", name: "Bulgarian / Split Squat", group: "legs", groupLabel: "Legs & Glutes", diagram: "squat", target: "Quads, Glutes, Single-Leg Stability", steps: ["Stagger stance with rear foot elevated or planted; lower straight down.", "Keep front shin vertical and drive evenly through the lead leg."], mistake: "Avoid wobbling side to side; brace core on every rep." },
-  { id: "glute-bridge", name: "Glute Bridge / Hip Thrust", group: "legs", groupLabel: "Legs & Glutes", diagram: "squat", target: "Glutes, Hamstrings", steps: ["Lie on back with knees bent and feet flat; drive hips up by squeezing glutes.", "Pause at top without over-arching lower back, then lower slowly."], mistake: "Avoid pushing mostly through toes instead of heels/mid-foot." },
+  { id: "glute-bridge", name: "Glute Bridge / Hip Thrust", group: "legs", groupLabel: "Legs & Glutes", diagram: "bridge", target: "Glutes, Hamstrings", steps: ["Lie on back with knees bent and feet flat; drive hips up by squeezing glutes.", "Pause at top without over-arching lower back, then lower slowly."], mistake: "Avoid pushing mostly through toes instead of heels/mid-foot." },
   { id: "plank", name: "Forearm Plank", group: "core", groupLabel: "Core & Stability", diagram: "core", target: "Deep Core, Abs, Obliques", steps: ["Elbows under shoulders, body in a straight line from head to heels.", "Brace abs and squeeze glutes while breathing steadily."], mistake: "Avoid sagging lower back or piking hips up high." },
-  { id: "dead-bug", name: "Dead Bug", group: "core", groupLabel: "Core & Stability", diagram: "core", target: "Transverse Abdominis, Core Control", steps: ["Press lower back into floor with knees at 90 degrees and arms up.", "Slowly extend opposite arm and leg, return, and switch sides."], mistake: "Do not let lower back lift off the floor as legs extend." },
+  { id: "dead-bug", name: "Dead Bug", group: "core", groupLabel: "Core & Stability", diagram: "bridge", target: "Transverse Abdominis, Core Control", steps: ["Press lower back into floor with knees at 90 degrees and arms up.", "Slowly extend opposite arm and leg, return, and switch sides."], mistake: "Do not let lower back lift off the floor as legs extend." },
   { id: "mountain-climber", name: "Controlled Mountain Climber", group: "core", groupLabel: "Core & Stability", diagram: "core", target: "Core, Hip Flexors, Conditioning", steps: ["Start in high plank with shoulders stacked over wrists.", "Drive knees forward alternately while keeping hips level."], mistake: "Avoid bouncing hips up and down rapidly with sloppy form." },
   { id: "ohp", name: "Overhead Shoulder Press", group: "arms", groupLabel: "Shoulders & Arms", diagram: "arms", target: "Deltoids, Triceps, Upper Traps", steps: ["Brace core and press weights/bar overhead until arms are straight.", "Lower under control back to shoulder height."], mistake: "Avoid leaning back excessively with ribs flared out." },
   { id: "lateral-raise", name: "Lateral Raise", group: "arms", groupLabel: "Shoulders & Arms", diagram: "arms", target: "Side Deltoids (Shoulder Width)", steps: ["Raise arms out to the sides with a slight elbow bend up to shoulder height.", "Lower slowly for 2-3 seconds without swinging torso."], mistake: "Avoid lifting too heavy and shrugging with momentum." },
@@ -2290,10 +2417,12 @@ async function sendMessage() {
     if (!text && !file) return;
     const media = await uploadMedia(file);
     if (media.type === "video") throw Error("Chat attachments currently support images only.");
+    const fallbackText = text || (media.url ? "[Image]" : "");
     const { error } = await db.from("community_messages").insert({
       user_id: user.id,
       display_name: data.name || user.email.split("@")[0],
-      message: text,
+      content: fallbackText,
+      message: fallbackText,
       image_url: media.url
     });
     if (error) throw error;
@@ -2320,17 +2449,20 @@ async function loadMessages() {
   }
   $("chatStatus").textContent = "";
 
-  $("messages").innerHTML = (rows || []).map(m => `
-    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
-      <b>${esc(m.display_name || "Member")}</b>
-      <div>${esc(m.message)}</div>
-      ${m.image_url ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">` : ""}
-      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-      ${m.user_id === user.id
-        ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
-        : ""}
-    </div>
-  `).join("") || "No messages yet.";
+  $("messages").innerHTML = (rows || []).map(m => {
+    const bodyText = m.content ?? m.message ?? "";
+    return `
+      <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+        <b>${esc(m.display_name || "Member")}</b>
+        <div>${esc(bodyText)}</div>
+        ${m.image_url ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">` : ""}
+        <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+        ${m.user_id === user.id
+          ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
+          : ""}
+      </div>
+    `;
+  }).join("") || "No messages yet.";
 
   $("messages").scrollTop = $("messages").scrollHeight;
 }
