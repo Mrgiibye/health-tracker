@@ -1661,23 +1661,17 @@ async function subscribePro() {
       updated_at: new Date().toISOString()
     };
 
-    const { error } = await db
+    const { data: savedRows, error } = await db
       .from("subscriptions")
-      .upsert(record, { onConflict: "user_id" });
+      .upsert(record, { onConflict: "user_id" })
+      .select();
 
     if (error) {
-      data.subscription = { ...record, created_at: new Date().toISOString() };
-      await save();
-      mySubscription = data.subscription;
-    } else {
-      const { data: row } = await db
-        .from("subscriptions")
-        .select("*")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      mySubscription = row || { ...record, created_at: new Date().toISOString() };
+      alert("Lỗi lưu subscription: " + error.message);
+      return;
     }
 
+    mySubscription = (savedRows && savedRows[0]) || { ...record, created_at: new Date().toISOString() };
     renderMySubscription();
     alert(`Registered ${selectedPlan.label}. You will be notified when payment opens.`);
   } catch (err) {
