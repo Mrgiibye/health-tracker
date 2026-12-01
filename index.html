@@ -592,6 +592,46 @@ input:focus, textarea:focus, select:focus {
   background: rgba(255, 255, 255, 0.04);
 }
 
+.qr-pay-box {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(12, 12, 12, 0.92);
+}
+
+.qr-pay-grid {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.qr-img {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  display: block;
+}
+
+.qr-memo-code {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  color: #ffffff;
+  word-break: break-all;
+}
+
 .verdict-head {
   display: flex;
   justify-content: space-between;
@@ -1058,7 +1098,10 @@ input:focus, textarea:focus, select:focus {
   .statrow,
   .price-grid,
   .food-grid,
-  .exercise-grid { grid-template-columns: 1fr; }
+  .exercise-grid,
+  .qr-pay-grid { grid-template-columns: 1fr; }
+
+  .qr-img { margin: 0 auto; }
 
   .wrap { padding: 12px; }
 }
@@ -1239,7 +1282,7 @@ input:focus, textarea:focus, select:focus {
           <h1>Premium</h1>
           <span class="pro-pill">PRO</span>
         </div>
-        <p class="muted">Select a monthly plan and register now — payment notice will be sent when billing opens.</p>
+        <p class="muted">Select a plan, submit your registration, scan the QR code to pay, and wait for owner activation.</p>
 
         <div class="panel">
           <div class="pro-hero">
@@ -1273,6 +1316,22 @@ input:focus, textarea:focus, select:focus {
 
           <div id="mySubStatus" class="sub-status-box">
             <b>Subscription Status:</b> <span class="muted">Not registered yet.</span>
+          </div>
+
+          <div id="qrPaymentBox" class="qr-pay-box hidden">
+            <div class="verdict-head">
+              <b>QR Payment Instructions</b>
+              <span class="pro-pill">PENDING PAYMENT</span>
+            </div>
+            <div class="qr-pay-grid">
+              <img id="qrPaymentImg" class="qr-img" alt="Payment QR Code">
+              <div>
+                <p class="muted">1. Scan the QR code to transfer payment for your selected plan (<b id="qrPlanLabel">$1/month</b>).</p>
+                <p class="muted" style="margin-top:6px">2. Include this transfer memo so the owner can match your account:</p>
+                <div id="qrMemoText" class="qr-memo-code">MGPRO</div>
+                <p class="muted" style="margin-top:8px">3. After paying, PRO will unlock once the owner activates your order.</p>
+              </div>
+            </div>
           </div>
 
           <div id="unlockedProBox" class="sub-status-box hidden">
@@ -1423,6 +1482,7 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 
 const OWNER_NOTIFY_EMAIL = "thanhxuan1963ct@gmail.com";
+const QR_IMAGE_URL = "";
 const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
 const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
@@ -1456,8 +1516,7 @@ let data = {
   meals: [],
   name: "",
   bio: "",
-  avatar_url: "",
-  subscription: null
+  avatar_url: ""
 };
 
 const quotes = [
@@ -1575,6 +1634,33 @@ function syncProVisibility() {
   }
 }
 
+function renderQrPaymentBox(planLabel) {
+  const box = $("qrPaymentBox");
+  if (!box) return;
+
+  if (!mySubscription || hasActivePro()) {
+    box.classList.add("hidden");
+    return;
+  }
+
+  const activePlan = planLabel || mySubscription.plan_price || mySubscription.plan || selectedPlan.label;
+  const userTag = (user?.email || user?.id || "MEMBER").trim();
+
+  $("qrPlanLabel").textContent = activePlan;
+  $("qrMemoText").textContent = `MGPRO ${userTag}`;
+
+  const imgEl = $("qrPaymentImg");
+  if (QR_IMAGE_URL && QR_IMAGE_URL.trim()) {
+    imgEl.src = QR_IMAGE_URL.trim();
+    imgEl.style.display = "block";
+  } else {
+    imgEl.removeAttribute("src");
+    imgEl.style.display = "none";
+  }
+
+  box.classList.remove("hidden");
+}
+
 function iconHtml(name, extraClass = "") {
   return `<span class="ico ${extraClass}">${ICONS[name] || ""}</span>`;
 }
@@ -1620,20 +1706,24 @@ function selectPlan(label, amount) {
   $("planCard1").classList.toggle("selected", amount === 1);
   $("planCard2").classList.toggle("selected", amount === 2);
   $("subscribeBtnText").textContent = `Subscribe — ${label}`;
+  if (mySubscription && !hasActivePro()) {
+    renderQrPaymentBox(label);
+  }
 }
 
 function renderMySubscription() {
   const box = $("mySubStatus");
   if (!mySubscription) {
     box.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet. Choose $1/month or $2/month and click Subscribe.</span>`;
+    renderQrPaymentBox();
     syncProVisibility();
     return;
   }
 
-  const isActive = mySubscription.status === "active";
+  const isActive = hasActivePro();
   const stateText = isActive
     ? "ACTIVE PRO"
-    : "REGISTERED — Awaiting payment notice from owner";
+    : "PENDING PAYMENT — Scan QR & wait for owner activation";
 
   box.innerHTML = `
     <div class="verdict-head">
@@ -1643,9 +1733,10 @@ function renderMySubscription() {
     <p class="muted">${
       isActive
         ? "Your PRO subscription is active. All PRO tabs are unlocked."
-        : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Payment instructions will be sent when billing opens.`
+        : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Complete QR payment to receive PRO access.`
     }</p>
   `;
+  renderQrPaymentBox(mySubscription.plan_price || mySubscription.plan);
   syncProVisibility();
 }
 
@@ -1688,14 +1779,14 @@ async function subscribePro() {
   btn.disabled = true;
 
   try {
-    const nextStatus = mySubscription?.status === "active" ? "active" : "pending_payment";
+    const statusToSave = mySubscription?.status === "active" ? "active" : "pending_payment";
     const record = {
       user_id: user.id,
       email: user.email || "",
       plan: selectedPlan.label,
       plan_price: selectedPlan.label,
       amount_usd: Number(selectedPlan.amount) || 1,
-      status: nextStatus,
+      status: statusToSave,
       updated_at: new Date().toISOString()
     };
 
@@ -1714,7 +1805,11 @@ async function subscribePro() {
 
     await notifyOwnerByEmail(mySubscription);
 
-    alert(`Registered ${selectedPlan.label}. You will be notified when payment opens.`);
+    alert(
+      hasActivePro()
+        ? `Plan updated to ${selectedPlan.label}. Your PRO access is active.`
+        : `Registered ${selectedPlan.label}. Please scan the QR code below to pay; PRO unlocks once activated.`
+    );
   } catch (err) {
     alert("Could not register subscription: " + err.message);
   } finally {
@@ -1788,10 +1883,8 @@ async function refreshSubscriptionStatus() {
     .limit(1)
     .maybeSingle();
 
-  if (!subRes.error && subRes.data) {
-    mySubscription = subRes.data;
-  } else if (data.subscription) {
-    mySubscription = data.subscription;
+  if (!subRes.error) {
+    mySubscription = subRes.data || null;
   }
 
   renderMySubscription();
