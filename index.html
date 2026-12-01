@@ -1489,21 +1489,21 @@ input:focus, textarea:focus, select:focus {
           </div>
 
           <div class="food-part-title">
-            <h3>Part 1 · Fruits (Trái cây)</h3>
+            <h3>Part 1 · Fruits</h3>
             <span class="pro-pill">LOW–MED CALORIE</span>
           </div>
           <p class="muted">Rich in fiber, vitamins, and hydration. Eat whole fruit over juice; watch ripe sweet fruits if cutting.</p>
           <div id="foodPart1" class="food-grid"></div>
 
           <div class="food-part-title">
-            <h3>Part 2 · Meats (Thịt)</h3>
+            <h3>Part 2 · Meats</h3>
             <span class="pro-pill">HIGH PROTEIN</span>
           </div>
           <p class="muted">Prioritize lean cuts; grill, steam, or air-fry instead of deep-frying or heavy fatty sauces.</p>
           <div id="foodPart2" class="food-grid"></div>
 
           <div class="food-part-title">
-            <h3>Part 3 · Ingredient Drinks (Nước uống từ nguyên liệu)</h3>
+            <h3>Part 3 · Ingredient Drinks</h3>
             <span class="pro-pill">CLEAN HYDRATION</span>
           </div>
           <p class="muted">Make drinks from real ingredients; skip condensed milk, heavy cream, and excess sugar.</p>
@@ -1900,7 +1900,7 @@ async function notifyOwnerByEmail(subRecord) {
 
   if (!res.ok) {
     const errText = await res.text();
-    console.warn("EmailJS notify warning:", errText);
+    console.warn("EmailJS notification warning:", errText);
   }
 }
 
@@ -1927,7 +1927,7 @@ async function subscribePro() {
       .select();
 
     if (error) {
-      alert("Lỗi lưu subscription: " + error.message);
+      alert("Failed to save subscription: " + error.message);
       return;
     }
 
