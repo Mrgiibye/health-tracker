@@ -1422,6 +1422,11 @@ input:focus, textarea:focus, select:focus {
 const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 
+const OWNER_NOTIFY_EMAIL = "thanhxuan1963ct@gmail.com";
+const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
+const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
+const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -1644,6 +1649,39 @@ function renderMySubscription() {
   syncProVisibility();
 }
 
+async function notifyOwnerByEmail(subRecord) {
+  if (
+    !EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY.startsWith("YOUR_") ||
+    !EMAILJS_SERVICE_ID || EMAILJS_SERVICE_ID.startsWith("YOUR_") ||
+    !EMAILJS_TEMPLATE_ID || EMAILJS_TEMPLATE_ID.startsWith("YOUR_")
+  ) {
+    return;
+  }
+
+  const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: EMAILJS_SERVICE_ID,
+      template_id: EMAILJS_TEMPLATE_ID,
+      user_id: EMAILJS_PUBLIC_KEY,
+      template_params: {
+        to_email: OWNER_NOTIFY_EMAIL,
+        user_email: subRecord.email || "",
+        user_id: subRecord.user_id || "",
+        plan_price: subRecord.plan_price || subRecord.plan || "$1/month",
+        status: subRecord.status || "pending_payment",
+        created_at: new Date().toLocaleString()
+      }
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    console.warn("EmailJS notify warning:", errText);
+  }
+}
+
 async function subscribePro() {
   if (!user) return;
   const btn = $("subscribeBtn");
@@ -1673,6 +1711,9 @@ async function subscribePro() {
 
     mySubscription = (savedRows && savedRows[0]) || { ...record, created_at: new Date().toISOString() };
     renderMySubscription();
+
+    await notifyOwnerByEmail(mySubscription);
+
     alert(`Registered ${selectedPlan.label}. You will be notified when payment opens.`);
   } catch (err) {
     alert("Could not register subscription: " + err.message);
