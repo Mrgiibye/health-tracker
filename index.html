@@ -1282,7 +1282,7 @@ input:focus, textarea:focus, select:focus {
           <h1>Premium</h1>
           <span class="pro-pill">PRO</span>
         </div>
-        <p class="muted">Select a plan, submit your registration, scan the QR code to pay, and wait for owner activation.</p>
+        <p class="muted">Select a plan, submit your registration, scan the TikTok QR and DM me with your code to get the payment QR.</p>
 
         <div class="panel">
           <div class="pro-hero">
@@ -1320,16 +1320,16 @@ input:focus, textarea:focus, select:focus {
 
           <div id="qrPaymentBox" class="qr-pay-box hidden">
             <div class="verdict-head">
-              <b>QR Payment Instructions</b>
+              <b>TikTok DM &amp; Payment Instructions</b>
               <span class="pro-pill">PENDING PAYMENT</span>
             </div>
             <div class="qr-pay-grid">
-              <img id="qrPaymentImg" class="qr-img" alt="Payment QR Code">
+              <img id="qrPaymentImg" class="qr-img" alt="TikTok QR Code">
               <div>
-                <p class="muted">1. Scan the QR code to transfer payment for your selected plan (<b id="qrPlanLabel">$1/month</b>).</p>
-                <p class="muted" style="margin-top:6px">2. Include this transfer memo so the owner can match your account:</p>
+                <p class="muted">1. Scan the QR code to open TikTok (<b id="tiktokHandleText">@your_tiktok_handle</b>) and DM me for the payment QR for <b id="qrPlanLabel">$1/month</b>.</p>
+                <p class="muted" style="margin-top:6px">2. Send this exact code in your TikTok DM so I can match your account:</p>
                 <div id="qrMemoText" class="qr-memo-code">MGPRO</div>
-                <p class="muted" style="margin-top:8px">3. After paying, PRO will unlock once the owner activates your order.</p>
+                <p class="muted" style="margin-top:8px">3. Once I confirm your payment and activate your order, your PRO features will unlock.</p>
               </div>
             </div>
           </div>
@@ -1482,7 +1482,8 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 
 const OWNER_NOTIFY_EMAIL = "thanhxuan1963ct@gmail.com";
-const QR_IMAGE_URL = "";
+const TIKTOK_QR_IMAGE_URL = "";
+const TIKTOK_HANDLE_LABEL = "@your_tiktok_handle";
 const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
 const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
@@ -1648,10 +1649,13 @@ function renderQrPaymentBox(planLabel) {
 
   $("qrPlanLabel").textContent = activePlan;
   $("qrMemoText").textContent = `MGPRO ${userTag}`;
+  if ($("tiktokHandleText")) {
+    $("tiktokHandleText").textContent = TIKTOK_HANDLE_LABEL || "@tiktok";
+  }
 
   const imgEl = $("qrPaymentImg");
-  if (QR_IMAGE_URL && QR_IMAGE_URL.trim()) {
-    imgEl.src = QR_IMAGE_URL.trim();
+  if (TIKTOK_QR_IMAGE_URL && TIKTOK_QR_IMAGE_URL.trim()) {
+    imgEl.src = TIKTOK_QR_IMAGE_URL.trim();
     imgEl.style.display = "block";
   } else {
     imgEl.removeAttribute("src");
@@ -1723,7 +1727,7 @@ function renderMySubscription() {
   const isActive = hasActivePro();
   const stateText = isActive
     ? "ACTIVE PRO"
-    : "PENDING PAYMENT — Scan QR & wait for owner activation";
+    : "PENDING PAYMENT — Scan TikTok QR & DM with your code";
 
   box.innerHTML = `
     <div class="verdict-head">
@@ -1733,7 +1737,7 @@ function renderMySubscription() {
     <p class="muted">${
       isActive
         ? "Your PRO subscription is active. All PRO tabs are unlocked."
-        : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Complete QR payment to receive PRO access.`
+        : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Scan the TikTok QR and DM me to get the payment QR.`
     }</p>
   `;
   renderQrPaymentBox(mySubscription.plan_price || mySubscription.plan);
@@ -1808,7 +1812,7 @@ async function subscribePro() {
     alert(
       hasActivePro()
         ? `Plan updated to ${selectedPlan.label}. Your PRO access is active.`
-        : `Registered ${selectedPlan.label}. Please scan the QR code below to pay; PRO unlocks once activated.`
+        : `Registered ${selectedPlan.label}. Scan the TikTok QR and DM me with your code to get the payment QR.`
     );
   } catch (err) {
     alert("Could not register subscription: " + err.message);
