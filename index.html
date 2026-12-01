@@ -29,7 +29,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Monochrome atmospheric ambient canvas */
 .ambient-bg {
   position: fixed;
   inset: 0;
@@ -119,7 +118,6 @@ body {
 
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
 
-/* Monochrome SVG icons */
 .ico {
   width: 17px;
   height: 17px;
@@ -246,7 +244,6 @@ input:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
 }
 
-/* English File Picker */
 .file-input-hidden {
   position: absolute;
   width: 1px;
@@ -465,7 +462,6 @@ input:focus, textarea:focus, select:focus {
 .page h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.2px; }
 .muted { color: var(--muted); font-size: 13px; }
 
-/* Food Advice */
 .advice-note-card {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--line);
@@ -536,7 +532,6 @@ input:focus, textarea:focus, select:focus {
   white-space: nowrap;
 }
 
-/* Monochrome PRO Comparison + Pricing + Subscribe */
 .pro-hero {
   text-align: center;
   padding: 10px 6px 4px;
@@ -666,7 +661,6 @@ input:focus, textarea:focus, select:focus {
   margin-top: 14px;
 }
 
-/* Leaderboard / Member Ranks */
 .rank-list {
   display: flex;
   flex-direction: column;
@@ -921,7 +915,6 @@ input:focus, textarea:focus, select:focus {
 .inline > * { min-width: 0; }
 .inline input { flex: 1; }
 
-/* Exercise Guides */
 .filter-bar {
   display: flex;
   gap: 8px;
@@ -1118,7 +1111,6 @@ input:focus, textarea:focus, select:focus {
 
       <div class="side-group-label">Premium</div>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
-      <!-- Hidden until user's subscription is active -->
       <button class="pro-only-nav hidden" data-nav="community" onclick="page('community')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Community Chat</span></span><span class="pro-pill">PRO</span></button>
       <button class="pro-only-nav hidden" data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">PRO</span></button>
       <button class="pro-only-nav hidden" data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
@@ -1172,7 +1164,6 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- MEMBER RANKS / LEADERBOARD -->
       <section id="ranks" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="trophy"></span></span>
@@ -1242,7 +1233,6 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM HUB: PRICING + SUBSCRIBE + COMPARISON (PRO FEATURES APPEAR ONLY WHEN ACTIVE) -->
       <section id="premium" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="award"></span></span>
@@ -1285,7 +1275,6 @@ input:focus, textarea:focus, select:focus {
             <b>Subscription Status:</b> <span class="muted">Not registered yet.</span>
           </div>
 
-          <!-- Unlocked PRO tools appear here ONLY when subscription status is 'active' -->
           <div id="unlockedProBox" class="sub-status-box hidden">
             <div class="verdict-head">
               <b>PRO Features Unlocked</b>
@@ -1332,7 +1321,6 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM 1: COMMUNITY CHAT -->
       <section id="community" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="chat"></span></span>
@@ -1360,7 +1348,6 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM 2: DETAILED EXERCISE GUIDES -->
       <section id="exercises" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="dumbbell"></span></span>
@@ -1385,7 +1372,6 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
-      <!-- PREMIUM 3: FOOD ADVICE -->
       <section id="advice" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="meal"></span></span>
@@ -1437,6 +1423,22 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0, 10);
+
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+}[c]));
+
+function fileExt(file) {
+  return (file.name.split(".").pop() || "jpg")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "") || "jpg";
+}
 
 let user = null;
 let currentExerciseGroup = "all";
@@ -1588,23 +1590,6 @@ function syncFileName(inputId, labelId) {
   }
 }
 
-const $ = id => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0, 10);
-
-const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
-}[c]));
-
-function fileExt(file) {
-  return (file.name.split(".").pop() || "jpg")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "") || "jpg";
-}
-
 function renderFoodCards(targetId, items) {
   const el = $(targetId);
   if (!el) return;
@@ -1640,16 +1625,21 @@ function renderMySubscription() {
     return;
   }
 
-  const stateText = mySubscription.status === "active"
+  const isActive = mySubscription.status === "active";
+  const stateText = isActive
     ? "ACTIVE PRO"
     : "REGISTERED — Awaiting payment notice from owner";
 
   box.innerHTML = `
     <div class="verdict-head">
-      <b>Plan: ${esc(mySubscription.plan_price)}</b>
+      <b>Plan: ${esc(mySubscription.plan_price || mySubscription.plan || "$1/month")}</b>
       <span class="pro-pill">${esc(stateText)}</span>
     </div>
-    <p class="muted">Registered on ${new Date(mySubscription.created_at).toLocaleString()}. Payment instructions will be sent when billing opens.</p>
+    <p class="muted">${
+      isActive
+        ? "Your PRO subscription is active. All PRO tabs are unlocked."
+        : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Payment instructions will be sent when billing opens.`
+    }</p>
   `;
   syncProVisibility();
 }
@@ -1660,12 +1650,14 @@ async function subscribePro() {
   btn.disabled = true;
 
   try {
+    const nextStatus = mySubscription?.status === "active" ? "active" : "pending_payment";
     const record = {
       user_id: user.id,
       email: user.email || "",
+      plan: selectedPlan.label,
       plan_price: selectedPlan.label,
-      amount_usd: selectedPlan.amount,
-      status: mySubscription?.status === "active" ? "active" : "pending_payment",
+      amount_usd: Number(selectedPlan.amount) || 1,
+      status: nextStatus,
       updated_at: new Date().toISOString()
     };
 
@@ -1711,7 +1703,11 @@ function setActiveNav(pageName) {
   });
 }
 
-function page(pageName) {
+async function page(pageName) {
+  if (user && PRO_PAGES.includes(pageName) && !hasActivePro()) {
+    await refreshSubscriptionStatus();
+  }
+
   if (PRO_PAGES.includes(pageName) && !hasActivePro()) {
     pageName = "premium";
   }
@@ -1730,13 +1726,41 @@ function page(pageName) {
   el.classList.add("fade-in");
 
   if (pageName === "ranks") loadLeaderboard();
-  if (pageName === "premium") renderMySubscription();
+  if (pageName === "premium") {
+    await refreshSubscriptionStatus();
+    renderMySubscription();
+  }
   if (pageName === "community") loadMessages();
   if (pageName === "stats") renderHabits();
   if (pageName === "meal") renderMeals();
   if (pageName === "profile") renderProfile();
   if (pageName === "exercises") renderExercises();
   if (pageName === "advice") renderFoodAdvice();
+}
+
+async function refreshSubscriptionStatus() {
+  if (!user) {
+    mySubscription = null;
+    renderMySubscription();
+    return null;
+  }
+
+  const subRes = await db
+    .from("subscriptions")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!subRes.error && subRes.data) {
+    mySubscription = subRes.data;
+  } else if (data.subscription) {
+    mySubscription = data.subscription;
+  }
+
+  renderMySubscription();
+  return mySubscription;
 }
 
 async function loadLeaderboard() {
@@ -1964,14 +1988,7 @@ async function loadData() {
     await save();
   }
 
-  const subRes = await db
-    .from("subscriptions")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  mySubscription = (!subRes.error && subRes.data) ? subRes.data : (data.subscription || null);
-
+  await refreshSubscriptionStatus();
   renderAll();
 }
 
