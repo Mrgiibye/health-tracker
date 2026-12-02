@@ -1912,7 +1912,6 @@ let knownMembers = [];
 let friendRequests = [];
 let acceptedFriends = [];
 let selectedFriendId = null;
-let directMessagesStore = [];
 
 let data = {
   habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
@@ -2513,8 +2512,12 @@ async function loadDirectMessages() {
     .order("created_at", { ascending: true })
     .limit(200);
 
-  const all = !error && Array.isArray(rows) ? rows : directMessagesStore;
-  const pairMsgs = all.filter(m =>
+  if (error) {
+    if ($("friendMessages")) $("friendMessages").innerHTML = `<p class="muted">Could not load messages: ${esc(error.message)}</p>`;
+    return;
+  }
+
+  const pairMsgs = (rows || []).filter(m =>
     (m.user_id === user.id && m.to_user_id === selectedFriendId) ||
     (m.user_id === selectedFriendId && m.to_user_id === user.id)
   );
@@ -2550,7 +2553,8 @@ async function sendFriendMessage() {
 
   const { error } = await db.from("friend_messages").insert(msgItem);
   if (error) {
-    directMessagesStore.push(msgItem);
+    alert("Send message failed: " + error.message);
+    return;
   }
 
   $("friendMessageText").value = "";
@@ -3200,6 +3204,7 @@ db.auth.onAuthStateChange(async (_, session) => {
   $("app").classList.toggle("hidden", !user);
 
   if (user) {
+    data.email = user.email || data.email || "";
     setActiveNav("home");
     await loadData();
   } else {
