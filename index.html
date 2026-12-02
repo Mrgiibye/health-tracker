@@ -92,7 +92,7 @@ body {
   height: 440px;
   top: -110px;
   left: -90px;
-  background: radial-gradient(circle, var(--bg-grad-1) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-1) 0%, rgba(255, 255, 255, 0.02) 70%);
   animation: driftOne 18s ease-in-out infinite alternate;
 }
 
@@ -101,7 +101,7 @@ body {
   height: 520px;
   top: 28%;
   right: -140px;
-  background: radial-gradient(circle, var(--bg-grad-2) 0%, rgba(220, 220, 220, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-2) 0%, rgba(220, 220, 220, 0.02) 70%);
   animation: driftTwo 22s ease-in-out infinite alternate;
 }
 
@@ -110,7 +110,7 @@ body {
   height: 480px;
   bottom: -150px;
   left: 24%;
-  background: radial-gradient(circle, var(--bg-grad-3) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-3) 0%, rgba(255, 255, 255, 0.02) 70%);
   animation: driftThree 20s ease-in-out infinite alternate;
 }
 
@@ -121,8 +121,6 @@ body {
     linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.72) 15%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.72) 15%, transparent 78%);
 }
 
 @keyframes driftOne {
@@ -143,14 +141,8 @@ body {
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.992);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(10px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes pushDip {
@@ -178,6 +170,11 @@ body {
   50% { transform: translateY(-5px); }
 }
 
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+
 .anim-push { animation: pushDip 1.8s ease-in-out infinite; transform-origin: center; }
 .anim-pull { animation: pullRow 1.8s ease-in-out infinite; transform-origin: center; }
 .anim-squat { animation: squatDrop 1.8s ease-in-out infinite; transform-origin: center; }
@@ -185,6 +182,32 @@ body {
 .anim-arms { animation: armLift 1.8s ease-in-out infinite; transform-origin: center; }
 
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
+
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #6ee7b7;
+  margin: 6px 0 2px;
+  min-height: 20px;
+}
+
+.typing-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.typing-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6ee7b7;
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.3s; }
 
 .ico {
   width: 17px;
@@ -217,16 +240,8 @@ body {
   filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
 }
 
-.mg-crest.lg {
-  width: 42px;
-  height: 36px;
-}
-
-.mg-crest svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+.mg-crest.lg { width: 42px; height: 36px; }
+.mg-crest svg { width: 100%; height: 100%; display: block; }
 
 .xp-box {
   margin: 14px 0 18px;
@@ -292,7 +307,6 @@ body {
 }
 
 .friend-item:hover { border-color: var(--line-strong); }
-
 .friend-item.active {
   background: rgba(255, 255, 255, 0.12);
   border-color: #f4f4f4;
@@ -357,18 +371,9 @@ button {
   transition: transform 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), opacity 0.22s var(--ease-smooth);
 }
 
-button:hover {
-  background: #ffffff;
-  transform: translateY(-1px);
-}
-
+button:hover { background: #ffffff; transform: translateY(-1px); }
 button:active { transform: translateY(0) scale(0.985); }
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
+button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
 button.secondary {
   background: rgba(255, 255, 255, 0.02);
@@ -431,10 +436,7 @@ input:focus, textarea:focus, select:focus {
   background: rgba(10, 10, 10, 0.78);
   border: 1px solid var(--line);
   border-radius: 10px;
-  transition: border-color 0.22s var(--ease-smooth);
 }
-
-.file-picker:hover { border-color: var(--line-strong); }
 
 .file-choose-btn {
   display: inline-flex;
@@ -448,12 +450,6 @@ input:focus, textarea:focus, select:focus {
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth);
-}
-
-.file-choose-btn:hover {
-  background: #ffffff;
-  transform: translateY(-1px);
 }
 
 .file-name-text {
@@ -487,11 +483,7 @@ input:focus, textarea:focus, select:focus {
   border-radius: 14px;
 }
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+.header-left { display: flex; align-items: center; gap: 12px; }
 
 .header-logo {
   width: 46px;
@@ -506,18 +498,9 @@ input:focus, textarea:focus, select:focus {
   font-size: 18px;
 }
 
-.btn-content {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
+.btn-content { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 
-.layout {
-  display: grid;
-  grid-template-columns: 225px minmax(0, 1fr);
-  gap: 18px;
-}
+.layout { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 18px; }
 
 .side {
   background: var(--panel);
@@ -557,25 +540,9 @@ input:focus, textarea:focus, select:focus {
   transform: none;
 }
 
-.side button .nav-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.side button:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #e6e6e6;
-  transform: translateX(2px);
-}
-
-.side button.active {
-  background: #f4f4f4;
-  color: #080808;
-  font-weight: 700;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-}
+.side button .nav-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.side button:hover { background: rgba(255, 255, 255, 0.06); color: #e6e6e6; transform: translateX(2px); }
+.side button.active { background: #f4f4f4; color: #080808; font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
 
 .pro-pill {
   font-size: 10px;
@@ -622,13 +589,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .panel:hover { border-color: var(--line-strong); }
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+.page-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
 .page-title-icon {
   width: 34px;
@@ -654,32 +615,12 @@ input:focus, textarea:focus, select:focus {
   margin-top: 12px;
 }
 
-.advice-note-list {
-  padding-left: 18px;
-  margin-top: 8px;
-  font-size: 13.5px;
-  color: #e2e2e2;
-}
-
+.advice-note-list { padding-left: 18px; margin-top: 8px; font-size: 13.5px; color: #e2e2e2; }
 .advice-note-list li { margin-bottom: 5px; }
 
-.food-part-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 18px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-}
-
+.food-part-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; margin-bottom: 10px; flex-wrap: wrap; }
 .food-part-title h3 { font-size: 17px; font-weight: 800; }
-
-.food-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
+.food-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
 .food-item-card {
   background: rgba(20, 20, 20, 0.82);
@@ -689,20 +630,9 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
 }
 
-.food-item-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-}
-
-.food-item-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
+.food-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 .kcal-tag {
   font-size: 11px;
@@ -715,24 +645,9 @@ input:focus, textarea:focus, select:focus {
   white-space: nowrap;
 }
 
-.pro-hero {
-  text-align: center;
-  padding: 10px 6px 4px;
-}
-
-.pro-brand-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.pro-hero h2 {
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.3px;
-}
+.pro-hero { text-align: center; padding: 10px 6px 4px; }
+.pro-brand-row { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.pro-hero h2 { font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -0.3px; }
 
 .milestone-banner {
   margin-top: 14px;
@@ -742,12 +657,7 @@ input:focus, textarea:focus, select:focus {
   background: linear-gradient(135deg, rgba(250, 204, 21, 0.11), rgba(255, 255, 255, 0.03));
 }
 
-.price-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
+.price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 
 .price-card {
   background: rgba(14, 14, 14, 0.85);
@@ -756,24 +666,10 @@ input:focus, textarea:focus, select:focus {
   padding: 16px;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
 }
 
-.price-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-}
-
-.price-card.selected {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: #f4f4f4;
-}
-
-.price-amount {
-  font-size: 24px;
-  font-weight: 900;
-  margin: 6px 0 4px;
-}
+.price-card.selected { background: rgba(255, 255, 255, 0.09); border-color: #f4f4f4; }
+.price-amount { font-size: 24px; font-weight: 900; margin: 6px 0 4px; }
 
 .sub-status-box {
   margin-top: 14px;
@@ -783,14 +679,7 @@ input:focus, textarea:focus, select:focus {
   background: rgba(255, 255, 255, 0.04);
 }
 
-.verdict-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  flex-wrap: wrap;
-}
+.verdict-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
 
 .pro-table-card {
   margin-top: 16px;
@@ -835,29 +724,10 @@ input:focus, textarea:focus, select:focus {
 }
 
 .pro-row:last-child { border-bottom: 0; }
-
-.pro-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #f4f4f4;
-}
-
+.pro-mark { display: inline-flex; align-items: center; justify-content: center; color: #f4f4f4; }
 .pro-mark.dash { color: #666; }
-
-.pro-subtabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 14px;
-}
-
-.rank-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
-}
+.pro-subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.rank-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 
 .rank-row {
   display: flex;
@@ -868,25 +738,10 @@ input:focus, textarea:focus, select:focus {
   border-radius: 12px;
   background: rgba(20, 20, 20, 0.82);
   border: 1px solid var(--line);
-  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
 }
 
-.rank-row:hover {
-  transform: translateY(-1px);
-  border-color: var(--line-strong);
-}
-
-.rank-row.is-me {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.34);
-}
-
-.rank-row-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
+.rank-row.is-me { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.34); }
+.rank-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
 .rank-pos {
   width: 30px;
@@ -902,28 +757,10 @@ input:focus, textarea:focus, select:focus {
   flex-shrink: 0;
 }
 
-.rank-pos.top1 {
-  background: #f4f4f4;
-  color: #080808;
-  border-color: #f4f4f4;
-}
-
+.rank-pos.top1 { background: #f4f4f4; color: #080808; border-color: #f4f4f4; }
 .rank-user-meta { min-width: 0; }
-
-.rank-user-name {
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rank-row-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-}
+.rank-user-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 
 .rank-chip {
   display: inline-flex;
@@ -939,35 +776,16 @@ input:focus, textarea:focus, select:focus {
   color: #f4f4f4;
 }
 
-.statrow {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 18px 0;
-}
+.statrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
 
 .stat-card {
   background: rgba(20, 20, 20, 0.78);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 16px;
-  transition: transform 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), background-color 0.25s var(--ease-smooth);
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-  background: rgba(28, 28, 28, 0.88);
-}
-
-.stat-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
+.stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .stat-card .label { font-size: 12px; color: var(--muted); }
 .stat-card .value { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
 
@@ -984,12 +802,6 @@ input:focus, textarea:focus, select:focus {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--line-strong);
   color: #f0f0f0;
-  transition: background-color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
-}
-
-.rank-badge:hover {
-  background: rgba(255, 255, 255, 0.11);
-  transform: translateY(-1px);
 }
 
 .quote-box {
@@ -1018,18 +830,10 @@ input:focus, textarea:focus, select:focus {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  transition: background-color 0.2s var(--ease-smooth);
 }
 
-.habit:hover { background: rgba(255, 255, 255, 0.03); }
 .habit:last-child { border: 0; }
-
-.habit-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #e8e8e8;
-}
+.habit-label { display: inline-flex; align-items: center; gap: 10px; color: #e8e8e8; }
 
 .habit-xp-pill {
   font-size: 11px;
@@ -1041,37 +845,10 @@ input:focus, textarea:focus, select:focus {
   color: #d4d4d4;
 }
 
-.habit-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #d4d4d4;
-  flex-shrink: 0;
-}
-
-.habit-check {
-  width: 18px !important;
-  height: 18px;
-  margin: 0 !important;
-  accent-color: #f4f4f4;
-  cursor: pointer;
-}
-
-.chat-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.color-swatches {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
+.habit-dot { width: 6px; height: 6px; border-radius: 50%; background: #d4d4d4; flex-shrink: 0; }
+.habit-check { width: 18px !important; height: 18px; margin: 0 !important; accent-color: #f4f4f4; cursor: pointer; }
+.chat-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.color-swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .color-swatch {
   padding: 5px 10px;
@@ -1084,11 +861,7 @@ input:focus, textarea:focus, select:focus {
   border: 1px solid var(--line);
 }
 
-.color-swatch.active {
-  background: #f4f4f4;
-  color: #080808;
-  border-color: #f4f4f4;
-}
+.color-swatch.active { background: #f4f4f4; color: #080808; border-color: #f4f4f4; }
 
 .chat {
   min-height: 360px;
@@ -1099,7 +872,6 @@ input:focus, textarea:focus, select:focus {
   border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--chat-bg);
-  transition: background-color 0.25s var(--ease-smooth);
 }
 
 .msg {
@@ -1113,53 +885,14 @@ input:focus, textarea:focus, select:focus {
   animation: fadeIn 0.28s var(--ease-smooth) both;
 }
 
-.mine {
-  margin-left: auto;
-  background: var(--chat-mine);
-  border-color: rgba(255, 255, 255, 0.24);
-}
-
-.media {
-  max-width: 100%;
-  max-height: 380px;
-  display: block;
-  margin-top: 10px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-}
-
-.avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #242424;
-  border: 1px solid var(--line);
-  flex-shrink: 0;
-}
-
-.avatar.big {
-  width: 88px;
-  height: 88px;
-  border: 2px solid var(--line-strong);
-}
-
-.inline {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
+.mine { margin-left: auto; background: var(--chat-mine); border-color: rgba(255, 255, 255, 0.24); }
+.media { max-width: 100%; max-height: 380px; display: block; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); }
+.avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #242424; border: 1px solid var(--line); flex-shrink: 0; }
+.avatar.big { width: 88px; height: 88px; border: 2px solid var(--line-strong); }
+.inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .inline > * { min-width: 0; }
 .inline input { flex: 1; }
-
-.filter-bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 12px 0 4px;
-}
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
 
 .chip {
   padding: 7px 12px;
@@ -1172,23 +905,8 @@ input:focus, textarea:focus, select:focus {
   margin: 0;
 }
 
-.chip:hover {
-  background: rgba(255, 255, 255, 0.09);
-  color: #ffffff;
-}
-
-.chip.active {
-  background: #f4f4f4;
-  color: #080808;
-  border-color: #f4f4f4;
-}
-
-.exercise-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 14px;
-}
+.chip.active { background: #f4f4f4; color: #080808; border-color: #f4f4f4; }
+.exercise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 
 .exercise-card {
   background: rgba(20, 20, 20, 0.82);
@@ -1198,20 +916,9 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: transform 0.24s var(--ease-smooth), border-color 0.24s var(--ease-smooth);
 }
 
-.exercise-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-}
-
-.exercise-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-}
+.exercise-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 
 .exercise-illus {
   height: 112px;
@@ -1236,18 +943,8 @@ input:focus, textarea:focus, select:focus {
   stroke-linejoin: round;
 }
 
-.exercise-meta {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 2px;
-}
-
-.exercise-steps {
-  padding-left: 18px;
-  color: #dcdcdc;
-  font-size: 13px;
-}
-
+.exercise-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.exercise-steps { padding-left: 18px; color: #dcdcdc; font-size: 13px; }
 .exercise-steps li { margin-bottom: 4px; }
 
 .exercise-note {
@@ -1259,16 +956,9 @@ input:focus, textarea:focus, select:focus {
   color: #cccccc;
 }
 
-.course-grid,
-.group-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-}
+.course-grid, .group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
 
-.course-card,
-.group-card {
+.course-card, .group-card {
   background: rgba(20, 20, 20, 0.84);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1276,68 +966,14 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
-}
-
-.course-card:hover,
-.group-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ambient-orb,
-  .fade-in,
-  .auth,
-  .msg,
-  button,
-  .panel,
-  .stat-card,
-  .habit,
-  .rank-row,
-  .food-item-card,
-  .exercise-card,
-  .course-card,
-  .group-card,
-  .xp-fill,
-  .anim-push,
-  .anim-pull,
-  .anim-squat,
-  .anim-core,
-  .anim-arms {
-    animation: none !important;
-    transition: none !important;
-  }
 }
 
 @media (max-width: 800px) {
   .layout { display: block; }
-
-  .side {
-    display: flex;
-    overflow-x: auto;
-    padding: 8px;
-    gap: 4px;
-    position: static;
-    margin-bottom: 14px;
-  }
-
+  .side { display: flex; overflow-x: auto; padding: 8px; gap: 4px; position: static; margin-bottom: 14px; }
   .side-group-label { display: none; }
-
-  .side button {
-    white-space: nowrap;
-    width: auto;
-    flex-shrink: 0;
-  }
-
-  .statrow,
-  .price-grid,
-  .food-grid,
-  .exercise-grid,
-  .course-grid,
-  .group-grid,
-  .friend-layout { grid-template-columns: 1fr; }
-
+  .side button { white-space: nowrap; width: auto; flex-shrink: 0; }
+  .statrow, .price-grid, .food-grid, .exercise-grid, .course-grid, .group-grid, .friend-layout { grid-template-columns: 1fr; }
   .wrap { padding: 12px; }
 }
 </style>
@@ -1477,9 +1113,9 @@ input:focus, textarea:focus, select:focus {
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="users"></span></span>
           <h1>Friend Chat</h1>
-          <span class="free-pill">FREE</span>
+          <span class="free-pill">LIVE</span>
         </div>
-        <p class="muted">Add friends first — once connected, chat directly 1-on-1 for free.</p>
+        <p class="muted">Instant 1-on-1 chat with live delivery and typing indicator.</p>
 
         <div class="panel">
           <h3 style="margin-bottom:8px">Add a Friend</h3>
@@ -1493,7 +1129,7 @@ input:focus, textarea:focus, select:focus {
         <div class="panel">
           <div class="chat-toolbar">
             <b id="activeFriendTitle">Select a friend to start chatting</b>
-            <button class="secondary" onclick="refreshFriendsAndChat()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh</span></span></button>
+            <button class="secondary" onclick="refreshFriendsAndChat()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Sync</span></span></button>
           </div>
 
           <div class="friend-layout">
@@ -1504,8 +1140,12 @@ input:focus, textarea:focus, select:focus {
 
             <div>
               <div id="friendMessages" class="chat" style="min-height:260px;max-height:360px;margin-top:0"></div>
+              <div id="friendTypingBox" class="typing-indicator hidden">
+                <span id="friendTypingText">Friend is typing</span>
+                <span class="typing-dots"><span></span><span></span><span></span></span>
+              </div>
               <div id="friendComposer" class="hidden">
-                <textarea id="friendMessageText" rows="2" maxlength="1500" placeholder="Write a message to your friend..."></textarea>
+                <textarea id="friendMessageText" rows="2" maxlength="1500" placeholder="Write a message to your friend..." oninput="handleFriendTyping()" onkeydown="handleFriendComposerKeydown(event)"></textarea>
                 <button onclick="sendFriendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
               </div>
               <p id="friendLockHint" class="muted">You can only message users who are on your Friends list.</p>
@@ -1865,34 +1505,13 @@ function fileExt(file) {
 }
 
 const CHAT_PALETTES = {
-  default: {
-    box: "rgba(255, 255, 255, 0.03)",
-    bubble: "rgba(255, 255, 255, 0.06)",
-    mine: "rgba(255, 255, 255, 0.14)"
-  },
-  midnight: {
-    box: "rgba(24, 58, 108, 0.24)",
-    bubble: "rgba(32, 74, 134, 0.34)",
-    mine: "rgba(58, 118, 204, 0.42)"
-  },
-  emerald: {
-    box: "rgba(20, 78, 56, 0.24)",
-    bubble: "rgba(28, 104, 74, 0.34)",
-    mine: "rgba(48, 156, 112, 0.42)"
-  },
-  amber: {
-    box: "rgba(110, 74, 18, 0.24)",
-    bubble: "rgba(138, 94, 24, 0.34)",
-    mine: "rgba(194, 134, 34, 0.42)"
-  },
-  rose: {
-    box: "rgba(108, 28, 46, 0.24)",
-    bubble: "rgba(138, 36, 58, 0.34)",
-    mine: "rgba(196, 54, 86, 0.42)"
-  }
+  default: { box: "rgba(255, 255, 255, 0.03)", bubble: "rgba(255, 255, 255, 0.06)", mine: "rgba(255, 255, 255, 0.14)" },
+  midnight: { box: "rgba(24, 58, 108, 0.24)", bubble: "rgba(32, 74, 134, 0.34)", mine: "rgba(58, 118, 204, 0.42)" },
+  emerald: { box: "rgba(20, 78, 56, 0.24)", bubble: "rgba(28, 104, 74, 0.34)", mine: "rgba(48, 156, 112, 0.42)" },
+  amber: { box: "rgba(110, 74, 18, 0.24)", bubble: "rgba(138, 94, 24, 0.34)", mine: "rgba(194, 134, 34, 0.42)" },
+  rose: { box: "rgba(108, 28, 46, 0.24)", bubble: "rgba(138, 36, 58, 0.34)", mine: "rgba(196, 54, 86, 0.42)" }
 };
 
-/* Clean text-free exclusive MG Rank Crests */
 const RANK_CRESTS = {
   starter: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cStarter" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs><polygon points="24,5 41,34 7,34" fill="url(#cStarter)" stroke="#f8fafc" stroke-width="1.4"/><polygon points="24,13 32,29 16,29" fill="#0f172a" opacity="0.55"/></svg>`,
   bronze: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fdba74"/><stop offset="55%" stop-color="#c2410c"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient></defs><path d="M11 15L3 19l6 7 4-2M37 15l8 4-6 7-4-2" fill="url(#cBronze)" stroke="#fed7aa" stroke-width="1"/><path d="M14 8h20v12c0 8-10 13-10 13S14 28 14 20V8z" fill="url(#cBronze)" stroke="#ffedd5" stroke-width="1.4"/><circle cx="24" cy="19" r="4.5" fill="#431407" opacity="0.65"/></svg>`,
@@ -1912,6 +1531,11 @@ let knownMembers = [];
 let friendRequests = [];
 let acceptedFriends = [];
 let selectedFriendId = null;
+
+let dmRealtimeChannel = null;
+let typingChannel = null;
+let typingHideTimer = null;
+let lastTypingSentAt = 0;
 
 let data = {
   habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
@@ -2023,9 +1647,7 @@ const ICONS = {
 
 const PRO_PAGES = ["community", "exercises", "advice"];
 
-function hasActivePro() {
-  return mySubscription?.status === "active";
-}
+function hasActivePro() { return mySubscription?.status === "active"; }
 
 function isThreeDollarPro() {
   if (!hasActivePro()) return false;
@@ -2033,9 +1655,7 @@ function isThreeDollarPro() {
   return Number(mySubscription?.amount_usd) >= 3 || priceText.includes("3");
 }
 
-function computeXp(completedCount) {
-  return Math.min(MAX_DAILY_XP, Math.max(0, completedCount) * XP_PER_HABIT);
-}
+function computeXp(completedCount) { return Math.min(MAX_DAILY_XP, Math.max(0, completedCount) * XP_PER_HABIT); }
 
 function getRankByXp(xp) {
   if (xp >= 100) return { name: "STAY HARD", crest: "stayhard" };
@@ -2069,12 +1689,8 @@ function setChatBoxColor(colorKey, shouldSave = false) {
 
 function syncProVisibility() {
   const unlocked = hasActivePro();
-  document.querySelectorAll(".pro-only-nav").forEach(el => {
-    el.classList.toggle("hidden", !unlocked);
-  });
-  if ($("unlockedProBox")) {
-    $("unlockedProBox").classList.toggle("hidden", !unlocked);
-  }
+  document.querySelectorAll(".pro-only-nav").forEach(el => { el.classList.toggle("hidden", !unlocked); });
+  if ($("unlockedProBox")) $("unlockedProBox").classList.toggle("hidden", !unlocked);
   syncCourseCreatorState();
 }
 
@@ -2084,28 +1700,19 @@ function syncCourseCreatorState() {
   panel.classList.toggle("hidden", !isThreeDollarPro());
 }
 
-function iconHtml(name, extraClass = "") {
-  return `<span class="ico ${extraClass}">${ICONS[name] || ""}</span>`;
-}
-
-function crestHtml(crestKey, sizeClass = "") {
-  return `<span class="mg-crest ${sizeClass}" aria-hidden="true">${RANK_CRESTS[crestKey] || RANK_CRESTS.starter}</span>`;
-}
+function iconHtml(name, extraClass = "") { return `<span class="ico ${extraClass}">${ICONS[name] || ""}</span>`; }
+function crestHtml(crestKey, sizeClass = "") { return `<span class="mg-crest ${sizeClass}" aria-hidden="true">${RANK_CRESTS[crestKey] || RANK_CRESTS.starter}</span>`; }
 
 function hydrateIcons(root = document) {
   root.querySelectorAll("[data-icon]").forEach(el => {
     const key = el.getAttribute("data-icon");
-    if (ICONS[key]) {
-      el.innerHTML = ICONS[key];
-    }
+    if (ICONS[key]) el.innerHTML = ICONS[key];
   });
 }
 
 function syncFileName(inputId, labelId) {
   const file = $(inputId)?.files?.[0];
-  if ($(labelId)) {
-    $(labelId).textContent = file ? file.name : "No file chosen";
-  }
+  if ($(labelId)) $(labelId).textContent = file ? file.name : "No file chosen";
 }
 
 function renderFoodCards(targetId, items) {
@@ -2142,7 +1749,6 @@ function renderMySubscription() {
     syncProVisibility();
     return;
   }
-
   const isActive = hasActivePro();
   const stateText = isActive
     ? (isThreeDollarPro() ? "ACTIVE $3 CREATOR PRO" : "ACTIVE PRO")
@@ -2153,11 +1759,9 @@ function renderMySubscription() {
       <b>Plan: ${esc(mySubscription.plan_price || mySubscription.plan || "$1/month")}</b>
       <span class="pro-pill">${esc(stateText)}</span>
     </div>
-    <p class="muted">${
-      isActive
-        ? "Your PRO subscription is active."
-        : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Payment opens once we reach 100 members.`
-    }</p>
+    <p class="muted">${isActive
+      ? "Your PRO subscription is active."
+      : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Payment opens once we reach 100 members.`}</p>
   `;
   syncProVisibility();
 }
@@ -2167,11 +1771,9 @@ async function notifyOwnerByEmail(subRecord) {
     !EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY.startsWith("YOUR_") ||
     !EMAILJS_SERVICE_ID || EMAILJS_SERVICE_ID.startsWith("YOUR_") ||
     !EMAILJS_TEMPLATE_ID || EMAILJS_TEMPLATE_ID.startsWith("YOUR_")
-  ) {
-    return;
-  }
+  ) return;
 
-  const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+  await fetch("https://api.emailjs.com/api/v1.0/email/send", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -2188,11 +1790,6 @@ async function notifyOwnerByEmail(subRecord) {
       }
     })
   });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    console.warn("EmailJS notification warning:", errText);
-  }
 }
 
 async function subscribePro() {
@@ -2256,9 +1853,7 @@ async function createGymCourse() {
   }
 
   let mediaInfo = { url: null, type: null };
-  if (file) {
-    mediaInfo = await uploadMedia(file);
-  }
+  if (file) mediaInfo = await uploadMedia(file);
 
   const courseItem = {
     id: "course_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -2299,19 +1894,14 @@ async function loadGymCourses() {
     .order("created_at", { ascending: false })
     .limit(100);
 
-  if (!error && Array.isArray(rows)) {
-    renderGymCourses(rows);
-  } else {
-    renderGymCourses(localCourses);
-  }
+  if (!error && Array.isArray(rows)) renderGymCourses(rows);
+  else renderGymCourses(localCourses);
 }
 
 function renderCourseMedia(c) {
   if (!c.media_url) return "";
   const isVideo = c.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(c.media_url);
-  if (isVideo) {
-    return `<video class="media" src="${esc(c.media_url)}" controls playsinline preload="metadata"></video>`;
-  }
+  if (isVideo) return `<video class="media" src="${esc(c.media_url)}" controls playsinline preload="metadata"></video>`;
   return `<img class="media" src="${esc(c.media_url)}" alt="Course preview">`;
 }
 
@@ -2341,13 +1931,101 @@ async function loadMembersDirectory() {
 
   knownMembers = (rows || []).map(r => ({
     user_id: r.user_id,
-    name: (r.data?.name || "").trim() || "Member",
+    name: (r.data?.name || "").trim() || (r.data?.email ? r.data.email.split("@")[0] : "Member"),
     email: (r.data?.email || "").trim()
   }));
 }
 
+function setupLiveFriendSubscriptions() {
+  if (!user) return;
+
+  if (dmRealtimeChannel) {
+    db.removeChannel(dmRealtimeChannel);
+    dmRealtimeChannel = null;
+  }
+
+  dmRealtimeChannel = db
+    .channel("live-friend-dm-" + user.id)
+    .on(
+      "postgres_changes",
+      { event: "INSERT", schema: "public", table: "friend_messages" },
+      async payload => {
+        const row = payload.new;
+        if (!row) return;
+        if (row.user_id === user.id || row.to_user_id === user.id) {
+          hideRemoteTyping();
+          await loadDirectMessages();
+        }
+      }
+    )
+    .subscribe();
+}
+
+function setupTypingChannelForPair() {
+  if (typingChannel) {
+    db.removeChannel(typingChannel);
+    typingChannel = null;
+  }
+  hideRemoteTyping();
+
+  if (!user || !selectedFriendId) return;
+  const pairKey = [user.id, selectedFriendId].sort().join("_");
+
+  typingChannel = db
+    .channel("typing-pair-" + pairKey)
+    .on("broadcast", { event: "typing" }, payload => {
+      const info = payload.payload;
+      if (!info || info.sender_id === user.id) return;
+      if (info.sender_id !== selectedFriendId) return;
+      showRemoteTyping(info.sender_name || "Friend");
+    })
+    .subscribe();
+}
+
+function showRemoteTyping(senderName) {
+  const box = $("friendTypingBox");
+  const txt = $("friendTypingText");
+  if (!box || !txt) return;
+  txt.textContent = `${senderName} is typing`;
+  box.classList.remove("hidden");
+
+  if (typingHideTimer) clearTimeout(typingHideTimer);
+  typingHideTimer = setTimeout(() => {
+    hideRemoteTyping();
+  }, 2400);
+}
+
+function hideRemoteTyping() {
+  const box = $("friendTypingBox");
+  if (box) box.classList.add("hidden");
+}
+
+function handleFriendTyping() {
+  if (!user || !selectedFriendId || !typingChannel) return;
+  const now = Date.now();
+  if (now - lastTypingSentAt < 900) return;
+  lastTypingSentAt = now;
+
+  typingChannel.send({
+    type: "broadcast",
+    event: "typing",
+    payload: {
+      sender_id: user.id,
+      sender_name: data.name || user.email.split("@")[0]
+    }
+  });
+}
+
+function handleFriendComposerKeydown(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendFriendMessage();
+  }
+}
+
 async function refreshFriendsAndChat() {
   if (!user) return;
+  setupLiveFriendSubscriptions();
   await loadMembersDirectory();
 
   const reqRes = await db
@@ -2375,6 +2053,7 @@ async function refreshFriendsAndChat() {
 
   renderFriendRequests();
   renderFriendsList();
+  setupTypingChannelForPair();
   await loadDirectMessages();
 }
 
@@ -2479,8 +2158,10 @@ function renderFriendsList() {
 }
 
 function selectFriend(friendId) {
+  if (selectedFriendId === friendId) return;
   selectedFriendId = friendId;
   renderFriendsList();
+  setupTypingChannelForPair();
   loadDirectMessages();
 }
 
@@ -2492,12 +2173,8 @@ function syncFriendChatAccess() {
       ? `Chat with ${friendObj?.name || "Friend"}`
       : "Add a friend to start chatting";
   }
-  if ($("friendComposer")) {
-    $("friendComposer").classList.toggle("hidden", !isFriend);
-  }
-  if ($("friendLockHint")) {
-    $("friendLockHint").classList.toggle("hidden", isFriend);
-  }
+  if ($("friendComposer")) $("friendComposer").classList.toggle("hidden", !isFriend);
+  if ($("friendLockHint")) $("friendLockHint").classList.toggle("hidden", isFriend);
 }
 
 async function loadDirectMessages() {
@@ -2558,6 +2235,7 @@ async function sendFriendMessage() {
   }
 
   $("friendMessageText").value = "";
+  hideRemoteTyping();
   await loadDirectMessages();
 }
 
@@ -2602,11 +2280,8 @@ async function loadGroups() {
     .order("created_at", { ascending: false })
     .limit(100);
 
-  if (!error && Array.isArray(rows)) {
-    renderGroups(rows);
-  } else {
-    renderGroups(localGroups);
-  }
+  if (!error && Array.isArray(rows)) renderGroups(rows);
+  else renderGroups(localGroups);
 }
 
 async function toggleJoinGroup(groupId) {
@@ -2650,13 +2325,8 @@ function setActiveNav(pageName) {
 }
 
 async function page(pageName) {
-  if (user && PRO_PAGES.includes(pageName) && !hasActivePro()) {
-    await refreshSubscriptionStatus();
-  }
-
-  if (PRO_PAGES.includes(pageName) && !hasActivePro()) {
-    pageName = "premium";
-  }
+  if (user && PRO_PAGES.includes(pageName) && !hasActivePro()) await refreshSubscriptionStatus();
+  if (PRO_PAGES.includes(pageName) && !hasActivePro()) pageName = "premium";
 
   document.querySelectorAll(".page").forEach(s => {
     s.classList.add("hidden");
@@ -2706,10 +2376,7 @@ async function refreshSubscriptionStatus() {
     .limit(1)
     .maybeSingle();
 
-  if (!subRes.error) {
-    mySubscription = subRes.data || null;
-  }
-
+  if (!subRes.error) mySubscription = subRes.data || null;
   renderMySubscription();
   return mySubscription;
 }
@@ -2769,7 +2436,6 @@ async function loadLeaderboard() {
     });
 
     const rankInfo = getRankByXp(xp);
-
     return {
       user_id: row.user_id,
       name: (row.display_name || "").trim() || "Member",
@@ -2823,7 +2489,6 @@ function setExerciseGroup(group) {
 
 function renderExercises() {
   const q = ($("exerciseSearch")?.value || "").trim().toLowerCase();
-
   const list = EXERCISES.filter(ex => {
     const matchGroup = currentExerciseGroup === "all" || ex.group === currentExerciseGroup;
     const matchQuery = !q ||
@@ -2861,14 +2526,11 @@ function renderExercises() {
 async function signIn() {
   const email = $("email").value.trim();
   const password = $("password").value;
-
   if (!email || !password) {
     $("authMsg").textContent = "Please enter your email and password.";
     return;
   }
-
   $("authMsg").textContent = "Signing in...";
-
   const { error } = await db.auth.signInWithPassword({ email, password });
   $("authMsg").textContent = error?.message || "";
 }
@@ -2876,29 +2538,21 @@ async function signIn() {
 async function signUp() {
   const email = $("email").value.trim();
   const password = $("password").value;
-
   if (!email || !password) {
     $("authMsg").textContent = "Please enter your email and password.";
     return;
   }
-
   if (password.length < 6) {
     $("authMsg").textContent = "Password must be at least 6 characters.";
     return;
   }
-
   $("authMsg").textContent = "Creating your account...";
-
   const { data: result, error } = await db.auth.signUp({ email, password });
-
   if (error) {
     $("authMsg").textContent = error.message;
     return;
   }
-
-  if (result.session) {
-    $("authMsg").textContent = "";
-  } else {
+  if (!result.session) {
     $("authMsg").textContent = "Account created. Please check your email to confirm your account before logging in.";
   }
 }
@@ -2932,18 +2586,15 @@ async function loadData() {
     return;
   }
 
-  if (result?.data) {
-    data = { ...data, ...result.data };
-  }
-  if (!data.email && user?.email) {
-    data.email = user.email;
-  }
+  if (result?.data) data = { ...data, ...result.data };
+  if (!data.email && user?.email) data.email = user.email;
 
   applyTheme(data.theme || "obsidian", false);
   setChatBoxColor(data.chat_color || "default", false);
   await save();
   await refreshSubscriptionStatus();
   renderAll();
+  setupLiveFriendSubscriptions();
 }
 
 async function save() {
@@ -3003,9 +2654,7 @@ function renderHabits() {
   $("doneCount").textContent = completed.length;
   $("xpStatValue").textContent = `${xp} / ${MAX_DAILY_XP}`;
   $("xpLabel").textContent = `${xp} / ${MAX_DAILY_XP} XP`;
-  if ($("xpBarFill")) {
-    $("xpBarFill").style.width = `${xp}%`;
-  }
+  if ($("xpBarFill")) $("xpBarFill").style.width = `${xp}%`;
   $("rank").textContent = rankInfo.name;
   $("rankBadge").innerHTML = `${crestHtml(rankInfo.crest, "lg")}<span>RANK: ${esc(rankInfo.name)}</span>`;
 }
@@ -3120,9 +2769,7 @@ async function uploadMedia(file) {
 function renderMediaAttachment(m) {
   if (!m.image_url) return "";
   const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(m.image_url);
-  if (isVideo) {
-    return `<video class="media" src="${esc(m.image_url)}" controls playsinline preload="metadata"></video>`;
-  }
+  if (isVideo) return `<video class="media" src="${esc(m.image_url)}" controls playsinline preload="metadata"></video>`;
   return `<img class="media" src="${esc(m.image_url)}" alt="Shared media">`;
 }
 
@@ -3208,6 +2855,8 @@ db.auth.onAuthStateChange(async (_, session) => {
     setActiveNav("home");
     await loadData();
   } else {
+    if (dmRealtimeChannel) { db.removeChannel(dmRealtimeChannel); dmRealtimeChannel = null; }
+    if (typingChannel) { db.removeChannel(typingChannel); typingChannel = null; }
     mySubscription = null;
     syncProVisibility();
   }
