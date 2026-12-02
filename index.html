@@ -92,7 +92,7 @@ body {
   height: 440px;
   top: -110px;
   left: -90px;
-  background: radial-gradient(circle, var(--bg-grad-1) 0%, rgba(255, 255, 255, 0.0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-1) 0%, rgba(255, 255, 255, 0) 70%);
   animation: driftOne 18s ease-in-out infinite alternate;
 }
 
@@ -101,7 +101,7 @@ body {
   height: 520px;
   top: 28%;
   right: -140px;
-  background: radial-gradient(circle, var(--bg-grad-2) 0%, rgba(220, 220, 220, 0.0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-2) 0%, rgba(220, 220, 220, 0) 70%);
   animation: driftTwo 22s ease-in-out infinite alternate;
 }
 
@@ -110,7 +110,7 @@ body {
   height: 480px;
   bottom: -150px;
   left: 24%;
-  background: radial-gradient(circle, var(--bg-grad-3) 0%, rgba(255, 255, 255, 0.0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-3) 0%, rgba(255, 255, 255, 0) 70%);
   animation: driftThree 20s ease-in-out infinite alternate;
 }
 
@@ -261,6 +261,54 @@ body {
   border-radius: 999px;
   background: linear-gradient(90deg, #60a5fa, #facc15, #f97316);
   transition: width 0.35s var(--ease-smooth);
+}
+
+.friend-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.friend-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 460px;
+  overflow: auto;
+}
+
+.friend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.82);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-smooth), background-color 0.2s var(--ease-smooth);
+}
+
+.friend-item:hover { border-color: var(--line-strong); }
+
+.friend-item.active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #f4f4f4;
+}
+
+.req-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.82);
+  border: 1px solid var(--line);
+  margin-top: 8px;
+  flex-wrap: wrap;
 }
 
 .auth {
@@ -1287,7 +1335,8 @@ input:focus, textarea:focus, select:focus {
   .food-grid,
   .exercise-grid,
   .course-grid,
-  .group-grid { grid-template-columns: 1fr; }
+  .group-grid,
+  .friend-layout { grid-template-columns: 1fr; }
 
   .wrap { padding: 12px; }
 }
@@ -1334,7 +1383,7 @@ input:focus, textarea:focus, select:focus {
       <div class="side-group-label">Free &amp; Core</div>
       <button data-nav="home" onclick="page('home')"><span class="nav-left"><span class="ico" data-icon="home"></span><span>Home</span></span></button>
       <button data-nav="ranks" onclick="page('ranks')"><span class="nav-left"><span class="ico" data-icon="trophy"></span><span>Member Ranks</span></span></button>
-      <button data-nav="friendchat" onclick="page('friendchat')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Friend Chat</span></span><span class="free-pill">FREE</span></button>
+      <button data-nav="friendchat" onclick="page('friendchat')"><span class="nav-left"><span class="ico" data-icon="users"></span><span>Friend Chat</span></span><span class="free-pill">FREE</span></button>
       <button data-nav="groups" onclick="page('groups')"><span class="nav-left"><span class="ico" data-icon="users"></span><span>Groups</span></span></button>
       <button data-nav="stats" onclick="page('stats')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></span></button>
@@ -1426,30 +1475,42 @@ input:focus, textarea:focus, select:focus {
 
       <section id="friendchat" class="page hidden">
         <div class="page-title">
-          <span class="page-title-icon"><span class="ico" data-icon="chat"></span></span>
+          <span class="page-title-icon"><span class="ico" data-icon="users"></span></span>
           <h1>Friend Chat</h1>
           <span class="free-pill">FREE</span>
         </div>
-        <p class="muted">Free messaging with friends and members — text, photos, and videos included.</p>
+        <p class="muted">Add friends first — once connected, chat directly 1-on-1 for free.</p>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Add a Friend</h3>
+          <div class="inline">
+            <input id="friendQueryInput" placeholder="Enter member email or display name to send friend request...">
+            <button onclick="sendFriendRequest()"><span class="btn-content"><span class="ico ico-sm" data-icon="user-plus"></span><span>Add Friend</span></span></button>
+          </div>
+          <div id="friendRequestsBox"></div>
+        </div>
 
         <div class="panel">
           <div class="chat-toolbar">
-            <button class="secondary" onclick="loadFriendMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh</span></span></button>
-            <span id="friendChatStatus" class="muted"></span>
+            <b id="activeFriendTitle">Select a friend to start chatting</b>
+            <button class="secondary" onclick="refreshFriendsAndChat()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh</span></span></button>
           </div>
 
-          <div id="friendMessages" class="chat"></div>
+          <div class="friend-layout">
+            <div>
+              <div class="muted" style="margin-bottom:6px"><b>Your Friends</b></div>
+              <div id="friendsList" class="friend-list-col"></div>
+            </div>
 
-          <textarea id="friendMessageText" rows="3" maxlength="1500" placeholder="Message a friend..."></textarea>
-
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a photo or video (optional)</span></label>
-          <input id="friendChatMedia" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('friendChatMedia', 'friendChatMediaName')">
-          <div class="file-picker">
-            <label for="friendChatMedia" class="file-choose-btn">Choose Media</label>
-            <span id="friendChatMediaName" class="file-name-text">No file chosen</span>
+            <div>
+              <div id="friendMessages" class="chat" style="min-height:260px;max-height:360px;margin-top:0"></div>
+              <div id="friendComposer" class="hidden">
+                <textarea id="friendMessageText" rows="2" maxlength="1500" placeholder="Write a message to your friend..."></textarea>
+                <button onclick="sendFriendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
+              </div>
+              <p id="friendLockHint" class="muted">You can only message users who are on your Friends list.</p>
+            </div>
           </div>
-
-          <button onclick="sendFriendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send to Friends</span></span></button>
         </div>
       </section>
 
@@ -1847,7 +1908,11 @@ let selectedPlan = { label: "$1/month", amount: 1 };
 let mySubscription = null;
 let localGroups = [];
 let localCourses = [];
-let localFriendMessages = [];
+let knownMembers = [];
+let friendRequests = [];
+let acceptedFriends = [];
+let selectedFriendId = null;
+let directMessagesStore = [];
 
 let data = {
   habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
@@ -2269,6 +2334,229 @@ function renderGymCourses(list) {
   `).join("") || "<p class='muted'>No gym courses published by $3 PRO members yet.</p>";
 }
 
+async function loadMembersDirectory() {
+  const { data: rows } = await db
+    .from("user_data")
+    .select("user_id, data")
+    .limit(100);
+
+  knownMembers = (rows || []).map(r => ({
+    user_id: r.user_id,
+    name: (r.data?.name || "").trim() || "Member",
+    email: (r.data?.email || "").trim()
+  }));
+}
+
+async function refreshFriendsAndChat() {
+  if (!user) return;
+  await loadMembersDirectory();
+
+  const reqRes = await db
+    .from("friend_requests")
+    .select("*")
+    .or(`from_user_id.eq.${user.id},to_user_id.eq.${user.id}`)
+    .limit(200);
+
+  if (!reqRes.error && Array.isArray(reqRes.data)) {
+    const allReqs = reqRes.data;
+    friendRequests = allReqs.filter(r => r.to_user_id === user.id && r.status === "pending");
+    const friendIds = new Set();
+    allReqs
+      .filter(r => r.status === "accepted" && (r.from_user_id === user.id || r.to_user_id === user.id))
+      .forEach(r => {
+        const otherId = r.from_user_id === user.id ? r.to_user_id : r.from_user_id;
+        if (otherId && otherId !== user.id) friendIds.add(otherId);
+      });
+
+    acceptedFriends = [...friendIds].map(fid => {
+      const found = knownMembers.find(m => m.user_id === fid);
+      return found || { user_id: fid, name: "Member" };
+    });
+  }
+
+  renderFriendRequests();
+  renderFriendsList();
+  await loadDirectMessages();
+}
+
+function renderFriendRequests() {
+  const box = $("friendRequestsBox");
+  if (!box) return;
+  if (!friendRequests.length) {
+    box.innerHTML = `<p class="muted" style="margin-top:6px">No pending friend requests.</p>`;
+    return;
+  }
+
+  box.innerHTML = friendRequests.map(req => {
+    const sender = knownMembers.find(m => m.user_id === req.from_user_id);
+    const label = req.from_name || sender?.name || req.from_user_id;
+    return `
+      <div class="req-card">
+        <div><b>${esc(label)}</b> <span class="muted">wants to be friends</span></div>
+        <div class="inline">
+          <button style="padding:7px 12px;font-size:12px" onclick="respondFriendRequest('${esc(req.id)}', 'accepted')">Accept</button>
+          <button class="danger" style="padding:7px 12px;font-size:12px" onclick="respondFriendRequest('${esc(req.id)}', 'declined')">Decline</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function sendFriendRequest() {
+  if (!user) return;
+  const query = $("friendQueryInput").value.trim().toLowerCase();
+  if (!query) {
+    alert("Enter a member's name or email.");
+    return;
+  }
+
+  await loadMembersDirectory();
+  const target = knownMembers.find(m =>
+    m.user_id !== user.id && (
+      m.name.toLowerCase().includes(query) ||
+      m.email.toLowerCase() === query
+    )
+  );
+
+  if (!target) {
+    alert("No matching member found.");
+    return;
+  }
+
+  const { error } = await db.from("friend_requests").insert({
+    from_user_id: user.id,
+    from_name: data.name || user.email.split("@")[0],
+    to_user_id: target.user_id,
+    status: "pending",
+    created_at: new Date().toISOString()
+  });
+
+  if (error) {
+    alert("Could not send request: " + error.message);
+    return;
+  }
+
+  $("friendQueryInput").value = "";
+  alert(`Friend request sent to ${target.name}.`);
+  await refreshFriendsAndChat();
+}
+
+async function respondFriendRequest(reqId, status) {
+  const { error } = await db
+    .from("friend_requests")
+    .update({ status })
+    .eq("id", reqId);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+  await refreshFriendsAndChat();
+}
+
+function renderFriendsList() {
+  const listEl = $("friendsList");
+  if (!listEl) return;
+
+  if (!acceptedFriends.length) {
+    listEl.innerHTML = `<p class="muted">No friends yet. Add a friend above to unlock 1-on-1 chat.</p>`;
+    selectedFriendId = null;
+    syncFriendChatAccess();
+    return;
+  }
+
+  if (!selectedFriendId || !acceptedFriends.some(f => f.user_id === selectedFriendId)) {
+    selectedFriendId = acceptedFriends[0].user_id;
+  }
+
+  listEl.innerHTML = acceptedFriends.map(f => `
+    <div class="friend-item ${f.user_id === selectedFriendId ? "active" : ""}" onclick="selectFriend('${esc(f.user_id)}')">
+      <b>${esc(f.name)}</b>
+      <span class="free-pill">FRIEND</span>
+    </div>
+  `).join("");
+
+  syncFriendChatAccess();
+}
+
+function selectFriend(friendId) {
+  selectedFriendId = friendId;
+  renderFriendsList();
+  loadDirectMessages();
+}
+
+function syncFriendChatAccess() {
+  const isFriend = Boolean(selectedFriendId && acceptedFriends.some(f => f.user_id === selectedFriendId));
+  const friendObj = acceptedFriends.find(f => f.user_id === selectedFriendId);
+  if ($("activeFriendTitle")) {
+    $("activeFriendTitle").textContent = isFriend
+      ? `Chat with ${friendObj?.name || "Friend"}`
+      : "Add a friend to start chatting";
+  }
+  if ($("friendComposer")) {
+    $("friendComposer").classList.toggle("hidden", !isFriend);
+  }
+  if ($("friendLockHint")) {
+    $("friendLockHint").classList.toggle("hidden", isFriend);
+  }
+}
+
+async function loadDirectMessages() {
+  if (!user || !selectedFriendId) {
+    if ($("friendMessages")) $("friendMessages").innerHTML = `<p class="muted">Select a friend to view messages.</p>`;
+    return;
+  }
+
+  const { data: rows, error } = await db
+    .from("friend_messages")
+    .select("*")
+    .order("created_at", { ascending: true })
+    .limit(200);
+
+  const all = !error && Array.isArray(rows) ? rows : directMessagesStore;
+  const pairMsgs = all.filter(m =>
+    (m.user_id === user.id && m.to_user_id === selectedFriendId) ||
+    (m.user_id === selectedFriendId && m.to_user_id === user.id)
+  );
+
+  const el = $("friendMessages");
+  if (!el) return;
+  el.innerHTML = pairMsgs.map(m => `
+    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+      <b>${esc(m.display_name || "Friend")}</b>
+      <div>${esc(m.content || "")}</div>
+      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+    </div>
+  `).join("") || "<p class='muted'>No messages yet. Say hello!</p>";
+  el.scrollTop = el.scrollHeight;
+}
+
+async function sendFriendMessage() {
+  if (!user || !selectedFriendId) {
+    alert("You must add and accept a friend before sending messages.");
+    return;
+  }
+  const text = $("friendMessageText").value.trim();
+  if (!text) return;
+
+  const msgItem = {
+    id: "dm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    user_id: user.id,
+    to_user_id: selectedFriendId,
+    display_name: data.name || user.email.split("@")[0],
+    content: text,
+    created_at: new Date().toISOString()
+  };
+
+  const { error } = await db.from("friend_messages").insert(msgItem);
+  if (error) {
+    directMessagesStore.push(msgItem);
+  }
+
+  $("friendMessageText").value = "";
+  await loadDirectMessages();
+}
+
 async function createGroup() {
   if (!user) return;
   const name = $("groupNameInput").value.trim();
@@ -2380,7 +2668,7 @@ async function page(pageName) {
   el.classList.add("fade-in");
 
   if (pageName === "ranks") loadLeaderboard();
-  if (pageName === "friendchat") loadFriendMessages();
+  if (pageName === "friendchat") refreshFriendsAndChat();
   if (pageName === "groups") loadGroups();
   if (pageName === "courses") {
     await refreshSubscriptionStatus();
@@ -2642,23 +2930,26 @@ async function loadData() {
 
   if (result?.data) {
     data = { ...data, ...result.data };
-  } else {
-    await save();
+  }
+  if (!data.email && user?.email) {
+    data.email = user.email;
   }
 
   applyTheme(data.theme || "obsidian", false);
   setChatBoxColor(data.chat_color || "default", false);
+  await save();
   await refreshSubscriptionStatus();
   renderAll();
 }
 
 async function save() {
   if (!user) return;
+  const payload = { ...data, email: user.email || data.email || "" };
   const { error } = await db
     .from("user_data")
     .upsert({
       user_id: user.id,
-      data,
+      data: payload,
       updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
 
@@ -2831,68 +3122,6 @@ function renderMediaAttachment(m) {
   return `<img class="media" src="${esc(m.image_url)}" alt="Shared media">`;
 }
 
-async function sendFriendMessage() {
-  try {
-    const text = $("friendMessageText").value.trim();
-    const file = $("friendChatMedia").files[0];
-    if (!text && !file) return;
-    const media = await uploadMedia(file);
-    const body = text || (media.type === "video" ? "[Video]" : "[Image]");
-
-    const item = {
-      id: "fc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      user_id: user.id,
-      display_name: data.name || user.email.split("@")[0],
-      content: body,
-      image_url: media.url,
-      media_type: media.type,
-      created_at: new Date().toISOString()
-    };
-
-    const { error } = await db.from("friend_messages").insert(item);
-    if (error) {
-      localFriendMessages.push(item);
-      renderFriendMessagesList(localFriendMessages);
-    } else {
-      await loadFriendMessages();
-    }
-
-    $("friendMessageText").value = "";
-    $("friendChatMedia").value = "";
-    syncFileName("friendChatMedia", "friendChatMediaName");
-  } catch (err) {
-    alert("Friend message failed: " + err.message);
-  }
-}
-
-async function loadFriendMessages() {
-  const { data: rows, error } = await db
-    .from("friend_messages")
-    .select("*")
-    .order("created_at", { ascending: true })
-    .limit(100);
-
-  if (!error && Array.isArray(rows)) {
-    renderFriendMessagesList(rows);
-  } else {
-    renderFriendMessagesList(localFriendMessages);
-  }
-}
-
-function renderFriendMessagesList(rows) {
-  const el = $("friendMessages");
-  if (!el) return;
-  el.innerHTML = (rows || []).map(m => `
-    <div class="msg ${user && m.user_id === user.id ? "mine" : ""}">
-      <b>${esc(m.display_name || "Friend")}</b>
-      <div>${esc(m.content || "")}</div>
-      ${renderMediaAttachment(m)}
-      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-    </div>
-  `).join("") || "<p class='muted'>No friend messages yet.</p>";
-  el.scrollTop = el.scrollHeight;
-}
-
 async function sendMessage() {
   try {
     const text = $("messageText").value.trim();
@@ -2963,7 +3192,6 @@ renderExercises();
 renderFoodAdvice();
 renderGymCourses(localCourses);
 renderGroups(localGroups);
-renderFriendMessagesList(localFriendMessages);
 
 db.auth.onAuthStateChange(async (_, session) => {
   user = session?.user || null;
