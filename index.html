@@ -606,6 +606,74 @@ input:focus, textarea:focus, select:focus {
 .page h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.2px; }
 .muted { color: var(--muted); font-size: 13px; }
 
+.member-link {
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
+}
+
+.member-link:hover {
+  text-decoration: underline;
+  opacity: 0.9;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: #121212;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+  animation: fadeIn 0.25s var(--ease-smooth) both;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.profile-modal-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.profile-modal-bio {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  color: #e2e2e2;
+  margin: 12px 0;
+  white-space: pre-line;
+}
+
+.profile-modal-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+
 .advice-note-card {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--line);
@@ -1097,7 +1165,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="trophy"></span></span>
           <h1>Member Ranks</h1>
         </div>
-        <p class="muted">Live discipline leaderboard based on your 100 XP bar and completed habits.</p>
+        <p class="muted">Tap any member to view their profile, rank crest, bio, and add them as a friend.</p>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between">
@@ -1115,7 +1183,7 @@ input:focus, textarea:focus, select:focus {
           <h1>Friend Chat</h1>
           <span class="free-pill">LIVE</span>
         </div>
-        <p class="muted">Instant 1-on-1 chat with live delivery and typing indicator.</p>
+        <p class="muted">Instant 1-on-1 chat with live delivery, video &amp; photo uploads, typing indicator, and member profiles.</p>
 
         <div class="panel">
           <h3 style="margin-bottom:8px">Add a Friend</h3>
@@ -1128,7 +1196,10 @@ input:focus, textarea:focus, select:focus {
 
         <div class="panel">
           <div class="chat-toolbar">
-            <b id="activeFriendTitle">Select a friend to start chatting</b>
+            <div class="inline">
+              <b id="activeFriendTitle">Select a friend to start chatting</b>
+              <button id="viewActiveFriendProfileBtn" type="button" class="secondary hidden" style="padding:6px 11px;font-size:12px" onclick="openSelectedFriendProfile()">View Profile</button>
+            </div>
             <button class="secondary" onclick="refreshFriendsAndChat()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Sync</span></span></button>
           </div>
 
@@ -1146,7 +1217,15 @@ input:focus, textarea:focus, select:focus {
               </div>
               <div id="friendComposer" class="hidden">
                 <textarea id="friendMessageText" rows="2" maxlength="1500" placeholder="Write a message to your friend..." oninput="handleFriendTyping()" onkeydown="handleFriendComposerKeydown(event)"></textarea>
-                <button onclick="sendFriendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
+
+                <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a video or photo (optional)</span></label>
+                <input id="friendMedia" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('friendMedia', 'friendMediaName')">
+                <div class="file-picker">
+                  <label for="friendMedia" class="file-choose-btn">Choose Video / Media</label>
+                  <span id="friendMediaName" class="file-name-text">No file chosen</span>
+                </div>
+
+                <button id="sendFriendMsgBtn" onclick="sendFriendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
               </div>
               <p id="friendLockHint" class="muted">You can only message users who are on your Friends list.</p>
             </div>
@@ -1338,10 +1417,10 @@ input:focus, textarea:focus, select:focus {
           <h1>Gym Courses</h1>
           <span class="pro-pill">$3 CREATOR</span>
         </div>
-        <p class="muted">Courses created by $3/month PRO members.</p>
+        <p class="muted">Courses and course videos created by $3/month PRO members.</p>
 
         <div id="courseCreatorPanel" class="panel hidden">
-          <h3 style="margin-bottom:8px">Publish Gym Course, Digital Product &amp; Video</h3>
+          <h3 style="margin-bottom:8px">Publish Gym Course, Course Video &amp; Digital Product</h3>
           <p class="muted" style="margin-bottom:8px">$3/month PRO Creator Studio is active for your account.</p>
           <input id="courseTitle" maxlength="100" placeholder="Course Title (e.g. 6-Week Upper/Lower Strength Split)">
           <input id="courseTopic" maxlength="120" placeholder="What This Course Teaches (e.g. Hypertrophy, form cues, nutrition)">
@@ -1349,10 +1428,10 @@ input:focus, textarea:focus, select:focus {
           <input id="coursePriceTag" maxlength="40" placeholder="Offer / Note (e.g. $3 PRO Creator Exclusive)">
           <textarea id="courseOutline" rows="3" maxlength="800" placeholder="Course breakdown: weekly routine, sets/reps, recovery notes..."></textarea>
 
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach Course Video or Cover Image (optional)</span></label>
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Upload Course Video (MP4/WEBM/MOV) or Cover Image (up to 50 MB)</span></label>
           <input id="courseMedia" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp" onchange="syncFileName('courseMedia', 'courseMediaName')">
           <div class="file-picker">
-            <label for="courseMedia" class="file-choose-btn">Choose File</label>
+            <label for="courseMedia" class="file-choose-btn">Choose Course Video</label>
             <span id="courseMediaName" class="file-name-text">No file chosen</span>
           </div>
 
@@ -1475,6 +1554,17 @@ input:focus, textarea:focus, select:focus {
   </div>
 </div>
 
+<!-- Member Profile Modal -->
+<div id="memberProfileModal" class="modal-backdrop hidden" onclick="closeMemberProfileOnBackdrop(event)">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalMemberName">
+    <div class="modal-head">
+      <b>Member Profile</b>
+      <button type="button" class="secondary" style="padding:6px 12px;font-size:12px;margin:0" onclick="closeMemberProfile()">Close</button>
+    </div>
+    <div id="memberProfileBody"></div>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
@@ -1503,6 +1593,9 @@ function fileExt(file) {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "") || "jpg";
 }
+
+const FALLBACK_AVATAR =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3Ctext x='50%25' y='56%25' fill='%23f4f4f4' text-anchor='middle' font-size='26'%3EMG%3C/text%3E%3C/svg%3E";
 
 const CHAT_PALETTES = {
   default: { box: "rgba(255, 255, 255, 0.03)", bubble: "rgba(255, 255, 255, 0.06)", mine: "rgba(255, 255, 255, 0.14)" },
@@ -1852,39 +1945,48 @@ async function createGymCourse() {
     return;
   }
 
-  let mediaInfo = { url: null, type: null };
-  if (file) mediaInfo = await uploadMedia(file);
+  const publishBtn = $("createCourseBtn");
+  if (publishBtn) publishBtn.disabled = true;
 
-  const courseItem = {
-    id: "course_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    owner_id: user.id,
-    creator_name: data.name || user.email.split("@")[0],
-    title,
-    topic,
-    digital_product: digitalProduct,
-    price_tag: priceTag,
-    outline,
-    media_url: mediaInfo.url,
-    media_type: mediaInfo.type,
-    created_at: new Date().toISOString()
-  };
+  try {
+    let mediaInfo = { url: null, type: null };
+    if (file) mediaInfo = await uploadMedia(file);
 
-  const { error } = await db.from("gym_courses").insert(courseItem);
-  if (error) {
-    localCourses.unshift(courseItem);
-    renderGymCourses(localCourses);
-  } else {
-    await loadGymCourses();
+    const courseItem = {
+      id: "course_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      owner_id: user.id,
+      creator_name: data.name || user.email.split("@")[0],
+      title,
+      topic,
+      digital_product: digitalProduct,
+      price_tag: priceTag,
+      outline,
+      media_url: mediaInfo.url,
+      media_type: mediaInfo.type,
+      created_at: new Date().toISOString()
+    };
+
+    const { error } = await db.from("gym_courses").insert(courseItem);
+    if (error) {
+      localCourses.unshift(courseItem);
+      renderGymCourses(localCourses);
+    } else {
+      await loadGymCourses();
+    }
+
+    $("courseTitle").value = "";
+    $("courseTopic").value = "";
+    $("courseDigitalProduct").value = "";
+    $("coursePriceTag").value = "";
+    $("courseOutline").value = "";
+    $("courseMedia").value = "";
+    syncFileName("courseMedia", "courseMediaName");
+    alert("Gym course published.");
+  } catch (err) {
+    alert("Could not publish course: " + err.message);
+  } finally {
+    if (publishBtn) publishBtn.disabled = false;
   }
-
-  $("courseTitle").value = "";
-  $("courseTopic").value = "";
-  $("courseDigitalProduct").value = "";
-  $("coursePriceTag").value = "";
-  $("courseOutline").value = "";
-  $("courseMedia").value = "";
-  syncFileName("courseMedia", "courseMediaName");
-  alert("Gym course published.");
 }
 
 async function loadGymCourses() {
@@ -1918,7 +2020,7 @@ function renderGymCourses(list) {
       ${c.digital_product ? `<div class="muted"><b>Digital Product:</b> ${esc(c.digital_product)}</div>` : ""}
       <p style="font-size:13.5px;color:#e2e2e2;white-space:pre-line">${esc(c.outline)}</p>
       ${renderCourseMedia(c)}
-      <small class="muted">Coach: ${esc(c.creator_name || "Member")}</small>
+      <small class="muted">Coach: ${c.owner_id ? `<a class="member-link" style="color:inherit;font-weight:700" onclick="openMemberProfile('${esc(c.owner_id)}')">${esc(c.creator_name || "Member")}</a>` : esc(c.creator_name || "Member")}</small>
     </article>
   `).join("") || "<p class='muted'>No gym courses published by $3 PRO members yet.</p>";
 }
@@ -1926,14 +2028,150 @@ function renderGymCourses(list) {
 async function loadMembersDirectory() {
   const { data: rows } = await db
     .from("user_data")
-    .select("user_id, data")
+    .select("user_id, data, updated_at")
     .limit(100);
 
-  knownMembers = (rows || []).map(r => ({
-    user_id: r.user_id,
-    name: (r.data?.name || "").trim() || (r.data?.email ? r.data.email.split("@")[0] : "Member"),
-    email: (r.data?.email || "").trim()
-  }));
+  knownMembers = (rows || []).map(r => {
+    const raw = r.data || {};
+    const doneMap = raw.done && typeof raw.done === "object" ? raw.done : {};
+    const todayDone = Array.isArray(doneMap[today()]) ? doneMap[today()] : [];
+    let allTimeCompleted = 0;
+    Object.values(doneMap).forEach(arr => {
+      if (Array.isArray(arr)) allTimeCompleted += arr.length;
+    });
+    return {
+      user_id: r.user_id,
+      name: (raw.name || "").trim() || (raw.email ? raw.email.split("@")[0] : "Member"),
+      email: (raw.email || "").trim(),
+      bio: (raw.bio || "").trim(),
+      avatar_url: raw.avatar_url || "",
+      xp: computeXp(todayDone.length),
+      completedToday: todayDone.length,
+      totalHabits: Array.isArray(raw.habits) ? raw.habits.length : 0,
+      allTimeCompleted,
+      updated_at: r.updated_at || ""
+    };
+  });
+}
+
+/* Member Profile Viewer */
+async function openMemberProfile(targetUserId) {
+  if (!targetUserId) return;
+  const modal = $("memberProfileModal");
+  const body = $("memberProfileBody");
+  if (!modal || !body) return;
+
+  modal.classList.remove("hidden");
+  body.innerHTML = `<p class="muted">Loading profile...</p>`;
+
+  let member = knownMembers.find(m => m.user_id === targetUserId);
+  if (!member) {
+    const res = await db
+      .from("user_data")
+      .select("user_id, data, updated_at")
+      .eq("user_id", targetUserId)
+      .maybeSingle();
+
+    if (res.data) {
+      const raw = res.data.data || {};
+      const doneMap = raw.done && typeof raw.done === "object" ? raw.done : {};
+      const todayDone = Array.isArray(doneMap[today()]) ? doneMap[today()] : [];
+      let allTimeCompleted = 0;
+      Object.values(doneMap).forEach(arr => {
+        if (Array.isArray(arr)) allTimeCompleted += arr.length;
+      });
+      member = {
+        user_id: res.data.user_id,
+        name: (raw.name || "").trim() || (raw.email ? raw.email.split("@")[0] : "Member"),
+        bio: (raw.bio || "").trim(),
+        avatar_url: raw.avatar_url || "",
+        xp: computeXp(todayDone.length),
+        completedToday: todayDone.length,
+        totalHabits: Array.isArray(raw.habits) ? raw.habits.length : 0,
+        allTimeCompleted
+      };
+    }
+  }
+
+  if (!member) {
+    body.innerHTML = `<p class="muted">Profile details not available for this member.</p>`;
+    return;
+  }
+
+  const rankInfo = getRankByXp(member.xp || 0);
+  const isMe = user && member.user_id === user.id;
+  const isFriend = acceptedFriends.some(f => f.user_id === member.user_id);
+
+  let actionHtml = "";
+  if (isMe) {
+    actionHtml = `<button type="button" style="width:100%" onclick="closeMemberProfile();page('profile')">Edit Your Profile</button>`;
+  } else if (isFriend) {
+    actionHtml = `<button type="button" style="width:100%" onclick="closeMemberProfile();page('friendchat');selectFriend('${esc(member.user_id)}')">Message Friend</button>`;
+  } else {
+    actionHtml = `<button type="button" style="width:100%" onclick="sendFriendRequestById('${esc(member.user_id)}', '${esc(member.name)}')">Add Friend</button>`;
+  }
+
+  body.innerHTML = `
+    <div class="profile-modal-hero">
+      <img class="avatar big" src="${esc(member.avatar_url || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
+      <div style="min-width:0">
+        <h3 id="modalMemberName" style="font-size:20px;font-weight:800">${esc(member.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</h3>
+        <div class="rank-badge" style="margin-top:6px">${crestHtml(rankInfo.crest)}<span>RANK: ${esc(rankInfo.name)}</span></div>
+      </div>
+    </div>
+
+    <div class="profile-modal-bio">
+      ${member.bio ? esc(member.bio) : '<span class="muted">No bio written yet.</span>'}
+    </div>
+
+    <div class="profile-modal-stats">
+      <div class="stat-card" style="padding:12px">
+        <div class="label">Today's XP</div>
+        <div class="value" style="font-size:18px">${member.xp || 0} / 100</div>
+      </div>
+      <div class="stat-card" style="padding:12px">
+        <div class="label">Total Habits Done</div>
+        <div class="value" style="font-size:18px">${member.allTimeCompleted || 0}</div>
+      </div>
+    </div>
+
+    ${actionHtml}
+  `;
+}
+
+function openSelectedFriendProfile() {
+  if (selectedFriendId) openMemberProfile(selectedFriendId);
+}
+
+function closeMemberProfile() {
+  const modal = $("memberProfileModal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function closeMemberProfileOnBackdrop(event) {
+  if (event.target && event.target.id === "memberProfileModal") {
+    closeMemberProfile();
+  }
+}
+
+async function sendFriendRequestById(targetUserId, targetName) {
+  if (!user || !targetUserId || targetUserId === user.id) return;
+  const { error } = await db.from("friend_requests").insert({
+    from_user_id: user.id,
+    from_name: data.name || user.email.split("@")[0],
+    to_user_id: targetUserId,
+    status: "pending",
+    created_at: new Date().toISOString()
+  });
+
+  if (error) {
+    alert("Could not send request: " + error.message);
+    return;
+  }
+
+  alert(`Friend request sent to ${targetName || "Member"}.`);
+  closeMemberProfile();
+  await refreshFriendsAndChat();
 }
 
 function setupLiveFriendSubscriptions() {
@@ -2070,7 +2308,7 @@ function renderFriendRequests() {
     const label = req.from_name || sender?.name || req.from_user_id;
     return `
       <div class="req-card">
-        <div><b>${esc(label)}</b> <span class="muted">wants to be friends</span></div>
+        <div><b class="member-link" onclick="openMemberProfile('${esc(req.from_user_id)}')">${esc(label)}</b> <span class="muted">wants to be friends</span></div>
         <div class="inline">
           <button style="padding:7px 12px;font-size:12px" onclick="respondFriendRequest('${esc(req.id)}', 'accepted')">Accept</button>
           <button class="danger" style="padding:7px 12px;font-size:12px" onclick="respondFriendRequest('${esc(req.id)}', 'declined')">Decline</button>
@@ -2149,7 +2387,10 @@ function renderFriendsList() {
 
   listEl.innerHTML = acceptedFriends.map(f => `
     <div class="friend-item ${f.user_id === selectedFriendId ? "active" : ""}" onclick="selectFriend('${esc(f.user_id)}')">
-      <b>${esc(f.name)}</b>
+      <div class="inline" style="gap:8px;min-width:0">
+        <img class="avatar" style="width:30px;height:30px" src="${esc(f.avatar_url || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
+        <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b>
+      </div>
       <span class="free-pill">FRIEND</span>
     </div>
   `).join("");
@@ -2173,8 +2414,19 @@ function syncFriendChatAccess() {
       ? `Chat with ${friendObj?.name || "Friend"}`
       : "Add a friend to start chatting";
   }
+  if ($("viewActiveFriendProfileBtn")) {
+    $("viewActiveFriendProfileBtn").classList.toggle("hidden", !isFriend);
+  }
   if ($("friendComposer")) $("friendComposer").classList.toggle("hidden", !isFriend);
   if ($("friendLockHint")) $("friendLockHint").classList.toggle("hidden", isFriend);
+}
+
+function renderFriendMediaAttachment(m) {
+  const url = m.media_url || m.image_url || "";
+  if (!url) return "";
+  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  if (isVideo) return `<video class="media" src="${esc(url)}" controls playsinline preload="metadata"></video>`;
+  return `<img class="media" src="${esc(url)}" alt="Shared media">`;
 }
 
 async function loadDirectMessages() {
@@ -2203,8 +2455,9 @@ async function loadDirectMessages() {
   if (!el) return;
   el.innerHTML = pairMsgs.map(m => `
     <div class="msg ${m.user_id === user.id ? "mine" : ""}">
-      <b>${esc(m.display_name || "Friend")}</b>
+      <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Friend")}</b>
       <div>${esc(m.content || "")}</div>
+      ${renderFriendMediaAttachment(m)}
       <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
     </div>
   `).join("") || "<p class='muted'>No messages yet. Say hello!</p>";
@@ -2217,26 +2470,44 @@ async function sendFriendMessage() {
     return;
   }
   const text = $("friendMessageText").value.trim();
-  if (!text) return;
+  const file = $("friendMedia")?.files?.[0];
+  if (!text && !file) return;
 
-  const msgItem = {
-    id: "dm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    user_id: user.id,
-    to_user_id: selectedFriendId,
-    display_name: data.name || user.email.split("@")[0],
-    content: text,
-    created_at: new Date().toISOString()
-  };
+  const btn = $("sendFriendMsgBtn");
+  if (btn) btn.disabled = true;
 
-  const { error } = await db.from("friend_messages").insert(msgItem);
-  if (error) {
-    alert("Send message failed: " + error.message);
-    return;
+  try {
+    const media = await uploadMedia(file);
+    const fallbackText = text || (media.type === "video" ? "[Video]" : media.url ? "[Photo]" : "");
+    const msgItem = {
+      id: "dm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      user_id: user.id,
+      to_user_id: selectedFriendId,
+      display_name: data.name || user.email.split("@")[0],
+      content: fallbackText,
+      media_url: media.url,
+      media_type: media.type,
+      created_at: new Date().toISOString()
+    };
+
+    const { error } = await db.from("friend_messages").insert(msgItem);
+    if (error) {
+      alert("Send message failed: " + error.message);
+      return;
+    }
+
+    $("friendMessageText").value = "";
+    if ($("friendMedia")) {
+      $("friendMedia").value = "";
+      syncFileName("friendMedia", "friendMediaName");
+    }
+    hideRemoteTyping();
+    await loadDirectMessages();
+  } catch (err) {
+    alert("Upload failed: " + err.message);
+  } finally {
+    if (btn) btn.disabled = false;
   }
-
-  $("friendMessageText").value = "";
-  hideRemoteTyping();
-  await loadDirectMessages();
 }
 
 async function createGroup() {
@@ -2310,7 +2581,7 @@ function renderGroups(list) {
         </div>
         <p class="muted">${esc(g.description || "Focused daily training group.")}</p>
         <div class="inline" style="justify-content:space-between;margin-top:auto">
-          <small class="muted">By ${esc(g.creator_name || "Member")} · ${members.length} member(s)</small>
+          <small class="muted">By ${g.owner_id ? `<a class="member-link" style="color:inherit;font-weight:700" onclick="openMemberProfile('${esc(g.owner_id)}')">${esc(g.creator_name || "Member")}</a>` : esc(g.creator_name || "Member")} · ${members.length} member(s)</small>
           <button class="${joined ? "secondary" : ""}" style="padding:7px 12px;font-size:12px" onclick="toggleJoinGroup('${esc(g.id)}')">${joined ? "Joined" : "Join Group"}</button>
         </div>
       </article>
@@ -2386,6 +2657,8 @@ async function loadLeaderboard() {
   const listEl = $("leaderboardList");
   statusEl.textContent = "Loading ranks...";
 
+  await loadMembersDirectory();
+
   let rows = null;
   let queryErr = null;
 
@@ -2456,16 +2729,13 @@ async function loadLeaderboard() {
 
   statusEl.textContent = `${ranked.length} member${ranked.length === 1 ? "" : "s"}`;
 
-  const fallbackAvatar =
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3Ctext x='50%25' y='56%25' fill='%23f4f4f4' text-anchor='middle' font-size='22'%3EMG%3C/text%3E%3C/svg%3E";
-
   listEl.innerHTML = ranked.map((m, idx) => {
     const isMe = user && m.user_id === user.id;
     return `
-      <div class="rank-row ${isMe ? "is-me" : ""}">
+      <div class="rank-row ${isMe ? "is-me" : ""}" style="cursor:pointer" onclick="openMemberProfile('${esc(m.user_id)}')">
         <div class="rank-row-left">
           <span class="rank-pos ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
-          <img class="avatar" src="${esc(m.avatar_url || fallbackAvatar)}" onerror="this.src='${fallbackAvatar}'" alt="">
+          <img class="avatar" src="${esc(m.avatar_url || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
           <div class="rank-user-meta">
             <div class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</div>
             <div class="muted">XP: ${m.xp}/100 · Habits: ${m.completedToday}/${m.totalHabits} · Total: ${m.allTimeCompleted}</div>
@@ -2815,7 +3085,7 @@ async function loadMessages() {
     const bodyText = m.content ?? m.message ?? "";
     return `
       <div class="msg ${m.user_id === user.id ? "mine" : ""}">
-        <b>${esc(m.display_name || "Member")}</b>
+        <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
         <div>${esc(bodyText)}</div>
         ${renderMediaAttachment(m)}
         <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
