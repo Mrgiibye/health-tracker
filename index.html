@@ -13,7 +13,6 @@
   --bg-grad-2: rgba(210, 210, 210, 0.055);
   --bg-grad-3: rgba(255, 255, 255, 0.06);
   --panel: rgba(18, 18, 18, 0.88);
-  --panel-solid: #121212;
   --line: rgba(255, 255, 255, 0.13);
   --line-strong: rgba(255, 255, 255, 0.28);
   --muted: #8e8e8e;
@@ -93,7 +92,7 @@ body {
   height: 440px;
   top: -110px;
   left: -90px;
-  background: radial-gradient(circle, var(--bg-grad-1) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-1) 0%, rgba(255, 255, 255, 0.0) 70%);
   animation: driftOne 18s ease-in-out infinite alternate;
 }
 
@@ -102,7 +101,7 @@ body {
   height: 520px;
   top: 28%;
   right: -140px;
-  background: radial-gradient(circle, var(--bg-grad-2) 0%, rgba(220, 220, 220, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-2) 0%, rgba(220, 220, 220, 0.0) 70%);
   animation: driftTwo 22s ease-in-out infinite alternate;
 }
 
@@ -111,7 +110,7 @@ body {
   height: 480px;
   bottom: -150px;
   left: 24%;
-  background: radial-gradient(circle, var(--bg-grad-3) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-3) 0%, rgba(255, 255, 255, 0.0) 70%);
   animation: driftThree 20s ease-in-out infinite alternate;
 }
 
@@ -209,24 +208,59 @@ body {
 .ico-sm { width: 15px; height: 15px; }
 
 .mg-crest {
-  width: 28px;
-  height: 24px;
+  width: 34px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
 }
 
 .mg-crest.lg {
-  width: 34px;
-  height: 28px;
+  width: 42px;
+  height: 36px;
 }
 
 .mg-crest svg {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.xp-box {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(20, 20, 20, 0.84);
+  border: 1px solid var(--line);
+}
+
+.xp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.xp-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.xp-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #60a5fa, #facc15, #f97316);
+  transition: width 0.35s var(--ease-smooth);
 }
 
 .auth {
@@ -508,7 +542,21 @@ input:focus, textarea:focus, select:focus {
   flex-shrink: 0;
 }
 
-.side button.active .pro-pill {
+.free-pill {
+  font-size: 10px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  flex-shrink: 0;
+}
+
+.side button.active .pro-pill,
+.side button.active .free-pill {
   border-color: rgba(8, 8, 8, 0.28);
   background: rgba(8, 8, 8, 0.1);
   color: #080808;
@@ -638,6 +686,14 @@ input:focus, textarea:focus, select:focus {
   letter-spacing: -0.3px;
 }
 
+.milestone-banner {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.11), rgba(255, 255, 255, 0.03));
+}
+
 .price-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -677,46 +733,6 @@ input:focus, textarea:focus, select:focus {
   border-radius: 12px;
   border: 1px solid var(--line-strong);
   background: rgba(255, 255, 255, 0.04);
-}
-
-.qr-pay-box {
-  margin-top: 14px;
-  padding: 16px;
-  border-radius: 14px;
-  border: 1px solid var(--line-strong);
-  background: rgba(12, 12, 12, 0.92);
-}
-
-.qr-pay-grid {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  margin-top: 10px;
-}
-
-.qr-img {
-  width: 180px;
-  height: 180px;
-  object-fit: contain;
-  background: #ffffff;
-  padding: 8px;
-  border-radius: 12px;
-  border: 1px solid var(--line-strong);
-  display: block;
-}
-
-.qr-memo-code {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--line-strong);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 13px;
-  color: #ffffff;
-  word-break: break-all;
 }
 
 .verdict-head {
@@ -864,8 +880,8 @@ input:focus, textarea:focus, select:focus {
 .rank-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 11px;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
@@ -912,7 +928,7 @@ input:focus, textarea:focus, select:focus {
   align-items: center;
   gap: 10px;
   margin-top: 12px;
-  padding: 7px 15px 7px 11px;
+  padding: 7px 16px 7px 10px;
   border-radius: 30px;
   font-size: 12px;
   letter-spacing: 0.7px;
@@ -965,6 +981,16 @@ input:focus, textarea:focus, select:focus {
   align-items: center;
   gap: 10px;
   color: #e8e8e8;
+}
+
+.habit-xp-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  color: #d4d4d4;
 }
 
 .habit-dot {
@@ -1225,6 +1251,7 @@ input:focus, textarea:focus, select:focus {
   .exercise-card,
   .course-card,
   .group-card,
+  .xp-fill,
   .anim-push,
   .anim-pull,
   .anim-squat,
@@ -1260,10 +1287,7 @@ input:focus, textarea:focus, select:focus {
   .food-grid,
   .exercise-grid,
   .course-grid,
-  .group-grid,
-  .qr-pay-grid { grid-template-columns: 1fr; }
-
-  .qr-img { margin: 0 auto; }
+  .group-grid { grid-template-columns: 1fr; }
 
   .wrap { padding: 12px; }
 }
@@ -1307,9 +1331,10 @@ input:focus, textarea:focus, select:focus {
   <div class="layout">
 
     <nav class="side" aria-label="Main navigation">
-      <div class="side-group-label">Core</div>
+      <div class="side-group-label">Free &amp; Core</div>
       <button data-nav="home" onclick="page('home')"><span class="nav-left"><span class="ico" data-icon="home"></span><span>Home</span></span></button>
       <button data-nav="ranks" onclick="page('ranks')"><span class="nav-left"><span class="ico" data-icon="trophy"></span><span>Member Ranks</span></span></button>
+      <button data-nav="friendchat" onclick="page('friendchat')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Friend Chat</span></span><span class="free-pill">FREE</span></button>
       <button data-nav="groups" onclick="page('groups')"><span class="nav-left"><span class="ico" data-icon="users"></span><span>Groups</span></span></button>
       <button data-nav="stats" onclick="page('stats')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></span></button>
@@ -1317,7 +1342,7 @@ input:focus, textarea:focus, select:focus {
 
       <div class="side-group-label">Premium</div>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
-      <button class="pro-only-nav hidden" data-nav="courses" onclick="page('courses')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Gym Courses</span></span><span class="pro-pill">$3</span></button>
+      <button data-nav="courses" onclick="page('courses')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Gym Courses</span></span><span class="pro-pill">$3</span></button>
       <button class="pro-only-nav hidden" data-nav="community" onclick="page('community')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Community Chat</span></span><span class="pro-pill">PRO</span></button>
       <button class="pro-only-nav hidden" data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">PRO</span></button>
       <button class="pro-only-nav hidden" data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
@@ -1332,7 +1357,18 @@ input:focus, textarea:focus, select:focus {
         </div>
         <p class="muted">Build yourself. Build your future.</p>
 
-        <div class="rank-badge" id="rankBadge" style="cursor:pointer" onclick="page('ranks')" title="View all member ranks"><span class="mg-crest"></span><span>RANK: STARTER</span></div>
+        <div class="rank-badge" id="rankBadge" style="cursor:pointer" onclick="page('ranks')" title="View all member ranks"><span class="mg-crest lg"></span><span>RANK: STARTER</span></div>
+
+        <div class="xp-box">
+          <div class="xp-top">
+            <span>XP Progress to Rank Up</span>
+            <span id="xpLabel">0 / 100 XP</span>
+          </div>
+          <div class="xp-track">
+            <div id="xpBarFill" class="xp-fill"></div>
+          </div>
+          <p class="muted" style="margin-top:6px">Each checked habit grants +20 XP (up to 100 XP) toward higher rank crests.</p>
+        </div>
 
         <div class="quote-box" id="dailyQuote">
           <span class="ico quote-icon" data-icon="quote"></span>
@@ -1342,10 +1378,10 @@ input:focus, textarea:focus, select:focus {
         <div class="statrow">
           <div class="stat-card">
             <div class="stat-head">
-              <div class="label">Today's Progress</div>
+              <div class="label">Today's XP</div>
               <span class="ico ico-sm muted" data-icon="progress"></span>
             </div>
-            <div class="value" id="progress">0%</div>
+            <div class="value" id="xpStatValue">0 / 100</div>
           </div>
 
           <div class="stat-card">
@@ -1366,7 +1402,7 @@ input:focus, textarea:focus, select:focus {
         </div>
 
         <div class="panel">
-          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits</span></h3>
+          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits (+20 XP each)</span></h3>
           <div id="habitList"></div>
         </div>
       </section>
@@ -1376,7 +1412,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="trophy"></span></span>
           <h1>Member Ranks</h1>
         </div>
-        <p class="muted">Live discipline leaderboard based on today's habit completion and total completed habits.</p>
+        <p class="muted">Live discipline leaderboard based on your 100 XP bar and completed habits.</p>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between">
@@ -1385,6 +1421,35 @@ input:focus, textarea:focus, select:focus {
           </div>
 
           <div id="leaderboardList" class="rank-list"></div>
+        </div>
+      </section>
+
+      <section id="friendchat" class="page hidden">
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="chat"></span></span>
+          <h1>Friend Chat</h1>
+          <span class="free-pill">FREE</span>
+        </div>
+        <p class="muted">Free messaging with friends and members — text, photos, and videos included.</p>
+
+        <div class="panel">
+          <div class="chat-toolbar">
+            <button class="secondary" onclick="loadFriendMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh</span></span></button>
+            <span id="friendChatStatus" class="muted"></span>
+          </div>
+
+          <div id="friendMessages" class="chat"></div>
+
+          <textarea id="friendMessageText" rows="3" maxlength="1500" placeholder="Message a friend..."></textarea>
+
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a photo or video (optional)</span></label>
+          <input id="friendChatMedia" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('friendChatMedia', 'friendChatMediaName')">
+          <div class="file-picker">
+            <label for="friendChatMedia" class="file-choose-btn">Choose Media</label>
+            <span id="friendChatMediaName" class="file-name-text">No file chosen</span>
+          </div>
+
+          <button onclick="sendFriendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send to Friends</span></span></button>
         </div>
       </section>
 
@@ -1478,7 +1543,7 @@ input:focus, textarea:focus, select:focus {
           <h1>Premium</h1>
           <span class="pro-pill">PRO</span>
         </div>
-        <p class="muted">Select a plan, submit your registration, scan the TikTok QR and DM me with your code to get the payment QR.</p>
+        <p class="muted">Choose a plan and register your interest ahead of our community launch.</p>
 
         <div class="panel">
           <div class="pro-hero">
@@ -1488,6 +1553,11 @@ input:focus, textarea:focus, select:focus {
               <span class="pro-pill">PRO</span>
             </div>
             <h2>Enhance your training experience</h2>
+          </div>
+
+          <div class="milestone-banner">
+            <b>Goal: 100 Members to Open Payment Gateway</b>
+            <p class="muted" style="margin-top:4px">Once we reach the 100-member goal, the payment gateway will open. Share this app with everyone to get <b>Free Premium for 3 weeks</b>.</p>
           </div>
 
           <div class="price-grid">
@@ -1500,7 +1570,7 @@ input:focus, textarea:focus, select:focus {
             <div id="planCard2" class="price-card" onclick="selectPlan('$3/month', 3)">
               <span class="pro-pill">CREATOR &amp; GYM COURSE PRO</span>
               <div class="price-amount">$3 / month</div>
-              <p class="muted">Everything in PRO plus the ability to publish your own Gym Courses.</p>
+              <p class="muted">Everything in PRO plus publishing gym courses, digital products &amp; course videos.</p>
             </div>
           </div>
 
@@ -1512,22 +1582,6 @@ input:focus, textarea:focus, select:focus {
 
           <div id="mySubStatus" class="sub-status-box">
             <b>Subscription Status:</b> <span class="muted">Not registered yet.</span>
-          </div>
-
-          <div id="qrPaymentBox" class="qr-pay-box hidden">
-            <div class="verdict-head">
-              <b>TikTok DM &amp; Payment Instructions</b>
-              <span class="pro-pill">PENDING PAYMENT</span>
-            </div>
-            <div class="qr-pay-grid">
-              <img id="qrPaymentImg" class="qr-img" alt="TikTok QR Code">
-              <div>
-                <p class="muted">1. Scan the QR code to open TikTok (<b id="tiktokHandleText">@your_tiktok_handle</b>) and DM me for the payment QR for <b id="qrPlanLabel">$1/month</b>.</p>
-                <p class="muted" style="margin-top:6px">2. Send this exact code in your TikTok DM so I can match your account:</p>
-                <div id="qrMemoText" class="qr-memo-code">MGPRO</div>
-                <p class="muted" style="margin-top:8px">3. Once I confirm your payment and activate your order, your PRO features will unlock.</p>
-              </div>
-            </div>
           </div>
 
           <div id="unlockedProBox" class="sub-status-box hidden">
@@ -1551,25 +1605,25 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Daily habits, member ranks, groups &amp; meal journal</span>
+              <span>Daily habits (100 XP), ranks, groups, friend chat &amp; meal journal</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>Community Chat (Text, Photo &amp; Video)</span>
+              <span>Browse published Gym Courses ($3 creators)</span>
+              <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
+              <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
+            </div>
+
+            <div class="pro-row">
+              <span>Upload gym courses, digital products &amp; videos ($3/mo Tier)</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>Create &amp; Publish Gym Courses ($3/mo Tier)</span>
-              <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
-              <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
-            </div>
-
-            <div class="pro-row">
-              <span>18 Illustrated Exercise Guides &amp; Food Advice</span>
+              <span>Community Chat, 18 Exercise Guides &amp; Food Advice</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
@@ -1583,21 +1637,30 @@ input:focus, textarea:focus, select:focus {
           <h1>Gym Courses</h1>
           <span class="pro-pill">$3 CREATOR</span>
         </div>
-        <p class="muted">Create a gym course on what you teach, and view courses published by $3/month PRO members.</p>
+        <p class="muted">Courses created by $3/month PRO members.</p>
 
-        <div id="courseCreatorPanel" class="panel">
-          <h3 style="margin-bottom:8px">Create a Gym Course</h3>
-          <p id="courseTierHint" class="muted" style="margin-bottom:8px"></p>
+        <div id="courseCreatorPanel" class="panel hidden">
+          <h3 style="margin-bottom:8px">Publish Gym Course, Digital Product &amp; Video</h3>
+          <p class="muted" style="margin-bottom:8px">$3/month PRO Creator Studio is active for your account.</p>
           <input id="courseTitle" maxlength="100" placeholder="Course Title (e.g. 6-Week Upper/Lower Strength Split)">
-          <input id="courseTopic" maxlength="120" placeholder="What This Course Teaches (e.g. Progressive overload, bench form, protein targets)">
-          <input id="coursePriceTag" maxlength="40" placeholder="Course Offer / Price Note (e.g. Included in $3 PRO / $10 Coaching)">
-          <textarea id="courseOutline" rows="3" maxlength="800" placeholder="Course breakdown: weekly split, key lifts, recovery rules..."></textarea>
+          <input id="courseTopic" maxlength="120" placeholder="What This Course Teaches (e.g. Hypertrophy, form cues, nutrition)">
+          <input id="courseDigitalProduct" maxlength="140" placeholder="Digital Product Included (e.g. Notion Workout Tracker + PDF Program)">
+          <input id="coursePriceTag" maxlength="40" placeholder="Offer / Note (e.g. $3 PRO Creator Exclusive)">
+          <textarea id="courseOutline" rows="3" maxlength="800" placeholder="Course breakdown: weekly routine, sets/reps, recovery notes..."></textarea>
+
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach Course Video or Cover Image (optional)</span></label>
+          <input id="courseMedia" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp" onchange="syncFileName('courseMedia', 'courseMediaName')">
+          <div class="file-picker">
+            <label for="courseMedia" class="file-choose-btn">Choose File</label>
+            <span id="courseMediaName" class="file-name-text">No file chosen</span>
+          </div>
+
           <button id="createCourseBtn" onclick="createGymCourse()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Publish Gym Course</span></span></button>
         </div>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between">
-            <h3>Published Gym Courses</h3>
+            <h3>Gym Courses from $3 PRO Members</h3>
             <button class="secondary" onclick="loadGymCourses()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Courses</span></span></button>
           </div>
           <div id="courseList" class="course-grid"></div>
@@ -1716,11 +1779,11 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 
 const OWNER_NOTIFY_EMAIL = "thanhxuan1963ct@gmail.com";
-const TIKTOK_QR_IMAGE_URL = "";
-const TIKTOK_HANDLE_LABEL = "@your_tiktok_handle";
 const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
 const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+const XP_PER_HABIT = 20;
+const MAX_DAILY_XP = 100;
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -1768,14 +1831,14 @@ const CHAT_PALETTES = {
   }
 };
 
-/* Bespoke MG Rank Crests (Starter -> Bronze -> Silver -> Gold -> Diamond -> Stay Hard) */
+/* Clean text-free exclusive MG Rank Crests */
 const RANK_CRESTS = {
-  starter: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gStarter" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a8b0bc"/><stop offset="100%" stop-color="#4e5560"/></linearGradient></defs><polygon points="22,4 38,31 6,31" fill="url(#gStarter)" stroke="#e5e9f0" stroke-width="1.3"/><text x="22" y="26" text-anchor="middle" fill="#0b0d10" font-family="Georgia, serif" font-size="11" font-weight="700">MG</text></svg>`,
-  bronze: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0a878"/><stop offset="55%" stop-color="#b4683b"/><stop offset="100%" stop-color="#6e3819"/></linearGradient></defs><path d="M9 12L2 16l5 6 4-2M35 12l7 4-5 6-4-2" fill="url(#gBronze)" stroke="#ffd4b8" stroke-width="0.9"/><path d="M12 7h20v11c0 7.5-10 12.5-10 12.5S12 25.5 12 18V7z" fill="url(#gBronze)" stroke="#ffd4b8" stroke-width="1.3"/><text x="22" y="20" text-anchor="middle" fill="#231006" font-family="Georgia, serif" font-size="10.5" font-weight="700">MG</text></svg>`,
-  silver: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#bcc7d6"/><stop offset="100%" stop-color="#637082"/></linearGradient></defs><path d="M12 14L2 10l3 8 7 3M32 14l10-4-3 8-7 3" fill="url(#gSilver)" stroke="#f8fafc" stroke-width="0.9"/><polygon points="22,5 33,15 28,29 16,29 11,15" fill="url(#gSilver)" stroke="#ffffff" stroke-width="1.3"/><text x="22" y="21" text-anchor="middle" fill="#0d131a" font-family="Georgia, serif" font-size="10.5" font-weight="700">MG</text></svg>`,
-  gold: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff099"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#925b06"/></linearGradient></defs><path d="M11 15L1 8l2 10 8 4M33 15l10-7-2 10-8 4" fill="url(#gGold)" stroke="#fef08a" stroke-width="0.9"/><path d="M13 8l4 4 5-6 5 6 4-4v12c0 6.5-9 11-9 11s-9-4.5-9-11V8z" fill="url(#gGold)" stroke="#fef9c3" stroke-width="1.3"/><text x="22" y="22" text-anchor="middle" fill="#261600" font-family="Georgia, serif" font-size="10.5" font-weight="700">MG</text></svg>`,
-  diamond: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gDiamond" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f7ff"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><path d="M11 14L1 6l3 11 7 4M33 14l10-8-3 11-7 4" fill="url(#gDiamond)" stroke="#bae6fd" stroke-width="1"/><path d="M15 7l3 3 4-5 4 5 3-3-2 4H17l-2-4z" fill="#e0f2fe" stroke="#ffffff" stroke-width="0.8"/><polygon points="22,10 32,16 22,32 12,16" fill="url(#gDiamond)" stroke="#ffffff" stroke-width="1.3"/><text x="22" y="22" text-anchor="middle" fill="#061933" font-family="Georgia, serif" font-size="10" font-weight="700">MG</text></svg>`,
-  stayhard: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gStayHard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M9 17C5 13 3 9 5 6c3 1 5 4 6 7M35 17c4-4 6-8 4-11-3 1-5 4-6 7" fill="none" stroke="url(#gStayHard)" stroke-width="2" stroke-linecap="round"/><path d="M14 7l4 4 4-6 4 6 4-4-1 5H15l-1-5z" fill="#fef08a" stroke="#fffbeb" stroke-width="0.8"/><circle cx="22" cy="21" r="10.5" fill="url(#gStayHard)" stroke="#fef9c3" stroke-width="1.5"/><text x="22" y="24.5" text-anchor="middle" fill="#180e00" font-family="Georgia, serif" font-size="10" font-weight="700">MG</text></svg>`
+  starter: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cStarter" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs><polygon points="24,5 41,34 7,34" fill="url(#cStarter)" stroke="#f8fafc" stroke-width="1.4"/><polygon points="24,13 32,29 16,29" fill="#0f172a" opacity="0.55"/></svg>`,
+  bronze: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fdba74"/><stop offset="55%" stop-color="#c2410c"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient></defs><path d="M11 15L3 19l6 7 4-2M37 15l8 4-6 7-4-2" fill="url(#cBronze)" stroke="#fed7aa" stroke-width="1"/><path d="M14 8h20v12c0 8-10 13-10 13S14 28 14 20V8z" fill="url(#cBronze)" stroke="#ffedd5" stroke-width="1.4"/><circle cx="24" cy="19" r="4.5" fill="#431407" opacity="0.65"/></svg>`,
+  silver: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs><path d="M13 16L2 11l4 9 7 3M35 16l11-5-4 9-7 3" fill="url(#cSilver)" stroke="#f8fafc" stroke-width="1"/><polygon points="24,6 36,16 30,32 18,32 12,16" fill="url(#cSilver)" stroke="#ffffff" stroke-width="1.4"/><polygon points="24,13 29,20 24,27 19,20" fill="#1e293b" opacity="0.5"/></svg>`,
+  gold: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></linearGradient></defs><path d="M12 16L2 9l3 11 8 4M36 16l10-7-3 11-8 4" fill="url(#cGold)" stroke="#fef9c3" stroke-width="1"/><path d="M14 9l4.5 4.5L24 7l5.5 6.5L34 9v12c0 7-10 12-10 12S14 28 14 21V9z" fill="url(#cGold)" stroke="#fefce8" stroke-width="1.4"/><polygon points="24,14 26.8,19.5 32,20.3 28,24 29,29.5 24,26.8 19,29.5 20,24 16,20.3 21.2,19.5" fill="#422006" opacity="0.65"/></svg>`,
+  diamond: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cDiamond" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><path d="M12 15L2 7l4 12 7 4M36 15l10-8-4 12-7 4" fill="url(#cDiamond)" stroke="#bae6fd" stroke-width="1"/><path d="M16 7l4 3.5L24 5l4 5.5L32 7l-1.5 4.5h-13L16 7z" fill="#e0f2fe" stroke="#ffffff" stroke-width="0.9"/><polygon points="24,11 35,17 24,35 13,17" fill="url(#cDiamond)" stroke="#ffffff" stroke-width="1.4"/></svg>`,
+  stayhard: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cStayHard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M10 19C5 14 3 9 5 6c3 1 5 4 6 8M38 19c5-5 7-10 5-13-3 1-5 4-6 8" fill="none" stroke="url(#cStayHard)" stroke-width="2.1" stroke-linecap="round"/><path d="M15 7l4.5 4.5L24 5l4.5 6.5L33 7l-1.5 5h-15L15 7z" fill="#fef9c3" stroke="#ffffff" stroke-width="0.9"/><circle cx="24" cy="23" r="11.5" fill="url(#cStayHard)" stroke="#fefce8" stroke-width="1.5"/><path d="M24 16c2.2 3.2 5 5.2 5 8.8a5 5 0 0 1-10 0c0-2.1 1-3.8 2.2-5 .2 1.8 1.2 2.8 2.8 2.8V16z" fill="#451a03" opacity="0.72"/></svg>`
 };
 
 let user = null;
@@ -1784,6 +1847,7 @@ let selectedPlan = { label: "$1/month", amount: 1 };
 let mySubscription = null;
 let localGroups = [];
 let localCourses = [];
+let localFriendMessages = [];
 
 let data = {
   habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
@@ -1893,7 +1957,7 @@ const ICONS = {
   save: `<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>`
 };
 
-const PRO_PAGES = ["community", "exercises", "advice", "courses"];
+const PRO_PAGES = ["community", "exercises", "advice"];
 
 function hasActivePro() {
   return mySubscription?.status === "active";
@@ -1903,6 +1967,19 @@ function isThreeDollarPro() {
   if (!hasActivePro()) return false;
   const priceText = String(mySubscription?.plan_price || mySubscription?.plan || "");
   return Number(mySubscription?.amount_usd) >= 3 || priceText.includes("3");
+}
+
+function computeXp(completedCount) {
+  return Math.min(MAX_DAILY_XP, Math.max(0, completedCount) * XP_PER_HABIT);
+}
+
+function getRankByXp(xp) {
+  if (xp >= 100) return { name: "STAY HARD", crest: "stayhard" };
+  if (xp >= 80) return { name: "DIAMOND", crest: "diamond" };
+  if (xp >= 60) return { name: "GOLD", crest: "gold" };
+  if (xp >= 40) return { name: "SILVER", crest: "silver" };
+  if (xp >= 20) return { name: "BRONZE", crest: "bronze" };
+  return { name: "STARTER", crest: "starter" };
 }
 
 function applyTheme(themeName, shouldSave = false) {
@@ -1938,47 +2015,9 @@ function syncProVisibility() {
 }
 
 function syncCourseCreatorState() {
-  const canCreate = isThreeDollarPro();
-  if ($("courseTierHint")) {
-    $("courseTierHint").textContent = canCreate
-      ? "Your $3/month PRO tier is active: you can publish gym courses for members."
-      : "Requires an active $3/month PRO subscription to publish courses. You can still browse published courses below.";
-  }
-  ["courseTitle", "courseTopic", "coursePriceTag", "courseOutline", "createCourseBtn"].forEach(id => {
-    const el = $(id);
-    if (!el) return;
-    el.disabled = !canCreate;
-  });
-}
-
-function renderQrPaymentBox(planLabel) {
-  const box = $("qrPaymentBox");
-  if (!box) return;
-
-  if (!mySubscription || hasActivePro()) {
-    box.classList.add("hidden");
-    return;
-  }
-
-  const activePlan = planLabel || mySubscription.plan_price || mySubscription.plan || selectedPlan.label;
-  const userTag = (user?.email || user?.id || "MEMBER").trim();
-
-  $("qrPlanLabel").textContent = activePlan;
-  $("qrMemoText").textContent = `MGPRO ${userTag}`;
-  if ($("tiktokHandleText")) {
-    $("tiktokHandleText").textContent = TIKTOK_HANDLE_LABEL || "@tiktok";
-  }
-
-  const imgEl = $("qrPaymentImg");
-  if (TIKTOK_QR_IMAGE_URL && TIKTOK_QR_IMAGE_URL.trim()) {
-    imgEl.src = TIKTOK_QR_IMAGE_URL.trim();
-    imgEl.style.display = "block";
-  } else {
-    imgEl.removeAttribute("src");
-    imgEl.style.display = "none";
-  }
-
-  box.classList.remove("hidden");
+  const panel = $("courseCreatorPanel");
+  if (!panel) return;
+  panel.classList.toggle("hidden", !isThreeDollarPro());
 }
 
 function iconHtml(name, extraClass = "") {
@@ -2030,24 +2069,20 @@ function selectPlan(label, amount) {
   $("planCard1").classList.toggle("selected", amount === 1);
   $("planCard2").classList.toggle("selected", amount === 3);
   $("subscribeBtnText").textContent = `Subscribe — ${label}`;
-  if (mySubscription && !hasActivePro()) {
-    renderQrPaymentBox(label);
-  }
 }
 
 function renderMySubscription() {
   const box = $("mySubStatus");
   if (!mySubscription) {
     box.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet. Choose $1/month or $3/month and click Subscribe.</span>`;
-    renderQrPaymentBox();
     syncProVisibility();
     return;
   }
 
   const isActive = hasActivePro();
   const stateText = isActive
-    ? "ACTIVE PRO"
-    : "PENDING PAYMENT — Scan TikTok QR & DM with your code";
+    ? (isThreeDollarPro() ? "ACTIVE $3 CREATOR PRO" : "ACTIVE PRO")
+    : "REGISTERED — AWAITING 100-MEMBER LAUNCH";
 
   box.innerHTML = `
     <div class="verdict-head">
@@ -2056,11 +2091,10 @@ function renderMySubscription() {
     </div>
     <p class="muted">${
       isActive
-        ? "Your PRO subscription is active. All PRO tabs are unlocked."
-        : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Scan the TikTok QR and DM me to get the payment QR.`
+        ? "Your PRO subscription is active."
+        : `Registered on ${new Date(mySubscription.created_at || Date.now()).toLocaleString()}. Payment opens once we reach 100 members.`
     }</p>
   `;
-  renderQrPaymentBox(mySubscription.plan_price || mySubscription.plan);
   syncProVisibility();
 }
 
@@ -2126,13 +2160,12 @@ async function subscribePro() {
 
     mySubscription = (savedRows && savedRows[0]) || { ...record, created_at: new Date().toISOString() };
     renderMySubscription();
-
     await notifyOwnerByEmail(mySubscription);
 
     alert(
       hasActivePro()
-        ? `Plan updated to ${selectedPlan.label}. Your PRO access is active.`
-        : `Registered ${selectedPlan.label}. Scan the TikTok QR and DM me with your code to get the payment QR.`
+        ? `Plan updated to ${selectedPlan.label}.`
+        : `Registered ${selectedPlan.label}. Payment gateway opens at 100 members; share for 3 weeks of free Premium.`
     );
   } catch (err) {
     alert("Could not register subscription: " + err.message);
@@ -2142,18 +2175,25 @@ async function subscribePro() {
 }
 
 async function createGymCourse() {
-  if (!user) return;
-  if (!isThreeDollarPro()) {
-    alert("Gym Course creation requires an active $3/month PRO plan.");
+  if (!user || !isThreeDollarPro()) {
+    alert("Only $3/month PRO members can publish gym courses.");
     return;
   }
   const title = $("courseTitle").value.trim();
   const topic = $("courseTopic").value.trim();
-  const priceTag = $("coursePriceTag").value.trim() || "$3 PRO Creator Course";
+  const digitalProduct = $("courseDigitalProduct").value.trim();
+  const priceTag = $("coursePriceTag").value.trim() || "$3 PRO";
   const outline = $("courseOutline").value.trim();
+  const file = $("courseMedia").files[0];
+
   if (!title || !topic || !outline) {
-    alert("Please fill in course title, what it teaches, and the outline.");
+    alert("Please fill in course title, what it teaches, and course outline.");
     return;
+  }
+
+  let mediaInfo = { url: null, type: null };
+  if (file) {
+    mediaInfo = await uploadMedia(file);
   }
 
   const courseItem = {
@@ -2162,8 +2202,11 @@ async function createGymCourse() {
     creator_name: data.name || user.email.split("@")[0],
     title,
     topic,
+    digital_product: digitalProduct,
     price_tag: priceTag,
     outline,
+    media_url: mediaInfo.url,
+    media_type: mediaInfo.type,
     created_at: new Date().toISOString()
   };
 
@@ -2177,8 +2220,11 @@ async function createGymCourse() {
 
   $("courseTitle").value = "";
   $("courseTopic").value = "";
+  $("courseDigitalProduct").value = "";
   $("coursePriceTag").value = "";
   $("courseOutline").value = "";
+  $("courseMedia").value = "";
+  syncFileName("courseMedia", "courseMediaName");
   alert("Gym course published.");
 }
 
@@ -2196,6 +2242,15 @@ async function loadGymCourses() {
   }
 }
 
+function renderCourseMedia(c) {
+  if (!c.media_url) return "";
+  const isVideo = c.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(c.media_url);
+  if (isVideo) {
+    return `<video class="media" src="${esc(c.media_url)}" controls playsinline preload="metadata"></video>`;
+  }
+  return `<img class="media" src="${esc(c.media_url)}" alt="Course preview">`;
+}
+
 function renderGymCourses(list) {
   const el = $("courseList");
   if (!el) return;
@@ -2206,10 +2261,12 @@ function renderGymCourses(list) {
         <span class="pro-pill">${esc(c.price_tag || "$3 PRO")}</span>
       </div>
       <div class="muted"><b>Teaches:</b> ${esc(c.topic)}</div>
+      ${c.digital_product ? `<div class="muted"><b>Digital Product:</b> ${esc(c.digital_product)}</div>` : ""}
       <p style="font-size:13.5px;color:#e2e2e2;white-space:pre-line">${esc(c.outline)}</p>
+      ${renderCourseMedia(c)}
       <small class="muted">Coach: ${esc(c.creator_name || "Member")}</small>
     </article>
-  `).join("") || "<p class='muted'>No gym courses published yet.</p>";
+  `).join("") || "<p class='muted'>No gym courses published by $3 PRO members yet.</p>";
 }
 
 async function createGroup() {
@@ -2294,17 +2351,6 @@ function renderGroups(list) {
   }).join("") || "<p class='muted'>No groups created yet. Create the first one above.</p>";
 }
 
-function getRankInfo(completed, total) {
-  if (total === 0) return { name: "STARTER", crest: "starter" };
-  const percent = completed / total;
-  if (percent >= 1) return { name: "STAY HARD", crest: "stayhard" };
-  if (percent >= 0.8) return { name: "DIAMOND", crest: "diamond" };
-  if (percent >= 0.6) return { name: "GOLD", crest: "gold" };
-  if (percent >= 0.4) return { name: "SILVER", crest: "silver" };
-  if (percent >= 0.2) return { name: "BRONZE", crest: "bronze" };
-  return { name: "STARTER", crest: "starter" };
-}
-
 function setActiveNav(pageName) {
   document.querySelectorAll(".side button[data-nav]").forEach(btn => {
     btn.classList.toggle("active", btn.getAttribute("data-nav") === pageName);
@@ -2334,8 +2380,10 @@ async function page(pageName) {
   el.classList.add("fade-in");
 
   if (pageName === "ranks") loadLeaderboard();
+  if (pageName === "friendchat") loadFriendMessages();
   if (pageName === "groups") loadGroups();
   if (pageName === "courses") {
+    await refreshSubscriptionStatus();
     syncCourseCreatorState();
     loadGymCourses();
   }
@@ -2420,31 +2468,30 @@ async function loadLeaderboard() {
     const habits = Array.isArray(row.habits) ? row.habits : [];
     const doneMap = row.done && typeof row.done === "object" ? row.done : {};
     const todayDone = Array.isArray(doneMap[todayKey]) ? doneMap[todayKey] : [];
-    const totalHabits = habits.length;
     const completedToday = todayDone.length;
-    const pct = totalHabits > 0 ? Math.min(100, Math.round((completedToday / totalHabits) * 100)) : 0;
+    const xp = computeXp(completedToday);
 
     let allTimeCompleted = 0;
     Object.values(doneMap).forEach(arr => {
       if (Array.isArray(arr)) allTimeCompleted += arr.length;
     });
 
-    const rankInfo = getRankInfo(completedToday, totalHabits);
+    const rankInfo = getRankByXp(xp);
 
     return {
       user_id: row.user_id,
       name: (row.display_name || "").trim() || "Member",
       avatar_url: row.avatar_url || "",
-      pct,
+      xp,
       completedToday,
-      totalHabits,
+      totalHabits: habits.length,
       allTimeCompleted,
       rankInfo
     };
   });
 
   ranked.sort((a, b) => {
-    if (b.pct !== a.pct) return b.pct - a.pct;
+    if (b.xp !== a.xp) return b.xp - a.xp;
     if (b.allTimeCompleted !== a.allTimeCompleted) return b.allTimeCompleted - a.allTimeCompleted;
     return a.name.localeCompare(b.name);
   });
@@ -2463,7 +2510,7 @@ async function loadLeaderboard() {
           <img class="avatar" src="${esc(m.avatar_url || fallbackAvatar)}" onerror="this.src='${fallbackAvatar}'" alt="">
           <div class="rank-user-meta">
             <div class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</div>
-            <div class="muted">Today: ${m.completedToday}/${m.totalHabits} (${m.pct}%) · Total: ${m.allTimeCompleted} habits</div>
+            <div class="muted">XP: ${m.xp}/100 · Habits: ${m.completedToday}/${m.totalHabits} · Total: ${m.allTimeCompleted}</div>
           </div>
         </div>
         <div class="rank-row-right">
@@ -2632,12 +2679,16 @@ function renderAll() {
 
 function renderHabits() {
   const completed = data.done[today()] || [];
-  const total = data.habits.length;
-  const rankInfo = getRankInfo(completed.length, total);
+  const xp = computeXp(completed.length);
+  const rankInfo = getRankByXp(xp);
 
   $("habitList").innerHTML = data.habits.map((habit, index) => `
     <div class="habit">
-      <span class="habit-label"><span class="habit-dot"></span><span>${esc(habit)}</span></span>
+      <span class="habit-label">
+        <span class="habit-dot"></span>
+        <span>${esc(habit)}</span>
+        <span class="habit-xp-pill">+${XP_PER_HABIT} XP</span>
+      </span>
       <input
         class="habit-check"
         type="checkbox"
@@ -2655,7 +2706,11 @@ function renderHabits() {
   `).join("");
 
   $("doneCount").textContent = completed.length;
-  $("progress").textContent = Math.round(completed.length / Math.max(1, total) * 100) + "%";
+  $("xpStatValue").textContent = `${xp} / ${MAX_DAILY_XP}`;
+  $("xpLabel").textContent = `${xp} / ${MAX_DAILY_XP} XP`;
+  if ($("xpBarFill")) {
+    $("xpBarFill").style.width = `${xp}%`;
+  }
   $("rank").textContent = rankInfo.name;
   $("rankBadge").innerHTML = `${crestHtml(rankInfo.crest, "lg")}<span>RANK: ${esc(rankInfo.name)}</span>`;
 }
@@ -2767,6 +2822,77 @@ async function uploadMedia(file) {
   };
 }
 
+function renderMediaAttachment(m) {
+  if (!m.image_url) return "";
+  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(m.image_url);
+  if (isVideo) {
+    return `<video class="media" src="${esc(m.image_url)}" controls playsinline preload="metadata"></video>`;
+  }
+  return `<img class="media" src="${esc(m.image_url)}" alt="Shared media">`;
+}
+
+async function sendFriendMessage() {
+  try {
+    const text = $("friendMessageText").value.trim();
+    const file = $("friendChatMedia").files[0];
+    if (!text && !file) return;
+    const media = await uploadMedia(file);
+    const body = text || (media.type === "video" ? "[Video]" : "[Image]");
+
+    const item = {
+      id: "fc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      user_id: user.id,
+      display_name: data.name || user.email.split("@")[0],
+      content: body,
+      image_url: media.url,
+      media_type: media.type,
+      created_at: new Date().toISOString()
+    };
+
+    const { error } = await db.from("friend_messages").insert(item);
+    if (error) {
+      localFriendMessages.push(item);
+      renderFriendMessagesList(localFriendMessages);
+    } else {
+      await loadFriendMessages();
+    }
+
+    $("friendMessageText").value = "";
+    $("friendChatMedia").value = "";
+    syncFileName("friendChatMedia", "friendChatMediaName");
+  } catch (err) {
+    alert("Friend message failed: " + err.message);
+  }
+}
+
+async function loadFriendMessages() {
+  const { data: rows, error } = await db
+    .from("friend_messages")
+    .select("*")
+    .order("created_at", { ascending: true })
+    .limit(100);
+
+  if (!error && Array.isArray(rows)) {
+    renderFriendMessagesList(rows);
+  } else {
+    renderFriendMessagesList(localFriendMessages);
+  }
+}
+
+function renderFriendMessagesList(rows) {
+  const el = $("friendMessages");
+  if (!el) return;
+  el.innerHTML = (rows || []).map(m => `
+    <div class="msg ${user && m.user_id === user.id ? "mine" : ""}">
+      <b>${esc(m.display_name || "Friend")}</b>
+      <div>${esc(m.content || "")}</div>
+      ${renderMediaAttachment(m)}
+      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+    </div>
+  `).join("") || "<p class='muted'>No friend messages yet.</p>";
+  el.scrollTop = el.scrollHeight;
+}
+
 async function sendMessage() {
   try {
     const text = $("messageText").value.trim();
@@ -2779,8 +2905,7 @@ async function sendMessage() {
       display_name: data.name || user.email.split("@")[0],
       content: fallbackText,
       message: fallbackText,
-      image_url: media.url,
-      media_type: media.type
+      image_url: media.url
     });
     if (error) throw error;
     $("messageText").value = "";
@@ -2790,15 +2915,6 @@ async function sendMessage() {
   } catch (error) {
     alert("Message failed: " + error.message);
   }
-}
-
-function renderMediaAttachment(m) {
-  if (!m.image_url) return "";
-  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(m.image_url);
-  if (isVideo) {
-    return `<video class="media" src="${esc(m.image_url)}" controls playsinline preload="metadata"></video>`;
-  }
-  return `<img class="media" src="${esc(m.image_url)}" alt="Shared media">`;
 }
 
 async function loadMessages() {
@@ -2847,6 +2963,7 @@ renderExercises();
 renderFoodAdvice();
 renderGymCourses(localCourses);
 renderGroups(localGroups);
+renderFriendMessagesList(localFriendMessages);
 
 db.auth.onAuthStateChange(async (_, session) => {
   user = session?.user || null;
