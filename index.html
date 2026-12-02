@@ -9,13 +9,43 @@
 <style>
 :root {
   --bg: #080808;
+  --bg-grad-1: rgba(255, 255, 255, 0.08);
+  --bg-grad-2: rgba(210, 210, 210, 0.055);
+  --bg-grad-3: rgba(255, 255, 255, 0.06);
   --panel: rgba(18, 18, 18, 0.88);
   --panel-solid: #121212;
   --line: rgba(255, 255, 255, 0.13);
   --line-strong: rgba(255, 255, 255, 0.28);
   --muted: #8e8e8e;
   --white: #f4f4f4;
+  --chat-bg: rgba(255, 255, 255, 0.03);
+  --chat-bubble: rgba(255, 255, 255, 0.06);
+  --chat-mine: rgba(255, 255, 255, 0.14);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-theme="slate"] {
+  --bg: #070b12;
+  --bg-grad-1: rgba(74, 124, 196, 0.16);
+  --bg-grad-2: rgba(45, 85, 145, 0.12);
+  --bg-grad-3: rgba(96, 148, 224, 0.11);
+  --panel: rgba(13, 20, 32, 0.9);
+}
+
+body[data-theme="forest"] {
+  --bg: #060d0a;
+  --bg-grad-1: rgba(46, 138, 98, 0.16);
+  --bg-grad-2: rgba(28, 92, 66, 0.12);
+  --bg-grad-3: rgba(68, 168, 122, 0.1);
+  --panel: rgba(11, 22, 17, 0.9);
+}
+
+body[data-theme="crimson"] {
+  --bg: #0d0708;
+  --bg-grad-1: rgba(168, 48, 62, 0.15);
+  --bg-grad-2: rgba(110, 32, 42, 0.11);
+  --bg-grad-3: rgba(196, 62, 78, 0.1);
+  --panel: rgba(22, 12, 14, 0.9);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,6 +59,14 @@ body {
   overflow-x: hidden;
 }
 
+.mg-wordmark {
+  font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+  font-weight: 400;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  user-select: none;
+}
+
 .ambient-bg {
   position: fixed;
   inset: 0;
@@ -36,9 +74,9 @@ body {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.08), transparent 44%),
-    radial-gradient(circle at 86% 24%, rgba(210, 210, 210, 0.055), transparent 48%),
-    radial-gradient(circle at 50% 92%, rgba(255, 255, 255, 0.06), transparent 55%),
+    radial-gradient(circle at 15% 12%, var(--bg-grad-1), transparent 44%),
+    radial-gradient(circle at 86% 24%, var(--bg-grad-2), transparent 48%),
+    radial-gradient(circle at 50% 92%, var(--bg-grad-3), transparent 55%),
     linear-gradient(180deg, #070707 0%, #0d0d0d 50%, #070707 100%);
 }
 
@@ -55,7 +93,7 @@ body {
   height: 440px;
   top: -110px;
   left: -90px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-1) 0%, rgba(255, 255, 255, 0) 70%);
   animation: driftOne 18s ease-in-out infinite alternate;
 }
 
@@ -64,7 +102,7 @@ body {
   height: 520px;
   top: 28%;
   right: -140px;
-  background: radial-gradient(circle, rgba(220, 220, 220, 0.11) 0%, rgba(220, 220, 220, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-2) 0%, rgba(220, 220, 220, 0) 70%);
   animation: driftTwo 22s ease-in-out infinite alternate;
 }
 
@@ -73,7 +111,7 @@ body {
   height: 480px;
   bottom: -150px;
   left: 24%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, var(--bg-grad-3) 0%, rgba(255, 255, 255, 0) 70%);
   animation: driftThree 20s ease-in-out infinite alternate;
 }
 
@@ -169,7 +207,27 @@ body {
 }
 
 .ico-sm { width: 15px; height: 15px; }
-.ico-rank { width: 16px; height: 16px; }
+
+.mg-crest {
+  width: 28px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+.mg-crest.lg {
+  width: 34px;
+  height: 28px;
+}
+
+.mg-crest svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 
 .auth {
   position: relative;
@@ -188,19 +246,18 @@ body {
 }
 
 .login-logo {
-  width: 64px;
+  width: 78px;
   height: 64px;
-  background: #f4f4f4;
-  color: #080808;
+  background: #050505;
+  color: #f4f4f4;
+  border: 1px solid var(--line-strong);
   border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 16px;
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: -0.5px;
-  box-shadow: 0 0 32px rgba(255, 255, 255, 0.14);
+  font-size: 28px;
+  box-shadow: 0 0 32px rgba(255, 255, 255, 0.12);
 }
 
 .auth h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: 0.4px; }
@@ -330,7 +387,7 @@ input:focus, textarea:focus, select:focus {
 .wrap {
   position: relative;
   z-index: 1;
-  max-width: 1120px;
+  max-width: 1180px;
   margin: auto;
   padding: 18px;
 }
@@ -355,17 +412,16 @@ input:focus, textarea:focus, select:focus {
 }
 
 .header-logo {
-  width: 38px;
+  width: 46px;
   height: 38px;
-  background: #f4f4f4;
-  color: #080808;
+  background: #050505;
+  color: #f4f4f4;
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 900;
-  font-size: 14px;
-  letter-spacing: -0.4px;
+  font-size: 18px;
 }
 
 .btn-content {
@@ -808,12 +864,12 @@ input:focus, textarea:focus, select:focus {
 .rank-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 7px;
+  padding: 4px 11px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--line-strong);
   color: #f4f4f4;
@@ -854,13 +910,13 @@ input:focus, textarea:focus, select:focus {
 .rank-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-top: 12px;
-  padding: 7px 14px;
+  padding: 7px 15px 7px 11px;
   border-radius: 30px;
   font-size: 12px;
-  letter-spacing: 0.6px;
-  font-weight: 700;
+  letter-spacing: 0.7px;
+  font-weight: 800;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--line-strong);
   color: #f0f0f0;
@@ -927,33 +983,71 @@ input:focus, textarea:focus, select:focus {
   cursor: pointer;
 }
 
+.chat-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  padding: 5px 10px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.04);
+  color: #d6d6d6;
+  border: 1px solid var(--line);
+}
+
+.color-swatch.active {
+  background: #f4f4f4;
+  color: #080808;
+  border-color: #f4f4f4;
+}
+
 .chat {
-  max-height: 420px;
+  min-height: 360px;
+  max-height: 540px;
   overflow: auto;
   margin: 12px 0;
-  padding-right: 4px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--chat-bg);
+  transition: background-color 0.25s var(--ease-smooth);
 }
 
 .msg {
   padding: 12px 14px;
   margin: 8px 0;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--chat-bubble);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  max-width: 88%;
+  max-width: 92%;
   overflow-wrap: anywhere;
   animation: fadeIn 0.28s var(--ease-smooth) both;
 }
 
 .mine {
   margin-left: auto;
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--chat-mine);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .media {
   max-width: 100%;
-  max-height: 360px;
+  max-height: 380px;
   display: block;
   margin-top: 10px;
   border-radius: 10px;
@@ -1091,6 +1185,32 @@ input:focus, textarea:focus, select:focus {
   color: #cccccc;
 }
 
+.course-grid,
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.course-card,
+.group-card {
+  background: rgba(20, 20, 20, 0.84);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
+}
+
+.course-card:hover,
+.group-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ambient-orb,
   .fade-in,
@@ -1103,6 +1223,8 @@ input:focus, textarea:focus, select:focus {
   .rank-row,
   .food-item-card,
   .exercise-card,
+  .course-card,
+  .group-card,
   .anim-push,
   .anim-pull,
   .anim-squat,
@@ -1137,6 +1259,8 @@ input:focus, textarea:focus, select:focus {
   .price-grid,
   .food-grid,
   .exercise-grid,
+  .course-grid,
+  .group-grid,
   .qr-pay-grid { grid-template-columns: 1fr; }
 
   .qr-img { margin: 0 auto; }
@@ -1146,7 +1270,7 @@ input:focus, textarea:focus, select:focus {
 </style>
 </head>
 
-<body>
+<body data-theme="obsidian">
 
 <div class="ambient-bg" aria-hidden="true">
   <div class="ambient-orb one"></div>
@@ -1156,7 +1280,7 @@ input:focus, textarea:focus, select:focus {
 </div>
 
 <div id="auth" class="auth">
-  <div class="login-logo">MG</div>
+  <div class="login-logo mg-wordmark">MG</div>
   <h2>MR.GIIBYE</h2>
   <p class="sub">DISCIPLINE · FOCUS · WEALTH</p>
 
@@ -1174,7 +1298,7 @@ input:focus, textarea:focus, select:focus {
 
   <header class="header">
     <div class="header-left">
-      <div class="header-logo">MG</div>
+      <div class="header-logo mg-wordmark">MG</div>
       <b>MR.GIIBYE FITNESS</b>
     </div>
     <button class="secondary" onclick="signOut()"><span class="btn-content"><span class="ico ico-sm" data-icon="logout"></span><span>Log Out</span></span></button>
@@ -1186,12 +1310,14 @@ input:focus, textarea:focus, select:focus {
       <div class="side-group-label">Core</div>
       <button data-nav="home" onclick="page('home')"><span class="nav-left"><span class="ico" data-icon="home"></span><span>Home</span></span></button>
       <button data-nav="ranks" onclick="page('ranks')"><span class="nav-left"><span class="ico" data-icon="trophy"></span><span>Member Ranks</span></span></button>
+      <button data-nav="groups" onclick="page('groups')"><span class="nav-left"><span class="ico" data-icon="users"></span><span>Groups</span></span></button>
       <button data-nav="stats" onclick="page('stats')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></span></button>
       <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span></button>
 
       <div class="side-group-label">Premium</div>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
+      <button class="pro-only-nav hidden" data-nav="courses" onclick="page('courses')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Gym Courses</span></span><span class="pro-pill">$3</span></button>
       <button class="pro-only-nav hidden" data-nav="community" onclick="page('community')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Community Chat</span></span><span class="pro-pill">PRO</span></button>
       <button class="pro-only-nav hidden" data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">PRO</span></button>
       <button class="pro-only-nav hidden" data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
@@ -1206,7 +1332,7 @@ input:focus, textarea:focus, select:focus {
         </div>
         <p class="muted">Build yourself. Build your future.</p>
 
-        <div class="rank-badge" id="rankBadge" style="cursor:pointer" onclick="page('ranks')" title="View all member ranks"><span class="ico ico-rank" data-icon="rank-starter"></span><span>RANK: STARTER</span></div>
+        <div class="rank-badge" id="rankBadge" style="cursor:pointer" onclick="page('ranks')" title="View all member ranks"><span class="mg-crest"></span><span>RANK: STARTER</span></div>
 
         <div class="quote-box" id="dailyQuote">
           <span class="ico quote-icon" data-icon="quote"></span>
@@ -1262,6 +1388,30 @@ input:focus, textarea:focus, select:focus {
         </div>
       </section>
 
+      <section id="groups" class="page hidden">
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="users"></span></span>
+          <h1>Groups</h1>
+        </div>
+        <p class="muted">Create training groups or join an existing group to stay consistent together.</p>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Create a Group</h3>
+          <input id="groupNameInput" maxlength="80" placeholder="Group Name (e.g. Morning Hypertrophy Crew)">
+          <input id="groupGoalInput" maxlength="100" placeholder="Main Focus (e.g. Lean Bulk, Fat Loss, Calisthenics)">
+          <textarea id="groupDescInput" rows="2" maxlength="300" placeholder="Group rules or schedule..."></textarea>
+          <button onclick="createGroup()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Create Group</span></span></button>
+        </div>
+
+        <div class="panel">
+          <div class="inline" style="justify-content:space-between">
+            <h3>Active Groups</h3>
+            <button class="secondary" onclick="loadGroups()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh</span></span></button>
+          </div>
+          <div id="groupList" class="group-grid"></div>
+        </div>
+      </section>
+
       <section id="stats" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="stats"></span></span>
@@ -1306,6 +1456,14 @@ input:focus, textarea:focus, select:focus {
             <span id="avatarFileName" class="file-name-text">No file chosen</span>
           </div>
 
+          <label class="muted" style="display:block;margin-top:10px">Interface Background</label>
+          <select id="themeSelect" onchange="applyTheme(this.value, true)">
+            <option value="obsidian">Obsidian Dark</option>
+            <option value="slate">Midnight Slate</option>
+            <option value="forest">Deep Forest</option>
+            <option value="crimson">Crimson Void</option>
+          </select>
+
           <input id="displayName" maxlength="40" placeholder="Display Name">
           <textarea id="bio" maxlength="160" placeholder="Short bio"></textarea>
 
@@ -1325,7 +1483,7 @@ input:focus, textarea:focus, select:focus {
         <div class="panel">
           <div class="pro-hero">
             <div class="pro-brand-row">
-              <span class="header-logo" style="width:28px;height:28px;font-size:11px;border-radius:7px">MG</span>
+              <span class="header-logo mg-wordmark" style="width:36px;height:28px;font-size:14px;border-radius:7px">MG</span>
               <b>MR.GIIBYE</b>
               <span class="pro-pill">PRO</span>
             </div>
@@ -1336,13 +1494,13 @@ input:focus, textarea:focus, select:focus {
             <div id="planCard1" class="price-card selected" onclick="selectPlan('$1/month', 1)">
               <span class="pro-pill">STARTER PRO</span>
               <div class="price-amount">$1 / month</div>
-              <p class="muted">Community Chat, 18 Exercise Guides &amp; Food Advice.</p>
+              <p class="muted">Community Chat, 18 Exercise Guides, Food Advice &amp; Groups.</p>
             </div>
 
-            <div id="planCard2" class="price-card" onclick="selectPlan('$2/month', 2)">
-              <span class="pro-pill">SUPPORTER PRO</span>
-              <div class="price-amount">$2 / month</div>
-              <p class="muted">Same full PRO access with extra support for app upkeep.</p>
+            <div id="planCard2" class="price-card" onclick="selectPlan('$3/month', 3)">
+              <span class="pro-pill">CREATOR &amp; GYM COURSE PRO</span>
+              <div class="price-amount">$3 / month</div>
+              <p class="muted">Everything in PRO plus the ability to publish your own Gym Courses.</p>
             </div>
           </div>
 
@@ -1378,7 +1536,8 @@ input:focus, textarea:focus, select:focus {
               <span class="pro-pill">ACTIVE</span>
             </div>
             <div class="pro-subtabs">
-              <button onclick="page('community')"><span class="btn-content"><span class="ico ico-sm" data-icon="chat"></span><span>Community Chat</span></span></button>
+              <button onclick="page('courses')"><span class="btn-content"><span class="ico ico-sm" data-icon="dumbbell"></span><span>Gym Courses</span></span></button>
+              <button class="secondary" onclick="page('community')"><span class="btn-content"><span class="ico ico-sm" data-icon="chat"></span><span>Community Chat</span></span></button>
               <button class="secondary" onclick="page('exercises')"><span class="btn-content"><span class="ico ico-sm" data-icon="dumbbell"></span><span>Exercise Guides</span></span></button>
               <button class="secondary" onclick="page('advice')"><span class="btn-content"><span class="ico ico-sm" data-icon="meal"></span><span>Food Advice</span></span></button>
             </div>
@@ -1392,29 +1551,56 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Daily habits, member ranks &amp; meal journal</span>
+              <span>Daily habits, member ranks, groups &amp; meal journal</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>Community Chat</span>
+              <span>Community Chat (Text, Photo &amp; Video)</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>18 Illustrated Exercise Guides</span>
+              <span>Create &amp; Publish Gym Courses ($3/mo Tier)</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>Food Advice (3 Parts + Calories)</span>
+              <span>18 Illustrated Exercise Guides &amp; Food Advice</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="courses" class="page hidden">
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="dumbbell"></span></span>
+          <h1>Gym Courses</h1>
+          <span class="pro-pill">$3 CREATOR</span>
+        </div>
+        <p class="muted">Create a gym course on what you teach, and view courses published by $3/month PRO members.</p>
+
+        <div id="courseCreatorPanel" class="panel">
+          <h3 style="margin-bottom:8px">Create a Gym Course</h3>
+          <p id="courseTierHint" class="muted" style="margin-bottom:8px"></p>
+          <input id="courseTitle" maxlength="100" placeholder="Course Title (e.g. 6-Week Upper/Lower Strength Split)">
+          <input id="courseTopic" maxlength="120" placeholder="What This Course Teaches (e.g. Progressive overload, bench form, protein targets)">
+          <input id="coursePriceTag" maxlength="40" placeholder="Course Offer / Price Note (e.g. Included in $3 PRO / $10 Coaching)">
+          <textarea id="courseOutline" rows="3" maxlength="800" placeholder="Course breakdown: weekly split, key lifts, recovery rules..."></textarea>
+          <button id="createCourseBtn" onclick="createGymCourse()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Publish Gym Course</span></span></button>
+        </div>
+
+        <div class="panel">
+          <div class="inline" style="justify-content:space-between">
+            <h3>Published Gym Courses</h3>
+            <button class="secondary" onclick="loadGymCourses()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Courses</span></span></button>
+          </div>
+          <div id="courseList" class="course-grid"></div>
         </div>
       </section>
 
@@ -1424,21 +1610,31 @@ input:focus, textarea:focus, select:focus {
           <h1>Community Chat</h1>
           <span class="pro-pill">PREMIUM</span>
         </div>
-        <p class="muted">Private high-focus chat room for members to stay accountable.</p>
+        <p class="muted">Spacious chat room with custom chat frame colors, photos, and video uploads.</p>
 
         <div class="panel">
-          <button class="secondary" onclick="loadMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Messages</span></span></button>
-          <span id="chatStatus" class="muted"></span>
+          <div class="chat-toolbar">
+            <button class="secondary" onclick="loadMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Messages</span></span></button>
+            <div class="color-swatches" id="chatColorSwatches" aria-label="Chat box color">
+              <span class="muted" style="margin-right:4px">Chat Box Color:</span>
+              <button type="button" class="color-swatch active" data-chat-color="default" onclick="setChatBoxColor('default', true)">Charcoal</button>
+              <button type="button" class="color-swatch" data-chat-color="midnight" onclick="setChatBoxColor('midnight', true)">Midnight</button>
+              <button type="button" class="color-swatch" data-chat-color="emerald" onclick="setChatBoxColor('emerald', true)">Emerald</button>
+              <button type="button" class="color-swatch" data-chat-color="amber" onclick="setChatBoxColor('amber', true)">Amber</button>
+              <button type="button" class="color-swatch" data-chat-color="rose" onclick="setChatBoxColor('rose', true)">Rose</button>
+            </div>
+            <span id="chatStatus" class="muted"></span>
+          </div>
 
           <div id="messages" class="chat"></div>
 
-          <textarea id="messageText" rows="3" maxlength="1500" placeholder="Write a message..."></textarea>
+          <textarea id="messageText" rows="3" maxlength="1500" placeholder="Write a message or post..."></textarea>
 
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach an image (optional)</span></label>
-          <input id="chatImage" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('chatImage', 'chatImageName')">
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a photo or video (optional)</span></label>
+          <input id="chatMedia" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('chatMedia', 'chatMediaName')">
           <div class="file-picker">
-            <label for="chatImage" class="file-choose-btn">Choose File</label>
-            <span id="chatImageName" class="file-name-text">No file chosen</span>
+            <label for="chatMedia" class="file-choose-btn">Choose Media</label>
+            <span id="chatMediaName" class="file-name-text">No file chosen</span>
           </div>
 
           <button onclick="sendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
@@ -1544,10 +1740,50 @@ function fileExt(file) {
     .replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
+const CHAT_PALETTES = {
+  default: {
+    box: "rgba(255, 255, 255, 0.03)",
+    bubble: "rgba(255, 255, 255, 0.06)",
+    mine: "rgba(255, 255, 255, 0.14)"
+  },
+  midnight: {
+    box: "rgba(24, 58, 108, 0.24)",
+    bubble: "rgba(32, 74, 134, 0.34)",
+    mine: "rgba(58, 118, 204, 0.42)"
+  },
+  emerald: {
+    box: "rgba(20, 78, 56, 0.24)",
+    bubble: "rgba(28, 104, 74, 0.34)",
+    mine: "rgba(48, 156, 112, 0.42)"
+  },
+  amber: {
+    box: "rgba(110, 74, 18, 0.24)",
+    bubble: "rgba(138, 94, 24, 0.34)",
+    mine: "rgba(194, 134, 34, 0.42)"
+  },
+  rose: {
+    box: "rgba(108, 28, 46, 0.24)",
+    bubble: "rgba(138, 36, 58, 0.34)",
+    mine: "rgba(196, 54, 86, 0.42)"
+  }
+};
+
+/* Bespoke MG Rank Crests (Starter -> Bronze -> Silver -> Gold -> Diamond -> Stay Hard) */
+const RANK_CRESTS = {
+  starter: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gStarter" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a8b0bc"/><stop offset="100%" stop-color="#4e5560"/></linearGradient></defs><polygon points="22,4 38,31 6,31" fill="url(#gStarter)" stroke="#e5e9f0" stroke-width="1.3"/><text x="22" y="26" text-anchor="middle" fill="#0b0d10" font-family="Georgia, serif" font-size="11" font-weight="700">MG</text></svg>`,
+  bronze: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0a878"/><stop offset="55%" stop-color="#b4683b"/><stop offset="100%" stop-color="#6e3819"/></linearGradient></defs><path d="M9 12L2 16l5 6 4-2M35 12l7 4-5 6-4-2" fill="url(#gBronze)" stroke="#ffd4b8" stroke-width="0.9"/><path d="M12 7h20v11c0 7.5-10 12.5-10 12.5S12 25.5 12 18V7z" fill="url(#gBronze)" stroke="#ffd4b8" stroke-width="1.3"/><text x="22" y="20" text-anchor="middle" fill="#231006" font-family="Georgia, serif" font-size="10.5" font-weight="700">MG</text></svg>`,
+  silver: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#bcc7d6"/><stop offset="100%" stop-color="#637082"/></linearGradient></defs><path d="M12 14L2 10l3 8 7 3M32 14l10-4-3 8-7 3" fill="url(#gSilver)" stroke="#f8fafc" stroke-width="0.9"/><polygon points="22,5 33,15 28,29 16,29 11,15" fill="url(#gSilver)" stroke="#ffffff" stroke-width="1.3"/><text x="22" y="21" text-anchor="middle" fill="#0d131a" font-family="Georgia, serif" font-size="10.5" font-weight="700">MG</text></svg>`,
+  gold: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff099"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#925b06"/></linearGradient></defs><path d="M11 15L1 8l2 10 8 4M33 15l10-7-2 10-8 4" fill="url(#gGold)" stroke="#fef08a" stroke-width="0.9"/><path d="M13 8l4 4 5-6 5 6 4-4v12c0 6.5-9 11-9 11s-9-4.5-9-11V8z" fill="url(#gGold)" stroke="#fef9c3" stroke-width="1.3"/><text x="22" y="22" text-anchor="middle" fill="#261600" font-family="Georgia, serif" font-size="10.5" font-weight="700">MG</text></svg>`,
+  diamond: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gDiamond" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f7ff"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><path d="M11 14L1 6l3 11 7 4M33 14l10-8-3 11-7 4" fill="url(#gDiamond)" stroke="#bae6fd" stroke-width="1"/><path d="M15 7l3 3 4-5 4 5 3-3-2 4H17l-2-4z" fill="#e0f2fe" stroke="#ffffff" stroke-width="0.8"/><polygon points="22,10 32,16 22,32 12,16" fill="url(#gDiamond)" stroke="#ffffff" stroke-width="1.3"/><text x="22" y="22" text-anchor="middle" fill="#061933" font-family="Georgia, serif" font-size="10" font-weight="700">MG</text></svg>`,
+  stayhard: `<svg viewBox="0 0 44 36"><defs><linearGradient id="gStayHard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M9 17C5 13 3 9 5 6c3 1 5 4 6 7M35 17c4-4 6-8 4-11-3 1-5 4-6 7" fill="none" stroke="url(#gStayHard)" stroke-width="2" stroke-linecap="round"/><path d="M14 7l4 4 4-6 4 6 4-4-1 5H15l-1-5z" fill="#fef08a" stroke="#fffbeb" stroke-width="0.8"/><circle cx="22" cy="21" r="10.5" fill="url(#gStayHard)" stroke="#fef9c3" stroke-width="1.5"/><text x="22" y="24.5" text-anchor="middle" fill="#180e00" font-family="Georgia, serif" font-size="10" font-weight="700">MG</text></svg>`
+};
+
 let user = null;
 let currentExerciseGroup = "all";
 let selectedPlan = { label: "$1/month", amount: 1 };
 let mySubscription = null;
+let localGroups = [];
+let localCourses = [];
 
 let data = {
   habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
@@ -1555,7 +1791,9 @@ let data = {
   meals: [],
   name: "",
   bio: "",
-  avatar_url: ""
+  avatar_url: "",
+  theme: "obsidian",
+  chat_color: "default"
 };
 
 const quotes = [
@@ -1596,100 +1834,14 @@ const FOOD_DRINKS = [
 ];
 
 const EXERCISE_DIAGRAMS = {
-  push: `
-    <svg viewBox="0 0 220 94">
-      <line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/>
-      <g class="anim-push">
-        <circle cx="164" cy="36" r="7"/>
-        <path d="M157 42L96 50L44 50"/>
-        <line x1="128" y1="46" x2="124" y2="78"/>
-        <line x1="44" y1="50" x2="36" y2="78"/>
-        <path d="M124 62L132 68L124 74" opacity="0.7"/>
-      </g>
-    </svg>
-  `,
-  decline: `
-    <svg viewBox="0 0 220 94">
-      <line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/>
-      <rect x="24" y="54" width="32" height="24" rx="3" opacity="0.5"/>
-      <g class="anim-push">
-        <circle cx="166" cy="40" r="7"/>
-        <path d="M159 45L104 49L44 54"/>
-        <line x1="132" y1="47" x2="128" y2="78"/>
-        <path d="M128 60L136 66L128 72" opacity="0.7"/>
-      </g>
-    </svg>
-  `,
-  pull: `
-    <svg viewBox="0 0 220 94">
-      <line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/>
-      <circle cx="122" cy="24" r="7"/>
-      <path d="M118 31L88 50L52 50"/>
-      <line x1="88" y1="50" x2="80" y2="78"/>
-      <line x1="52" y1="50" x2="44" y2="78"/>
-      <g class="anim-pull">
-        <path d="M118 36L146 28"/>
-        <path d="M138 22L148 28L138 35" opacity="0.75"/>
-      </g>
-    </svg>
-  `,
-  pullup: `
-    <svg viewBox="0 0 220 94">
-      <line x1="55" y1="14" x2="165" y2="14" stroke-width="3"/>
-      <g class="anim-pull">
-        <circle cx="110" cy="36" r="7"/>
-        <line x1="110" y1="43" x2="110" y2="68"/>
-        <path d="M110 47L86 14M110 47L134 14"/>
-        <path d="M110 68L102 84M110 68L118 84"/>
-      </g>
-    </svg>
-  `,
-  squat: `
-    <svg viewBox="0 0 220 94">
-      <line x1="16" y1="82" x2="204" y2="82" opacity="0.35"/>
-      <g class="anim-squat">
-        <circle cx="112" cy="22" r="7"/>
-        <path d="M112 29L94 49L122 54L122 82"/>
-        <path d="M94 49L80 82"/>
-        <path d="M112 34L142 38"/>
-        <path d="M104 42L96 50L104 58" opacity="0.7"/>
-      </g>
-    </svg>
-  `,
-  bridge: `
-    <svg viewBox="0 0 220 94">
-      <line x1="16" y1="80" x2="204" y2="80" opacity="0.35"/>
-      <circle cx="52" cy="73" r="6.5"/>
-      <path d="M58 75L114 52L154 78"/>
-      <line x1="154" y1="78" x2="174" y2="80"/>
-      <path d="M114 48L114 34" opacity="0.75"/>
-      <path d="M108 40L114 33L120 40" opacity="0.75"/>
-    </svg>
-  `,
-  core: `
-    <svg viewBox="0 0 220 94">
-      <line x1="16" y1="76" x2="204" y2="76" opacity="0.35"/>
-      <g class="anim-core">
-        <circle cx="164" cy="46" r="7"/>
-        <path d="M157 50L78 50L36 53"/>
-        <line x1="136" y1="50" x2="136" y2="76"/>
-        <line x1="78" y1="50" x2="38" y2="76"/>
-      </g>
-    </svg>
-  `,
-  arms: `
-    <svg viewBox="0 0 220 94">
-      <line x1="16" y1="84" x2="204" y2="84" opacity="0.35"/>
-      <circle cx="110" cy="22" r="7"/>
-      <line x1="110" y1="29" x2="110" y2="58"/>
-      <line x1="110" y1="58" x2="96" y2="84"/>
-      <line x1="110" y1="58" x2="124" y2="84"/>
-      <g class="anim-arms">
-        <path d="M110 34L76 22"/>
-        <path d="M110 34L144 22"/>
-      </g>
-    </svg>
-  `
+  push: `<svg viewBox="0 0 220 94"><line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/><g class="anim-push"><circle cx="164" cy="36" r="7"/><path d="M157 42L96 50L44 50"/><line x1="128" y1="46" x2="124" y2="78"/><line x1="44" y1="50" x2="36" y2="78"/><path d="M124 62L132 68L124 74" opacity="0.7"/></g></svg>`,
+  decline: `<svg viewBox="0 0 220 94"><line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/><rect x="24" y="54" width="32" height="24" rx="3" opacity="0.5"/><g class="anim-push"><circle cx="166" cy="40" r="7"/><path d="M159 45L104 49L44 54"/><line x1="132" y1="47" x2="128" y2="78"/><path d="M128 60L136 66L128 72" opacity="0.7"/></g></svg>`,
+  pull: `<svg viewBox="0 0 220 94"><line x1="16" y1="78" x2="204" y2="78" opacity="0.35"/><circle cx="122" cy="24" r="7"/><path d="M118 31L88 50L52 50"/><line x1="88" y1="50" x2="80" y2="78"/><line x1="52" y1="50" x2="44" y2="78"/><g class="anim-pull"><path d="M118 36L146 28"/><path d="M138 22L148 28L138 35" opacity="0.75"/></g></svg>`,
+  pullup: `<svg viewBox="0 0 220 94"><line x1="55" y1="14" x2="165" y2="14" stroke-width="3"/><g class="anim-pull"><circle cx="110" cy="36" r="7"/><line x1="110" y1="43" x2="110" y2="68"/><path d="M110 47L86 14M110 47L134 14"/><path d="M110 68L102 84M110 68L118 84"/></g></svg>`,
+  squat: `<svg viewBox="0 0 220 94"><line x1="16" y1="82" x2="204" y2="82" opacity="0.35"/><g class="anim-squat"><circle cx="112" cy="22" r="7"/><path d="M112 29L94 49L122 54L122 82"/><path d="M94 49L80 82"/><path d="M112 34L142 38"/><path d="M104 42L96 50L104 58" opacity="0.7"/></g></svg>`,
+  bridge: `<svg viewBox="0 0 220 94"><line x1="16" y1="80" x2="204" y2="80" opacity="0.35"/><circle cx="52" cy="73" r="6.5"/><path d="M58 75L114 52L154 78"/><line x1="154" y1="78" x2="174" y2="80"/><path d="M114 48L114 34" opacity="0.75"/><path d="M108 40L114 33L120 40" opacity="0.75"/></svg>`,
+  core: `<svg viewBox="0 0 220 94"><line x1="16" y1="76" x2="204" y2="76" opacity="0.35"/><g class="anim-core"><circle cx="164" cy="46" r="7"/><path d="M157 50L78 50L36 53"/><line x1="136" y1="50" x2="136" y2="76"/><line x1="78" y1="50" x2="38" y2="76"/></g></svg>`,
+  arms: `<svg viewBox="0 0 220 94"><line x1="16" y1="84" x2="204" y2="84" opacity="0.35"/><circle cx="110" cy="22" r="7"/><line x1="110" y1="29" x2="110" y2="58"/><line x1="110" y1="58" x2="96" y2="84"/><line x1="110" y1="58" x2="124" y2="84"/><g class="anim-arms"><path d="M110 34L76 22"/><path d="M110 34L144 22"/></g></svg>`
 };
 
 const EXERCISES = [
@@ -1716,6 +1868,7 @@ const EXERCISES = [
 const ICONS = {
   home: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
   trophy: `<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>`,
+  users: `<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
   chat: `<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1v-9a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>`,
   stats: `<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
   meal: `<svg viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 0 0 6 0V3M9 3v18M17 3v18M17 3c2.2 0 4 1.8 4 4v5h-4"/></svg>`,
@@ -1737,19 +1890,40 @@ const ICONS = {
   send: `<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>`,
   plus: `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`,
   trash: `<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>`,
-  save: `<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>`,
-  "rank-starter": `<svg viewBox="0 0 24 24"><polygon points="12 3 14.8 9 21.3 9.8 16.5 14.3 17.8 20.8 12 17.5 6.2 20.8 7.5 14.3 2.7 9.8 9.2 9"/></svg>`,
-  "rank-beginner": `<svg viewBox="0 0 24 24"><path d="M12 20V10M12 14c-4 0-7-2.5-7-6 4 0 7 2 7 6zM12 11c4 0 7-2.5 7-6-4 0-7 2-7 6z"/></svg>`,
-  "rank-disciplined": `<svg viewBox="0 0 24 24"><path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/></svg>`,
-  "rank-elite": `<svg viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10"/></svg>`,
-  "rank-legend": `<svg viewBox="0 0 24 24"><path d="M3 18L5 7l5 5 2-6 2 6 5-5 2 11H3zm0 2h18"/></svg>`,
-  "rank-stayhard": `<svg viewBox="0 0 24 24"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4.4 2.5-5.8.2 2.1 1.4 3.3 2.5 3.3 0-2.7 0-5.2 0-7.5z"/></svg>`
+  save: `<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>`
 };
 
-const PRO_PAGES = ["community", "exercises", "advice"];
+const PRO_PAGES = ["community", "exercises", "advice", "courses"];
 
 function hasActivePro() {
   return mySubscription?.status === "active";
+}
+
+function isThreeDollarPro() {
+  if (!hasActivePro()) return false;
+  const priceText = String(mySubscription?.plan_price || mySubscription?.plan || "");
+  return Number(mySubscription?.amount_usd) >= 3 || priceText.includes("3");
+}
+
+function applyTheme(themeName, shouldSave = false) {
+  const valid = ["obsidian", "slate", "forest", "crimson"].includes(themeName) ? themeName : "obsidian";
+  document.body.setAttribute("data-theme", valid);
+  if ($("themeSelect")) $("themeSelect").value = valid;
+  data.theme = valid;
+  if (shouldSave && user) save();
+}
+
+function setChatBoxColor(colorKey, shouldSave = false) {
+  const palette = CHAT_PALETTES[colorKey] ? colorKey : "default";
+  const cfg = CHAT_PALETTES[palette];
+  document.documentElement.style.setProperty("--chat-bg", cfg.box);
+  document.documentElement.style.setProperty("--chat-bubble", cfg.bubble);
+  document.documentElement.style.setProperty("--chat-mine", cfg.mine);
+  document.querySelectorAll("#chatColorSwatches .color-swatch").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-chat-color") === palette);
+  });
+  data.chat_color = palette;
+  if (shouldSave && user) save();
 }
 
 function syncProVisibility() {
@@ -1760,6 +1934,21 @@ function syncProVisibility() {
   if ($("unlockedProBox")) {
     $("unlockedProBox").classList.toggle("hidden", !unlocked);
   }
+  syncCourseCreatorState();
+}
+
+function syncCourseCreatorState() {
+  const canCreate = isThreeDollarPro();
+  if ($("courseTierHint")) {
+    $("courseTierHint").textContent = canCreate
+      ? "Your $3/month PRO tier is active: you can publish gym courses for members."
+      : "Requires an active $3/month PRO subscription to publish courses. You can still browse published courses below.";
+  }
+  ["courseTitle", "courseTopic", "coursePriceTag", "courseOutline", "createCourseBtn"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.disabled = !canCreate;
+  });
 }
 
 function renderQrPaymentBox(planLabel) {
@@ -1794,6 +1983,10 @@ function renderQrPaymentBox(planLabel) {
 
 function iconHtml(name, extraClass = "") {
   return `<span class="ico ${extraClass}">${ICONS[name] || ""}</span>`;
+}
+
+function crestHtml(crestKey, sizeClass = "") {
+  return `<span class="mg-crest ${sizeClass}" aria-hidden="true">${RANK_CRESTS[crestKey] || RANK_CRESTS.starter}</span>`;
 }
 
 function hydrateIcons(root = document) {
@@ -1835,7 +2028,7 @@ function renderFoodAdvice() {
 function selectPlan(label, amount) {
   selectedPlan = { label, amount };
   $("planCard1").classList.toggle("selected", amount === 1);
-  $("planCard2").classList.toggle("selected", amount === 2);
+  $("planCard2").classList.toggle("selected", amount === 3);
   $("subscribeBtnText").textContent = `Subscribe — ${label}`;
   if (mySubscription && !hasActivePro()) {
     renderQrPaymentBox(label);
@@ -1845,7 +2038,7 @@ function selectPlan(label, amount) {
 function renderMySubscription() {
   const box = $("mySubStatus");
   if (!mySubscription) {
-    box.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet. Choose $1/month or $2/month and click Subscribe.</span>`;
+    box.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet. Choose $1/month or $3/month and click Subscribe.</span>`;
     renderQrPaymentBox();
     syncProVisibility();
     return;
@@ -1948,14 +2141,168 @@ async function subscribePro() {
   }
 }
 
+async function createGymCourse() {
+  if (!user) return;
+  if (!isThreeDollarPro()) {
+    alert("Gym Course creation requires an active $3/month PRO plan.");
+    return;
+  }
+  const title = $("courseTitle").value.trim();
+  const topic = $("courseTopic").value.trim();
+  const priceTag = $("coursePriceTag").value.trim() || "$3 PRO Creator Course";
+  const outline = $("courseOutline").value.trim();
+  if (!title || !topic || !outline) {
+    alert("Please fill in course title, what it teaches, and the outline.");
+    return;
+  }
+
+  const courseItem = {
+    id: "course_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    owner_id: user.id,
+    creator_name: data.name || user.email.split("@")[0],
+    title,
+    topic,
+    price_tag: priceTag,
+    outline,
+    created_at: new Date().toISOString()
+  };
+
+  const { error } = await db.from("gym_courses").insert(courseItem);
+  if (error) {
+    localCourses.unshift(courseItem);
+    renderGymCourses(localCourses);
+  } else {
+    await loadGymCourses();
+  }
+
+  $("courseTitle").value = "";
+  $("courseTopic").value = "";
+  $("coursePriceTag").value = "";
+  $("courseOutline").value = "";
+  alert("Gym course published.");
+}
+
+async function loadGymCourses() {
+  const { data: rows, error } = await db
+    .from("gym_courses")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (!error && Array.isArray(rows)) {
+    renderGymCourses(rows);
+  } else {
+    renderGymCourses(localCourses);
+  }
+}
+
+function renderGymCourses(list) {
+  const el = $("courseList");
+  if (!el) return;
+  el.innerHTML = (list || []).map(c => `
+    <article class="course-card">
+      <div class="verdict-head">
+        <b>${esc(c.title)}</b>
+        <span class="pro-pill">${esc(c.price_tag || "$3 PRO")}</span>
+      </div>
+      <div class="muted"><b>Teaches:</b> ${esc(c.topic)}</div>
+      <p style="font-size:13.5px;color:#e2e2e2;white-space:pre-line">${esc(c.outline)}</p>
+      <small class="muted">Coach: ${esc(c.creator_name || "Member")}</small>
+    </article>
+  `).join("") || "<p class='muted'>No gym courses published yet.</p>";
+}
+
+async function createGroup() {
+  if (!user) return;
+  const name = $("groupNameInput").value.trim();
+  const goal = $("groupGoalInput").value.trim() || "Consistency";
+  const description = $("groupDescInput").value.trim();
+  if (!name) {
+    alert("Please enter a group name.");
+    return;
+  }
+
+  const groupItem = {
+    id: "grp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    owner_id: user.id,
+    creator_name: data.name || user.email.split("@")[0],
+    name,
+    goal,
+    description,
+    members: [user.id],
+    created_at: new Date().toISOString()
+  };
+
+  const { error } = await db.from("training_groups").insert(groupItem);
+  if (error) {
+    localGroups.unshift(groupItem);
+    renderGroups(localGroups);
+  } else {
+    await loadGroups();
+  }
+
+  $("groupNameInput").value = "";
+  $("groupGoalInput").value = "";
+  $("groupDescInput").value = "";
+}
+
+async function loadGroups() {
+  const { data: rows, error } = await db
+    .from("training_groups")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (!error && Array.isArray(rows)) {
+    renderGroups(rows);
+  } else {
+    renderGroups(localGroups);
+  }
+}
+
+async function toggleJoinGroup(groupId) {
+  if (!user) return;
+  const targetGroup = localGroups.find(g => g.id === groupId);
+  if (targetGroup) {
+    const list = Array.isArray(targetGroup.members) ? targetGroup.members : [];
+    targetGroup.members = list.includes(user.id)
+      ? list.filter(id => id !== user.id)
+      : [...list, user.id];
+    renderGroups(localGroups);
+  }
+}
+
+function renderGroups(list) {
+  const el = $("groupList");
+  if (!el) return;
+  el.innerHTML = (list || []).map(g => {
+    const members = Array.isArray(g.members) ? g.members : [];
+    const joined = user && members.includes(user.id);
+    return `
+      <article class="group-card">
+        <div class="verdict-head">
+          <b>${esc(g.name)}</b>
+          <span class="pro-pill">${esc(g.goal || "GROUP")}</span>
+        </div>
+        <p class="muted">${esc(g.description || "Focused daily training group.")}</p>
+        <div class="inline" style="justify-content:space-between;margin-top:auto">
+          <small class="muted">By ${esc(g.creator_name || "Member")} · ${members.length} member(s)</small>
+          <button class="${joined ? "secondary" : ""}" style="padding:7px 12px;font-size:12px" onclick="toggleJoinGroup('${esc(g.id)}')">${joined ? "Joined" : "Join Group"}</button>
+        </div>
+      </article>
+    `;
+  }).join("") || "<p class='muted'>No groups created yet. Create the first one above.</p>";
+}
+
 function getRankInfo(completed, total) {
-  if (total === 0) return { name: "STARTER", icon: "rank-starter" };
+  if (total === 0) return { name: "STARTER", crest: "starter" };
   const percent = completed / total;
-  if (percent >= 1) return { name: "STAY HARD", icon: "rank-stayhard" };
-  if (percent >= 0.75) return { name: "LEGEND", icon: "rank-legend" };
-  if (percent >= 0.5) return { name: "ELITE", icon: "rank-elite" };
-  if (percent >= 0.25) return { name: "DISCIPLINED", icon: "rank-disciplined" };
-  return { name: "BEGINNER", icon: "rank-beginner" };
+  if (percent >= 1) return { name: "STAY HARD", crest: "stayhard" };
+  if (percent >= 0.8) return { name: "DIAMOND", crest: "diamond" };
+  if (percent >= 0.6) return { name: "GOLD", crest: "gold" };
+  if (percent >= 0.4) return { name: "SILVER", crest: "silver" };
+  if (percent >= 0.2) return { name: "BRONZE", crest: "bronze" };
+  return { name: "STARTER", crest: "starter" };
 }
 
 function setActiveNav(pageName) {
@@ -1987,6 +2334,11 @@ async function page(pageName) {
   el.classList.add("fade-in");
 
   if (pageName === "ranks") loadLeaderboard();
+  if (pageName === "groups") loadGroups();
+  if (pageName === "courses") {
+    syncCourseCreatorState();
+    loadGymCourses();
+  }
   if (pageName === "premium") {
     await refreshSubscriptionStatus();
     renderMySubscription();
@@ -2115,7 +2467,7 @@ async function loadLeaderboard() {
           </div>
         </div>
         <div class="rank-row-right">
-          <span class="rank-chip">${iconHtml(m.rankInfo.icon, "ico-sm")}<span>${esc(m.rankInfo.name)}</span></span>
+          <span class="rank-chip">${crestHtml(m.rankInfo.crest)}<span>${esc(m.rankInfo.name)}</span></span>
         </div>
       </div>
     `;
@@ -2247,6 +2599,8 @@ async function loadData() {
     await save();
   }
 
+  applyTheme(data.theme || "obsidian", false);
+  setChatBoxColor(data.chat_color || "default", false);
   await refreshSubscriptionStatus();
   renderAll();
 }
@@ -2303,7 +2657,7 @@ function renderHabits() {
   $("doneCount").textContent = completed.length;
   $("progress").textContent = Math.round(completed.length / Math.max(1, total) * 100) + "%";
   $("rank").textContent = rankInfo.name;
-  $("rankBadge").innerHTML = `${iconHtml(rankInfo.icon, "ico-rank")}<span>RANK: ${esc(rankInfo.name)}</span>`;
+  $("rankBadge").innerHTML = `${crestHtml(rankInfo.crest, "lg")}<span>RANK: ${esc(rankInfo.name)}</span>`;
 }
 
 async function toggleHabit(index, checked) {
@@ -2362,6 +2716,7 @@ function renderMeals() {
 function renderProfile() {
   $("displayName").value = data.name || "";
   $("bio").value = data.bio || "";
+  if ($("themeSelect")) $("themeSelect").value = data.theme || "obsidian";
   $("avatarPreview").src = data.avatar_url ||
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3Ctext x='50%25' y='55%25' fill='%23f4f4f4' text-anchor='middle' font-size='30'%3E%2B%3C/text%3E%3C/svg%3E";
   $("profileEmail").textContent = user?.email || "";
@@ -2386,6 +2741,8 @@ async function saveProfile() {
     syncFileName("avatarFile", "avatarFileName");
     data.name = $("displayName").value.trim();
     data.bio = $("bio").value.trim();
+    data.theme = $("themeSelect")?.value || data.theme || "obsidian";
+    applyTheme(data.theme, false);
     await save();
     renderProfile();
     $("homeName").textContent = data.name || "G";
@@ -2397,9 +2754,9 @@ async function saveProfile() {
 
 async function uploadMedia(file) {
   if (!file) return { url: null, type: null };
-  if (file.size > 25 * 1024 * 1024) throw Error("Media size limit: 25 MB.");
-  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm"];
-  if (!allowed.includes(file.type)) throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4 and WEBM.");
+  if (file.size > 50 * 1024 * 1024) throw Error("Media size limit: 50 MB.");
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
+  if (!allowed.includes(file.type)) throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.");
   const type = file.type.startsWith("video/") ? "video" : "image";
   const path = user.id + "/feed-" + Date.now() + "." + fileExt(file);
   const { error } = await db.storage.from("community-media").upload(path, file, { contentType: file.type });
@@ -2413,26 +2770,35 @@ async function uploadMedia(file) {
 async function sendMessage() {
   try {
     const text = $("messageText").value.trim();
-    const file = $("chatImage").files[0];
+    const file = $("chatMedia").files[0];
     if (!text && !file) return;
     const media = await uploadMedia(file);
-    if (media.type === "video") throw Error("Chat attachments currently support images only.");
-    const fallbackText = text || (media.url ? "[Image]" : "");
+    const fallbackText = text || (media.type === "video" ? "[Video]" : media.url ? "[Image]" : "");
     const { error } = await db.from("community_messages").insert({
       user_id: user.id,
       display_name: data.name || user.email.split("@")[0],
       content: fallbackText,
       message: fallbackText,
-      image_url: media.url
+      image_url: media.url,
+      media_type: media.type
     });
     if (error) throw error;
     $("messageText").value = "";
-    $("chatImage").value = "";
-    syncFileName("chatImage", "chatImageName");
+    $("chatMedia").value = "";
+    syncFileName("chatMedia", "chatMediaName");
     await loadMessages();
   } catch (error) {
     alert("Message failed: " + error.message);
   }
+}
+
+function renderMediaAttachment(m) {
+  if (!m.image_url) return "";
+  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(m.image_url);
+  if (isVideo) {
+    return `<video class="media" src="${esc(m.image_url)}" controls playsinline preload="metadata"></video>`;
+  }
+  return `<img class="media" src="${esc(m.image_url)}" alt="Shared media">`;
 }
 
 async function loadMessages() {
@@ -2455,7 +2821,7 @@ async function loadMessages() {
       <div class="msg ${m.user_id === user.id ? "mine" : ""}">
         <b>${esc(m.display_name || "Member")}</b>
         <div>${esc(bodyText)}</div>
-        ${m.image_url ? `<img class="media" src="${esc(m.image_url)}" alt="Shared image">` : ""}
+        ${renderMediaAttachment(m)}
         <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
         ${m.user_id === user.id
           ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
@@ -2479,6 +2845,8 @@ syncProVisibility();
 setActiveNav("home");
 renderExercises();
 renderFoodAdvice();
+renderGymCourses(localCourses);
+renderGroups(localGroups);
 
 db.auth.onAuthStateChange(async (_, session) => {
   user = session?.user || null;
