@@ -2835,6 +2835,21 @@ function renderGroupMediaAttachment(m) {
   return `<img class="media" src="${esc(url)}" alt="Shared group media">`;
 }
 
+function renderGroupMessagesList(list) {
+  const el = $("groupMessages");
+  if (!el) return;
+  const msgs = Array.isArray(list) ? list : [];
+  el.innerHTML = msgs.map(m => `
+    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+      <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
+      <div>${esc(m.content || "")}</div>
+      ${renderGroupMediaAttachment(m)}
+      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+    </div>
+  `).join("") || "<p class='muted'>No group messages yet. Start the conversation!</p>";
+  el.scrollTop = el.scrollHeight;
+}
+
 async function loadGroupMessages() {
   const el = $("groupMessages");
   if (!el) return;
@@ -2860,15 +2875,7 @@ async function loadGroupMessages() {
     groupMessagesMap[selectedGroupId] = mergedMsgs;
   }
 
-  el.innerHTML = mergedMsgs.map(m => `
-    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
-      <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
-      <div>${esc(m.content || "")}</div>
-      ${renderGroupMediaAttachment(m)}
-      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-    </div>
-  `).join("") || "<p class='muted'>No group messages yet. Start the conversation!</p>";
-  el.scrollTop = el.scrollHeight;
+  renderGroupMessagesList(mergedMsgs);
 }
 
 async function sendGroupMessage() {
@@ -2898,7 +2905,7 @@ async function sendGroupMessage() {
     };
 
     groupMessagesMap[selectedGroupId] = [...(groupMessagesMap[selectedGroupId] || []), msgItem];
-    renderGroupMessages();
+    renderGroupMessagesList(groupMessagesMap[selectedGroupId]);
 
     const { error } = await db.from("group_messages").insert(msgItem);
     if (error) {
