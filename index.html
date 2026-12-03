@@ -344,6 +344,89 @@ body {
   color: #e8e8e8;
 }
 
+.idea-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.idea-card {
+  background: rgba(20, 20, 20, 0.84);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.idea-card.approved {
+  border-color: rgba(110, 231, 183, 0.55);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(20, 20, 20, 0.88));
+}
+
+.status-approved {
+  font-size: 10.5px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  white-space: nowrap;
+}
+
+.status-pending {
+  font-size: 10.5px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(250, 204, 21, 0.12);
+  color: #fde047;
+  white-space: nowrap;
+}
+
+.vote-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vote-btn {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  margin: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #e5e5e5;
+  border: 1px solid var(--line);
+}
+
+.vote-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--line-strong);
+}
+
+.vote-btn.active-like {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(110, 231, 183, 0.7);
+  color: #a7f3d0;
+}
+
+.vote-btn.active-dislike {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.7);
+  color: #fecaca;
+}
+
 .auth {
   position: relative;
   z-index: 1;
@@ -1113,6 +1196,7 @@ input:focus, textarea:focus, select:focus {
       <button data-nav="ranks" onclick="page('ranks')"><span class="nav-left"><span class="ico" data-icon="trophy"></span><span>Member Ranks</span></span></button>
       <button data-nav="friendchat" onclick="page('friendchat')"><span class="nav-left"><span class="ico" data-icon="users"></span><span>Friend Chat</span></span><span class="free-pill">FREE</span></button>
       <button data-nav="groups" onclick="page('groups')"><span class="nav-left"><span class="ico" data-icon="users"></span><span>Groups</span></span></button>
+      <button data-nav="ideas" onclick="page('ideas')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Suggestions</span></span><span class="free-pill">VOTE</span></button>
       <button data-nav="stats" onclick="page('stats')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></span></button>
       <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span></button>
@@ -1132,19 +1216,19 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="home"></span></span>
           <h1>Welcome back, <span id="homeName">G</span>!</h1>
         </div>
-        <p class="muted">Build yourself. Build your future.</p>
+        <p class="muted">3-month rank grind (90 days). STAY HARD requires 90 days with zero broken days.</p>
 
         <div class="rank-badge" id="rankBadge" style="cursor:pointer" onclick="page('ranks')" title="View all member ranks"><span class="mg-crest lg"></span><span>RANK: STARTER</span></div>
 
         <div class="xp-box">
           <div class="xp-top">
-            <span>XP Progress to Rank Up</span>
-            <span id="xpLabel">0 / 100 XP</span>
+            <span id="rankProgressTitle">90-Day Grind &amp; Streak Status</span>
+            <span id="xpLabel">0 / 90 Days · 0 XP</span>
           </div>
           <div class="xp-track">
             <div id="xpBarFill" class="xp-fill"></div>
           </div>
-          <p class="muted" style="margin-top:6px">Each checked habit grants +20 XP (up to 100 XP) toward higher rank crests.</p>
+          <p id="rankSubHint" class="muted" style="margin-top:6px">Bronze: 15d · Silver: 30d · Gold: 50d · Diamond: 75d · STAY HARD: 90d + unbroken streak.</p>
         </div>
 
         <div class="quote-box" id="dailyQuote">
@@ -1155,10 +1239,10 @@ input:focus, textarea:focus, select:focus {
         <div class="statrow">
           <div class="stat-card">
             <div class="stat-head">
-              <div class="label">Today's XP</div>
+              <div class="label">Grind Days / Streak</div>
               <span class="ico ico-sm muted" data-icon="progress"></span>
             </div>
-            <div class="value" id="xpStatValue">0 / 100</div>
+            <div class="value" id="xpStatValue">0d (0 streak)</div>
           </div>
 
           <div class="stat-card">
@@ -1189,7 +1273,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="trophy"></span></span>
           <h1>Member Ranks</h1>
         </div>
-        <p class="muted">Tap any member to view their profile, rank crest, bio, and add them as a friend.</p>
+        <p class="muted">Ranks take up to 90 days (3 months) to grind. STAY HARD requires 90 days with an unbroken streak.</p>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between">
@@ -1315,6 +1399,45 @@ input:focus, textarea:focus, select:focus {
           </div>
 
           <button id="sendGroupMsgBtn" onclick="sendGroupMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Group Message</span></span></button>
+        </div>
+      </section>
+
+      <section id="ideas" class="page hidden">
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="award"></span></span>
+          <h1>Suggestions &amp; Fun Upgrades</h1>
+          <span class="free-pill">COMMUNITY VOTE</span>
+        </div>
+        <p class="muted">Suggest improvements or fun additions for the web app. Ideas are approved automatically when they pass the like threshold based on dislikes.</p>
+
+        <div class="advice-note-card">
+          <b>Approval Rules (No Impossible Thresholds)</b>
+          <ul class="advice-note-list">
+            <li><b>Base Rule:</b> Must have <b>more than 100 likes</b> (101+ likes) to qualify.</li>
+            <li><b>10–20 Dislikes:</b> Needs <b>200 likes</b> to be approved.</li>
+            <li><b>30–50 Dislikes:</b> Needs <b>500 likes</b> to be approved.</li>
+            <li><b>100+ Dislikes:</b> Needs <b>1,000 likes</b> to be approved.</li>
+          </ul>
+        </div>
+
+        <div class="panel" style="margin-top:14px">
+          <h3 style="margin-bottom:8px">Create an Improvement or Fun Idea</h3>
+          <input id="ideaTitleInput" maxlength="90" placeholder="Idea title (e.g. Add mini workout streak wheel or fun sound badges)">
+          <select id="ideaCategoryInput">
+            <option value="Improvement">Web Improvement</option>
+            <option value="Fun Addition">Fun Addition</option>
+            <option value="Advice / Tip">Training &amp; Advice</option>
+          </select>
+          <textarea id="ideaDescInput" rows="3" maxlength="500" placeholder="Explain what feels boring or what fun feature/advice you want added..."></textarea>
+          <button onclick="createImprovementIdea()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Post Suggestion</span></span></button>
+        </div>
+
+        <div class="panel">
+          <div class="inline" style="justify-content:space-between">
+            <h3>Submitted Ideas</h3>
+            <span id="ideaCountLabel" class="muted"></span>
+          </div>
+          <div id="ideaList" class="idea-list"></div>
         </div>
       </section>
 
@@ -1636,13 +1759,35 @@ const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
 const XP_PER_HABIT = 20;
 const MAX_DAILY_XP = 100;
+const STAY_HARD_DAYS = 90;
 
 const LOCAL_GROUPS_KEY = "mg_training_groups_v1";
 const LOCAL_GROUP_MSGS_KEY = "mg_group_messages_v1";
+const LOCAL_IDEAS_KEY = "mg_improvement_ideas_v1";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0, 10);
+
+function dateOffsetKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().slice(0, 10);
+}
+
+const today = () => dateOffsetKey(0);
+
+function parseDateKey(dateStr) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ""))) return null;
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function diffDaysBetweenKeys(olderKey, newerKey) {
+  const a = parseDateKey(olderKey);
+  const b = parseDateKey(newerKey);
+  if (!a || !b) return 0;
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
 
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
   "&": "&amp;",
@@ -1693,6 +1838,33 @@ const RANK_CRESTS = {
   stayhard: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cStayHard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M10 19C5 14 3 9 5 6c3 1 5 4 6 8M38 19c5-5 7-10 5-13-3 1-5 4-6 8" fill="none" stroke="url(#cStayHard)" stroke-width="2.1" stroke-linecap="round"/><path d="M15 7l4.5 4.5L24 5l4.5 6.5L33 7l-1.5 5h-15L15 7z" fill="#fef9c3" stroke="#ffffff" stroke-width="0.9"/><circle cx="24" cy="23" r="11.5" fill="url(#cStayHard)" stroke="#fefce8" stroke-width="1.5"/><path d="M24 16c2.2 3.2 5 5.2 5 8.8a5 5 0 0 1-10 0c0-2.1 1-3.8 2.2-5 .2 1.8 1.2 2.8 2.8 2.8V16z" fill="#451a03" opacity="0.72"/></svg>`
 };
 
+const DEFAULT_IDEAS = [
+  {
+    id: "idea_default_1",
+    author_id: null,
+    author_name: "MR.GIIBYE",
+    title: "Add a Fun Streak Sound & Mini Challenge Card",
+    category: "Fun Addition",
+    description: "Add a fun daily mini-challenge card (like 30s plank or hydration sprint) so checking in feels less repetitive.",
+    likes: 105,
+    dislikes: 0,
+    votes: {},
+    created_at: new Date().toISOString()
+  },
+  {
+    id: "idea_default_2",
+    author_id: null,
+    author_name: "MR.GIIBYE",
+    title: "Quick Rest Timer & Workout Tips Popup",
+    category: "Advice / Tip",
+    description: "Give a quick 60s/90s rest timer and practical advice when bro feels the web is getting boring.",
+    likes: 42,
+    dislikes: 15,
+    votes: {},
+    created_at: new Date().toISOString()
+  }
+];
+
 let user = null;
 let currentExerciseGroup = "all";
 let selectedPlan = { label: "$1/month", amount: 1 };
@@ -1700,6 +1872,7 @@ let mySubscription = null;
 let localGroups = readStorageJson(LOCAL_GROUPS_KEY, []);
 let selectedGroupId = localGroups[0]?.id || null;
 let groupMessagesMap = readStorageJson(LOCAL_GROUP_MSGS_KEY, {});
+let improvementIdeas = readStorageJson(LOCAL_IDEAS_KEY, DEFAULT_IDEAS);
 let localCourses = [];
 let knownMembers = [];
 let friendRequests = [];
@@ -1832,13 +2005,184 @@ function isThreeDollarPro() {
 
 function computeXp(completedCount) { return Math.min(MAX_DAILY_XP, Math.max(0, completedCount) * XP_PER_HABIT); }
 
-function getRankByXp(xp) {
-  if (xp >= 100) return { name: "STAY HARD", crest: "stayhard" };
-  if (xp >= 80) return { name: "DIAMOND", crest: "diamond" };
-  if (xp >= 60) return { name: "GOLD", crest: "gold" };
-  if (xp >= 40) return { name: "SILVER", crest: "silver" };
-  if (xp >= 20) return { name: "BRONZE", crest: "bronze" };
+/* 3-Month (90-Day) Grind + Unbroken Streak for STAY HARD */
+function computeGrindStats(doneMap) {
+  const safeMap = doneMap && typeof doneMap === "object" ? doneMap : {};
+  const activeDates = Object.keys(safeMap)
+    .filter(k => parseDateKey(k) && Array.isArray(safeMap[k]) && safeMap[k].length > 0)
+    .sort();
+
+  const grindDays = activeDates.length;
+  const todayKey = today();
+  const yesterdayKey = dateOffsetKey(-1);
+
+  let currentStreak = 0;
+  if (activeDates.length > 0) {
+    const lastActive = activeDates[activeDates.length - 1];
+    const gapToToday = diffDaysBetweenKeys(lastActive, todayKey);
+    if (gapToToday <= 1) {
+      currentStreak = 1;
+      for (let i = activeDates.length - 1; i > 0; i--) {
+        const diff = diffDaysBetweenKeys(activeDates[i - 1], activeDates[i]);
+        if (diff === 1) currentStreak++;
+        else break;
+      }
+    }
+  }
+
+  let streakBroken = false;
+  if (activeDates.length > 0) {
+    for (let i = 1; i < activeDates.length; i++) {
+      if (diffDaysBetweenKeys(activeDates[i - 1], activeDates[i]) > 1) {
+        streakBroken = true;
+        break;
+      }
+    }
+    const lastActive = activeDates[activeDates.length - 1];
+    if (diffDaysBetweenKeys(lastActive, todayKey) > 1 && lastActive !== yesterdayKey) {
+      streakBroken = true;
+    }
+  }
+
+  return { grindDays, currentStreak, streakBroken };
+}
+
+function getRankByXp(xp, grindStats = null) {
+  const stats = grindStats || { grindDays: 0, currentStreak: 0, streakBroken: false };
+  const days = Number(stats.grindDays) || 0;
+  const streak = Number(stats.currentStreak) || 0;
+  const broken = Boolean(stats.streakBroken);
+
+  if (days >= STAY_HARD_DAYS && streak >= STAY_HARD_DAYS && !broken) {
+    return { name: "STAY HARD", crest: "stayhard" };
+  }
+  if (days >= 75) return { name: "DIAMOND", crest: "diamond" };
+  if (days >= 50) return { name: "GOLD", crest: "gold" };
+  if (days >= 30) return { name: "SILVER", crest: "silver" };
+  if (days >= 15 || (days >= 1 && (Number(xp) || 0) >= 20)) {
+    return { name: "BRONZE", crest: "bronze" };
+  }
   return { name: "STARTER", crest: "starter" };
+}
+
+/* Improvement Ideas & Approval Rules */
+function requiredLikesForDislikes(dislikes) {
+  const d = Math.max(0, Number(dislikes) || 0);
+  if (d >= 100) return 1000;
+  if (d >= 30) return 500;
+  if (d >= 10) return 200;
+  return 101;
+}
+
+function isIdeaApproved(idea) {
+  const likes = Math.max(0, Number(idea?.likes) || 0);
+  const dislikes = Math.max(0, Number(idea?.dislikes) || 0);
+  const req = requiredLikesForDislikes(dislikes);
+  return likes > 100 && likes >= req;
+}
+
+function persistIdeas() {
+  writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
+}
+
+function createImprovementIdea() {
+  if (!user) return;
+  const title = ($("ideaTitleInput")?.value || "").trim();
+  const category = $("ideaCategoryInput")?.value || "Improvement";
+  const description = ($("ideaDescInput")?.value || "").trim();
+
+  if (!title || !description) {
+    alert("Please enter both an idea title and a description.");
+    return;
+  }
+
+  const newIdea = {
+    id: "idea_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    author_id: user.id,
+    author_name: data.name || user.email.split("@")[0],
+    title,
+    category,
+    description,
+    likes: 1,
+    dislikes: 0,
+    votes: { [user.id]: "like" },
+    created_at: new Date().toISOString()
+  };
+
+  improvementIdeas = [newIdea, ...improvementIdeas];
+  persistIdeas();
+
+  $("ideaTitleInput").value = "";
+  $("ideaDescInput").value = "";
+  renderImprovementIdeas();
+}
+
+function voteImprovementIdea(ideaId, voteType) {
+  if (!user) return;
+  const idea = improvementIdeas.find(item => item.id === ideaId);
+  if (!idea) return;
+
+  idea.votes = idea.votes && typeof idea.votes === "object" ? idea.votes : {};
+  const prevVote = idea.votes[user.id] || null;
+
+  if (prevVote === "like") idea.likes = Math.max(0, (Number(idea.likes) || 0) - 1);
+  if (prevVote === "dislike") idea.dislikes = Math.max(0, (Number(idea.dislikes) || 0) - 1);
+
+  if (prevVote === voteType) {
+    delete idea.votes[user.id];
+  } else {
+    idea.votes[user.id] = voteType;
+    if (voteType === "like") idea.likes = (Number(idea.likes) || 0) + 1;
+    if (voteType === "dislike") idea.dislikes = (Number(idea.dislikes) || 0) + 1;
+  }
+
+  persistIdeas();
+  renderImprovementIdeas();
+}
+
+function renderImprovementIdeas() {
+  const listEl = $("ideaList");
+  if (!listEl) return;
+
+  if ($("ideaCountLabel")) {
+    $("ideaCountLabel").textContent = `${improvementIdeas.length} idea${improvementIdeas.length === 1 ? "" : "s"}`;
+  }
+
+  listEl.innerHTML = (improvementIdeas || []).map(idea => {
+    const likes = Math.max(0, Number(idea.likes) || 0);
+    const dislikes = Math.max(0, Number(idea.dislikes) || 0);
+    const needed = requiredLikesForDislikes(dislikes);
+    const approved = isIdeaApproved(idea);
+    const myVote = user && idea.votes ? idea.votes[user.id] : null;
+    const remaining = Math.max(0, needed - likes);
+
+    return `
+      <article class="idea-card ${approved ? "approved" : ""}">
+        <div class="verdict-head">
+          <div>
+            <b>${esc(idea.title)}</b>
+            <span class="pro-pill" style="margin-left:6px">${esc(idea.category || "Improvement")}</span>
+          </div>
+          <span class="${approved ? "status-approved" : "status-pending"}">${approved ? "APPROVED" : "NEEDS MORE LIKES"}</span>
+        </div>
+
+        <p style="font-size:13.5px;color:#e2e2e2;white-space:pre-line">${esc(idea.description)}</p>
+
+        <div class="vote-bar">
+          <div class="inline" style="gap:6px">
+            <button type="button" class="vote-btn ${myVote === "like" ? "active-like" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'like')">Like (${likes})</button>
+            <button type="button" class="vote-btn ${myVote === "dislike" ? "active-dislike" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'dislike')">Dislike (${dislikes})</button>
+          </div>
+          <small class="muted">${approved
+            ? `Passed requirement (${likes}/${needed} likes with ${dislikes} dislikes)`
+            : `Target: ${needed} likes (${remaining} more like${remaining === 1 ? "" : "s"} needed · ${dislikes} dislike${dislikes === 1 ? "" : "s"})`
+          }</small>
+        </div>
+
+        <small class="muted">Suggested by ${idea.author_id ? `<a class="member-link" style="color:inherit;font-weight:700" onclick="openMemberProfile('${esc(idea.author_id)}')">${esc(idea.author_name || "Member")}</a>` : esc(idea.author_name || "Member")}</small>
+      </article>
+    `;
+  }).join("") || "<p class='muted'>No suggestions yet. Add the first one above!</p>";
 }
 
 function applyTheme(themeName, shouldSave = false) {
@@ -2117,10 +2461,7 @@ async function loadMembersDirectory() {
     const raw = r.data || {};
     const doneMap = raw.done && typeof raw.done === "object" ? raw.done : {};
     const todayDone = Array.isArray(doneMap[today()]) ? doneMap[today()] : [];
-    let allTimeCompleted = 0;
-    Object.values(doneMap).forEach(arr => {
-      if (Array.isArray(arr)) allTimeCompleted += arr.length;
-    });
+    const grindStats = computeGrindStats(doneMap);
     return {
       user_id: r.user_id,
       name: (raw.name || "").trim() || (raw.email ? raw.email.split("@")[0] : "Member"),
@@ -2130,7 +2471,9 @@ async function loadMembersDirectory() {
       xp: computeXp(todayDone.length),
       completedToday: todayDone.length,
       totalHabits: Array.isArray(raw.habits) ? raw.habits.length : 0,
-      allTimeCompleted,
+      grindDays: grindStats.grindDays,
+      currentStreak: grindStats.currentStreak,
+      streakBroken: grindStats.streakBroken,
       updated_at: r.updated_at || ""
     };
   });
@@ -2158,10 +2501,7 @@ async function openMemberProfile(targetUserId) {
       const raw = res.data.data || {};
       const doneMap = raw.done && typeof raw.done === "object" ? raw.done : {};
       const todayDone = Array.isArray(doneMap[today()]) ? doneMap[today()] : [];
-      let allTimeCompleted = 0;
-      Object.values(doneMap).forEach(arr => {
-        if (Array.isArray(arr)) allTimeCompleted += arr.length;
-      });
+      const grindStats = computeGrindStats(doneMap);
       member = {
         user_id: res.data.user_id,
         name: (raw.name || "").trim() || (raw.email ? raw.email.split("@")[0] : "Member"),
@@ -2170,7 +2510,9 @@ async function openMemberProfile(targetUserId) {
         xp: computeXp(todayDone.length),
         completedToday: todayDone.length,
         totalHabits: Array.isArray(raw.habits) ? raw.habits.length : 0,
-        allTimeCompleted
+        grindDays: grindStats.grindDays,
+        currentStreak: grindStats.currentStreak,
+        streakBroken: grindStats.streakBroken
       };
     }
   }
@@ -2180,7 +2522,11 @@ async function openMemberProfile(targetUserId) {
     return;
   }
 
-  const rankInfo = getRankByXp(member.xp || 0);
+  const rankInfo = getRankByXp(member.xp || 0, {
+    grindDays: member.grindDays || 0,
+    currentStreak: member.currentStreak || 0,
+    streakBroken: Boolean(member.streakBroken)
+  });
   const isMe = user && member.user_id === user.id;
   const isFriend = acceptedFriends.some(f => f.user_id === member.user_id);
 
@@ -2208,12 +2554,12 @@ async function openMemberProfile(targetUserId) {
 
     <div class="profile-modal-stats">
       <div class="stat-card" style="padding:12px">
-        <div class="label">Today's XP</div>
-        <div class="value" style="font-size:18px">${member.xp || 0} / 100</div>
+        <div class="label">Grind Days / 90d</div>
+        <div class="value" style="font-size:18px">${member.grindDays || 0} / 90</div>
       </div>
       <div class="stat-card" style="padding:12px">
-        <div class="label">Total Habits Done</div>
-        <div class="value" style="font-size:18px">${member.allTimeCompleted || 0}</div>
+        <div class="label">Streak Status</div>
+        <div class="value" style="font-size:18px">${member.currentStreak || 0}d ${member.streakBroken ? "(Broken)" : "(Clean)"}</div>
       </div>
     </div>
 
@@ -3012,6 +3358,7 @@ async function page(pageName) {
     await refreshFriendsAndChat();
     await loadGroups();
   }
+  if (pageName === "ideas") renderImprovementIdeas();
   if (pageName === "courses") {
     await refreshSubscriptionStatus();
     syncCourseCreatorState();
@@ -3099,13 +3446,9 @@ async function loadLeaderboard() {
     const todayDone = Array.isArray(doneMap[todayKey]) ? doneMap[todayKey] : [];
     const completedToday = todayDone.length;
     const xp = computeXp(completedToday);
+    const grindStats = computeGrindStats(doneMap);
 
-    let allTimeCompleted = 0;
-    Object.values(doneMap).forEach(arr => {
-      if (Array.isArray(arr)) allTimeCompleted += arr.length;
-    });
-
-    const rankInfo = getRankByXp(xp);
+    const rankInfo = getRankByXp(xp, grindStats);
     return {
       user_id: row.user_id,
       name: (row.display_name || "").trim() || "Member",
@@ -3113,14 +3456,27 @@ async function loadLeaderboard() {
       xp,
       completedToday,
       totalHabits: habits.length,
-      allTimeCompleted,
+      grindDays: grindStats.grindDays,
+      currentStreak: grindStats.currentStreak,
+      streakBroken: grindStats.streakBroken,
       rankInfo
     };
   });
 
+  const rankOrder = {
+    "STAY HARD": 6,
+    "DIAMOND": 5,
+    "GOLD": 4,
+    "SILVER": 3,
+    "BRONZE": 2,
+    "STARTER": 1
+  };
+
   ranked.sort((a, b) => {
-    if (b.xp !== a.xp) return b.xp - a.xp;
-    if (b.allTimeCompleted !== a.allTimeCompleted) return b.allTimeCompleted - a.allTimeCompleted;
+    const rDiff = (rankOrder[b.rankInfo.name] || 0) - (rankOrder[a.rankInfo.name] || 0);
+    if (rDiff !== 0) return rDiff;
+    if (b.grindDays !== a.grindDays) return b.grindDays - a.grindDays;
+    if (b.currentStreak !== a.currentStreak) return b.currentStreak - a.currentStreak;
     return a.name.localeCompare(b.name);
   });
 
@@ -3128,6 +3484,7 @@ async function loadLeaderboard() {
 
   listEl.innerHTML = ranked.map((m, idx) => {
     const isMe = user && m.user_id === user.id;
+    const streakLabel = m.streakBroken ? "Streak Broken" : `${m.currentStreak}d Streak`;
     return `
       <div class="rank-row ${isMe ? "is-me" : ""}" style="cursor:pointer" onclick="openMemberProfile('${esc(m.user_id)}')">
         <div class="rank-row-left">
@@ -3135,7 +3492,7 @@ async function loadLeaderboard() {
           <img class="avatar" src="${esc(m.avatar_url || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
           <div class="rank-user-meta">
             <div class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</div>
-            <div class="muted">XP: ${m.xp}/100 · Habits: ${m.completedToday}/${m.totalHabits} · Total: ${m.allTimeCompleted}</div>
+            <div class="muted">Grind: ${m.grindDays}/90d · ${streakLabel} · Today XP: ${m.xp}/100</div>
           </div>
         </div>
         <div class="rank-row-right">
@@ -3285,6 +3642,7 @@ function renderAll() {
   renderExercises();
   renderFoodAdvice();
   renderMySubscription();
+  renderImprovementIdeas();
 
   $("homeName").textContent = data.name || "G";
   $("dailyQuoteText").textContent = quotes[Math.floor(Math.random() * quotes.length)];
@@ -3293,7 +3651,9 @@ function renderAll() {
 function renderHabits() {
   const completed = data.done[today()] || [];
   const xp = computeXp(completed.length);
-  const rankInfo = getRankByXp(xp);
+  const grindStats = computeGrindStats(data.done);
+  const rankInfo = getRankByXp(xp, grindStats);
+  const progressPct = Math.min(100, Math.round((grindStats.grindDays / STAY_HARD_DAYS) * 100));
 
   $("habitList").innerHTML = data.habits.map((habit, index) => `
     <div class="habit">
@@ -3319,9 +3679,14 @@ function renderHabits() {
   `).join("");
 
   $("doneCount").textContent = completed.length;
-  $("xpStatValue").textContent = `${xp} / ${MAX_DAILY_XP}`;
-  $("xpLabel").textContent = `${xp} / ${MAX_DAILY_XP} XP`;
-  if ($("xpBarFill")) $("xpBarFill").style.width = `${xp}%`;
+  $("xpStatValue").textContent = `${grindStats.grindDays}d (${grindStats.currentStreak}d streak)`;
+  $("xpLabel").textContent = `${grindStats.grindDays} / ${STAY_HARD_DAYS} Days · ${xp} XP`;
+  if ($("xpBarFill")) $("xpBarFill").style.width = `${progressPct}%`;
+  if ($("rankSubHint")) {
+    $("rankSubHint").textContent = grindStats.streakBroken
+      ? "Streak was broken — STAY HARD requires 90 days with zero missed days."
+      : `Current streak: ${grindStats.currentStreak}d · Bronze: 15d · Silver: 30d · Gold: 50d · Diamond: 75d · STAY HARD: 90d.`;
+  }
   $("rank").textContent = rankInfo.name;
   $("rankBadge").innerHTML = `${crestHtml(rankInfo.crest, "lg")}<span>RANK: ${esc(rankInfo.name)}</span>`;
 }
@@ -3510,6 +3875,7 @@ renderExercises();
 renderFoodAdvice();
 renderGymCourses(localCourses);
 renderGroups(localGroups);
+renderImprovementIdeas();
 
 db.auth.onAuthStateChange(async (_, session) => {
   user = session?.user || null;
