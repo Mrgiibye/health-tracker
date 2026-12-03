@@ -325,6 +325,25 @@ body {
   flex-wrap: wrap;
 }
 
+.member-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+
+.member-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  color: #e8e8e8;
+}
+
 .auth {
   position: relative;
   z-index: 1;
@@ -1036,6 +1055,11 @@ input:focus, textarea:focus, select:focus {
   gap: 8px;
 }
 
+.group-card.selected {
+  border-color: #f4f4f4;
+  background: rgba(255, 255, 255, 0.07);
+}
+
 @media (max-width: 800px) {
   .layout { display: block; }
   .side { display: flex; overflow-x: auto; padding: 8px; gap: 4px; position: static; margin-bottom: 14px; }
@@ -1237,8 +1261,9 @@ input:focus, textarea:focus, select:focus {
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="users"></span></span>
           <h1>Groups</h1>
+          <span class="free-pill">GROUP CHAT</span>
         </div>
-        <p class="muted">Create training groups or join an existing group to stay consistent together.</p>
+        <p class="muted">Create training groups, invite friends into your group, and chat together in real time.</p>
 
         <div class="panel">
           <h3 style="margin-bottom:8px">Create a Group</h3>
@@ -1254,6 +1279,42 @@ input:focus, textarea:focus, select:focus {
             <button class="secondary" onclick="loadGroups()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh</span></span></button>
           </div>
           <div id="groupList" class="group-grid"></div>
+        </div>
+
+        <div id="activeGroupWorkspace" class="panel hidden">
+          <div class="chat-toolbar">
+            <div>
+              <h3 id="activeGroupTitle">Selected Group</h3>
+              <p id="activeGroupMeta" class="muted"></p>
+            </div>
+            <button class="secondary" onclick="loadGroupMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Sync Group Chat</span></span></button>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="muted"><b>Group Members</b></div>
+            <div id="activeGroupMembers" class="member-chip-list"></div>
+          </div>
+
+          <div class="inline" style="margin-top:6px">
+            <select id="inviteFriendSelect" style="margin:0;flex:1;min-width:190px">
+              <option value="">Select a friend to invite...</option>
+            </select>
+            <input id="inviteMemberQuery" placeholder="Or enter friend email / display name..." style="margin:0;flex:1;min-width:190px">
+            <button type="button" onclick="inviteFriendToGroup()"><span class="btn-content"><span class="ico ico-sm" data-icon="user-plus"></span><span>Invite to Group</span></span></button>
+          </div>
+
+          <div id="groupMessages" class="chat" style="min-height:240px;max-height:360px"></div>
+
+          <textarea id="groupMessageText" rows="2" maxlength="1500" placeholder="Write a message to your group..." onkeydown="handleGroupComposerKeydown(event)"></textarea>
+
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a photo or video (optional)</span></label>
+          <input id="groupMedia" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('groupMedia', 'groupMediaName')">
+          <div class="file-picker">
+            <label for="groupMedia" class="file-choose-btn">Choose Media</label>
+            <span id="groupMediaName" class="file-name-text">No file chosen</span>
+          </div>
+
+          <button id="sendGroupMsgBtn" onclick="sendGroupMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Group Message</span></span></button>
         </div>
       </section>
 
@@ -1619,6 +1680,8 @@ let currentExerciseGroup = "all";
 let selectedPlan = { label: "$1/month", amount: 1 };
 let mySubscription = null;
 let localGroups = [];
+let selectedGroupId = null;
+let groupMessagesMap = {};
 let localCourses = [];
 let knownMembers = [];
 let friendRequests = [];
@@ -1626,6 +1689,7 @@ let acceptedFriends = [];
 let selectedFriendId = null;
 
 let dmRealtimeChannel = null;
+let groupRealtimeChannel = null;
 let typingChannel = null;
 let typingHideTimer = null;
 let lastTypingSentAt = 0;
@@ -2510,6 +2574,40 @@ async function sendFriendMessage() {
   }
 }
 
+/* Groups + Invite Friends + Group Chat */
+function getMemberNameById(uid) {
+  if (!uid) return "Member";
+  if (user && uid === user.id) return data.name || user.email?.split("@")[0] || "You";
+  const found = knownMembers.find(m => m.user_id === uid) || acceptedFriends.find(f => f.user_id === uid);
+  return found?.name || "Member";
+}
+
+function getSelectedGroup() {
+  return localGroups.find(g => g.id === selectedGroupId) || null;
+}
+
+function setupGroupRealtimeChannel() {
+  if (groupRealtimeChannel) {
+    db.removeChannel(groupRealtimeChannel);
+    groupRealtimeChannel = null;
+  }
+  if (!user || !selectedGroupId) return;
+
+  groupRealtimeChannel = db
+    .channel("group-chat-" + selectedGroupId)
+    .on(
+      "postgres_changes",
+      { event: "INSERT", schema: "public", table: "group_messages" },
+      async payload => {
+        const row = payload.new;
+        if (row && row.group_id === selectedGroupId) {
+          await loadGroupMessages();
+        }
+      }
+    )
+    .subscribe();
+}
+
 async function createGroup() {
   if (!user) return;
   const name = $("groupNameInput").value.trim();
@@ -2520,50 +2618,303 @@ async function createGroup() {
     return;
   }
 
+  const creatorLabel = data.name || user.email.split("@")[0];
   const groupItem = {
     id: "grp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     owner_id: user.id,
-    creator_name: data.name || user.email.split("@")[0],
+    creator_name: creatorLabel,
     name,
     goal,
     description,
     members: [user.id],
+    member_names: { [user.id]: creatorLabel },
     created_at: new Date().toISOString()
   };
 
-  const { error } = await db.from("training_groups").insert(groupItem);
+  localGroups = [groupItem, ...localGroups.filter(g => g.id !== groupItem.id)];
+  selectedGroupId = groupItem.id;
+
+  const { error } = await db.from("training_groups").insert({
+    id: groupItem.id,
+    owner_id: groupItem.owner_id,
+    creator_name: groupItem.creator_name,
+    name: groupItem.name,
+    goal: groupItem.goal,
+    description: groupItem.description,
+    members: groupItem.members,
+    created_at: groupItem.created_at
+  });
+
   if (error) {
-    localGroups.unshift(groupItem);
-    renderGroups(localGroups);
-  } else {
-    await loadGroups();
+    console.warn("Group DB insert fallback:", error.message);
   }
 
   $("groupNameInput").value = "";
   $("groupGoalInput").value = "";
   $("groupDescInput").value = "";
+  renderGroups(localGroups);
+  await openGroupWorkspace(groupItem.id);
 }
 
 async function loadGroups() {
+  await loadMembersDirectory();
   const { data: rows, error } = await db
     .from("training_groups")
     .select("*")
     .order("created_at", { ascending: false })
     .limit(100);
 
-  if (!error && Array.isArray(rows)) renderGroups(rows);
-  else renderGroups(localGroups);
+  if (!error && Array.isArray(rows)) {
+    const mergedMap = new Map();
+    rows.forEach(r => {
+      const localMatch = localGroups.find(lg => lg.id === r.id);
+      const dbMembers = Array.isArray(r.members) ? r.members : [];
+      const extraMembers = Array.isArray(localMatch?.members) ? localMatch.members : [];
+      mergedMap.set(r.id, {
+        ...localMatch,
+        ...r,
+        members: [...new Set([...dbMembers, ...extraMembers])],
+        member_names: { ...(localMatch?.member_names || {}) }
+      });
+    });
+    localGroups.forEach(lg => {
+      if (!mergedMap.has(lg.id)) mergedMap.set(lg.id, lg);
+    });
+    localGroups = Array.from(mergedMap.values());
+  }
+
+  if (!selectedGroupId && localGroups.length) {
+    selectedGroupId = localGroups[0].id;
+  }
+
+  renderGroups(localGroups);
+  if (selectedGroupId && localGroups.some(g => g.id === selectedGroupId)) {
+    await openGroupWorkspace(selectedGroupId);
+  } else if ($("activeGroupWorkspace")) {
+    $("activeGroupWorkspace").classList.add("hidden");
+  }
 }
 
-async function toggleJoinGroup(groupId) {
+async function toggleJoinGroup(event, groupId) {
+  if (event) event.stopPropagation();
   if (!user) return;
   const targetGroup = localGroups.find(g => g.id === groupId);
-  if (targetGroup) {
-    const list = Array.isArray(targetGroup.members) ? targetGroup.members : [];
-    targetGroup.members = list.includes(user.id)
-      ? list.filter(id => id !== user.id)
-      : [...list, user.id];
-    renderGroups(localGroups);
+  if (!targetGroup) return;
+
+  const list = Array.isArray(targetGroup.members) ? targetGroup.members : [];
+  const nextMembers = list.includes(user.id)
+    ? list.filter(id => id !== user.id)
+    : [...list, user.id];
+
+  targetGroup.members = nextMembers;
+  targetGroup.member_names = {
+    ...(targetGroup.member_names || {}),
+    [user.id]: data.name || user.email.split("@")[0]
+  };
+
+  await db.from("training_groups").update({ members: nextMembers }).eq("id", groupId);
+  renderGroups(localGroups);
+  if (selectedGroupId === groupId) renderActiveGroupDetails();
+}
+
+async function openGroupWorkspace(groupId) {
+  selectedGroupId = groupId;
+  renderGroups(localGroups);
+  const grp = getSelectedGroup();
+  const ws = $("activeGroupWorkspace");
+  if (!ws) return;
+
+  if (!grp) {
+    ws.classList.add("hidden");
+    return;
+  }
+
+  ws.classList.remove("hidden");
+  renderActiveGroupDetails();
+  setupGroupRealtimeChannel();
+  await loadGroupMessages();
+}
+
+function renderActiveGroupDetails() {
+  const grp = getSelectedGroup();
+  if (!grp) return;
+
+  if ($("activeGroupTitle")) $("activeGroupTitle").textContent = grp.name;
+  if ($("activeGroupMeta")) {
+    $("activeGroupMeta").textContent = `Focus: ${grp.goal || "Consistency"} · Created by ${grp.creator_name || "Member"}`;
+  }
+
+  const members = Array.isArray(grp.members) ? grp.members : [];
+  const memberNamesMap = grp.member_names || {};
+
+  if ($("activeGroupMembers")) {
+    $("activeGroupMembers").innerHTML = members.length
+      ? members.map(uid => {
+          const label = memberNamesMap[uid] || getMemberNameById(uid);
+          return `<span class="member-pill-tag member-link" onclick="openMemberProfile('${esc(uid)}')">${esc(label)}</span>`;
+        }).join("")
+      : `<span class="muted">No members yet.</span>`;
+  }
+
+  const selectEl = $("inviteFriendSelect");
+  if (selectEl) {
+    const candidates = [
+      ...acceptedFriends,
+      ...knownMembers.filter(m => m.user_id !== user?.id && !acceptedFriends.some(f => f.user_id === m.user_id))
+    ];
+    const options = [`<option value="">Select a friend or member to invite...</option>`];
+    candidates.forEach(c => {
+      if (!c.user_id || members.includes(c.user_id)) return;
+      options.push(`<option value="${esc(c.user_id)}">${esc(c.name || c.email || "Member")}</option>`);
+    });
+    selectEl.innerHTML = options.join("");
+  }
+}
+
+async function inviteFriendToGroup() {
+  if (!user || !selectedGroupId) return;
+  const grp = getSelectedGroup();
+  if (!grp) return;
+
+  const pickedId = $("inviteFriendSelect")?.value || "";
+  const typedQuery = ($("inviteMemberQuery")?.value || "").trim().toLowerCase();
+
+  let target = null;
+  if (pickedId) {
+    target = acceptedFriends.find(f => f.user_id === pickedId) || knownMembers.find(m => m.user_id === pickedId);
+  } else if (typedQuery) {
+    await loadMembersDirectory();
+    target = [...acceptedFriends, ...knownMembers].find(m =>
+      m.user_id !== user.id && (
+        (m.name || "").toLowerCase().includes(typedQuery) ||
+        (m.email || "").toLowerCase() === typedQuery
+      )
+    );
+  }
+
+  if (!target || !target.user_id) {
+    alert("Please pick a friend from the dropdown or enter a valid member name/email.");
+    return;
+  }
+
+  const currentMembers = Array.isArray(grp.members) ? grp.members : [];
+  if (currentMembers.includes(target.user_id)) {
+    alert(`${target.name || "Member"} is already in this group.`);
+    return;
+  }
+
+  const nextMembers = [...currentMembers, target.user_id];
+  grp.members = nextMembers;
+  grp.member_names = {
+    ...(grp.member_names || {}),
+    [target.user_id]: target.name || target.email || "Member"
+  };
+
+  await db.from("training_groups").update({ members: nextMembers }).eq("id", grp.id);
+
+  if ($("inviteFriendSelect")) $("inviteFriendSelect").value = "";
+  if ($("inviteMemberQuery")) $("inviteMemberQuery").value = "";
+
+  renderGroups(localGroups);
+  renderActiveGroupDetails();
+  alert(`Invited ${target.name || "Member"} to ${grp.name}!`);
+}
+
+function handleGroupComposerKeydown(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendGroupMessage();
+  }
+}
+
+function renderGroupMediaAttachment(m) {
+  const url = m.media_url || m.image_url || "";
+  if (!url) return "";
+  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  if (isVideo) return `<video class="media" src="${esc(url)}" controls playsinline preload="metadata"></video>`;
+  return `<img class="media" src="${esc(url)}" alt="Shared group media">`;
+}
+
+async function loadGroupMessages() {
+  const el = $("groupMessages");
+  if (!el) return;
+  if (!user || !selectedGroupId) {
+    el.innerHTML = `<p class="muted">Select a group above to open group chat.</p>`;
+    return;
+  }
+
+  const localList = groupMessagesMap[selectedGroupId] || [];
+  const { data: rows, error } = await db
+    .from("group_messages")
+    .select("*")
+    .eq("group_id", selectedGroupId)
+    .order("created_at", { ascending: true })
+    .limit(200);
+
+  let mergedMsgs = localList;
+  if (!error && Array.isArray(rows)) {
+    const byId = new Map();
+    localList.forEach(m => byId.set(m.id, m));
+    rows.forEach(r => byId.set(r.id, r));
+    mergedMsgs = Array.from(byId.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    groupMessagesMap[selectedGroupId] = mergedMsgs;
+  }
+
+  el.innerHTML = mergedMsgs.map(m => `
+    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+      <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
+      <div>${esc(m.content || "")}</div>
+      ${renderGroupMediaAttachment(m)}
+      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+    </div>
+  `).join("") || "<p class='muted'>No group messages yet. Start the conversation!</p>";
+  el.scrollTop = el.scrollHeight;
+}
+
+async function sendGroupMessage() {
+  if (!user || !selectedGroupId) {
+    alert("Please select a group first.");
+    return;
+  }
+  const text = ($("groupMessageText")?.value || "").trim();
+  const file = $("groupMedia")?.files?.[0];
+  if (!text && !file) return;
+
+  const btn = $("sendGroupMsgBtn");
+  if (btn) btn.disabled = true;
+
+  try {
+    const media = await uploadMedia(file);
+    const fallbackText = text || (media.type === "video" ? "[Video]" : media.url ? "[Photo]" : "");
+    const msgItem = {
+      id: "grpmsg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      group_id: selectedGroupId,
+      user_id: user.id,
+      display_name: data.name || user.email.split("@")[0],
+      content: fallbackText,
+      media_url: media.url,
+      media_type: media.type,
+      created_at: new Date().toISOString()
+    };
+
+    groupMessagesMap[selectedGroupId] = [...(groupMessagesMap[selectedGroupId] || []), msgItem];
+    renderGroupMessages();
+
+    const { error } = await db.from("group_messages").insert(msgItem);
+    if (error) {
+      console.warn("Group message DB insert fallback:", error.message);
+    }
+
+    if ($("groupMessageText")) $("groupMessageText").value = "";
+    if ($("groupMedia")) {
+      $("groupMedia").value = "";
+      syncFileName("groupMedia", "groupMediaName");
+    }
+    await loadGroupMessages();
+  } catch (err) {
+    alert("Could not send group message: " + err.message);
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -2573,16 +2924,20 @@ function renderGroups(list) {
   el.innerHTML = (list || []).map(g => {
     const members = Array.isArray(g.members) ? g.members : [];
     const joined = user && members.includes(user.id);
+    const isSelected = g.id === selectedGroupId;
     return `
-      <article class="group-card">
+      <article class="group-card ${isSelected ? "selected" : ""}" style="cursor:pointer" onclick="openGroupWorkspace('${esc(g.id)}')">
         <div class="verdict-head">
           <b>${esc(g.name)}</b>
           <span class="pro-pill">${esc(g.goal || "GROUP")}</span>
         </div>
         <p class="muted">${esc(g.description || "Focused daily training group.")}</p>
         <div class="inline" style="justify-content:space-between;margin-top:auto">
-          <small class="muted">By ${g.owner_id ? `<a class="member-link" style="color:inherit;font-weight:700" onclick="openMemberProfile('${esc(g.owner_id)}')">${esc(g.creator_name || "Member")}</a>` : esc(g.creator_name || "Member")} · ${members.length} member(s)</small>
-          <button class="${joined ? "secondary" : ""}" style="padding:7px 12px;font-size:12px" onclick="toggleJoinGroup('${esc(g.id)}')">${joined ? "Joined" : "Join Group"}</button>
+          <small class="muted">By ${g.owner_id ? `<a class="member-link" style="color:inherit;font-weight:700" onclick="event.stopPropagation();openMemberProfile('${esc(g.owner_id)}')">${esc(g.creator_name || "Member")}</a>` : esc(g.creator_name || "Member")} · ${members.length} member(s)</small>
+          <div class="inline" style="gap:6px">
+            <button type="button" class="secondary" style="padding:7px 11px;font-size:12px" onclick="event.stopPropagation();openGroupWorkspace('${esc(g.id)}')">Open Chat</button>
+            <button type="button" class="${joined ? "secondary" : ""}" style="padding:7px 12px;font-size:12px" onclick="toggleJoinGroup(event, '${esc(g.id)}')">${joined ? "Joined" : "Join Group"}</button>
+          </div>
         </div>
       </article>
     `;
@@ -2614,7 +2969,10 @@ async function page(pageName) {
 
   if (pageName === "ranks") loadLeaderboard();
   if (pageName === "friendchat") refreshFriendsAndChat();
-  if (pageName === "groups") loadGroups();
+  if (pageName === "groups") {
+    await refreshFriendsAndChat();
+    await loadGroups();
+  }
   if (pageName === "courses") {
     await refreshSubscriptionStatus();
     syncCourseCreatorState();
@@ -3126,6 +3484,7 @@ db.auth.onAuthStateChange(async (_, session) => {
     await loadData();
   } else {
     if (dmRealtimeChannel) { db.removeChannel(dmRealtimeChannel); dmRealtimeChannel = null; }
+    if (groupRealtimeChannel) { db.removeChannel(groupRealtimeChannel); groupRealtimeChannel = null; }
     if (typingChannel) { db.removeChannel(typingChannel); typingChannel = null; }
     mySubscription = null;
     syncProVisibility();
