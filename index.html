@@ -1637,6 +1637,9 @@ const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
 const XP_PER_HABIT = 20;
 const MAX_DAILY_XP = 100;
 
+const LOCAL_GROUPS_KEY = "mg_training_groups_v1";
+const LOCAL_GROUP_MSGS_KEY = "mg_group_messages_v1";
+
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0, 10);
@@ -1648,6 +1651,21 @@ const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
   '"': "&quot;",
   "'": "&#39;"
 }[c]));
+
+function readStorageJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorageJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
 
 function fileExt(file) {
   return (file.name.split(".").pop() || "jpg")
@@ -1679,9 +1697,9 @@ let user = null;
 let currentExerciseGroup = "all";
 let selectedPlan = { label: "$1/month", amount: 1 };
 let mySubscription = null;
-let localGroups = [];
-let selectedGroupId = null;
-let groupMessagesMap = {};
+let localGroups = readStorageJson(LOCAL_GROUPS_KEY, []);
+let selectedGroupId = localGroups[0]?.id || null;
+let groupMessagesMap = readStorageJson(LOCAL_GROUP_MSGS_KEY, {});
 let localCourses = [];
 let knownMembers = [];
 let friendRequests = [];
@@ -2586,6 +2604,14 @@ function getSelectedGroup() {
   return localGroups.find(g => g.id === selectedGroupId) || null;
 }
 
+function persistLocalGroups() {
+  writeStorageJson(LOCAL_GROUPS_KEY, localGroups);
+}
+
+function persistLocalGroupMessages() {
+  writeStorageJson(LOCAL_GROUP_MSGS_KEY, groupMessagesMap);
+}
+
 function setupGroupRealtimeChannel() {
   if (groupRealtimeChannel) {
     db.removeChannel(groupRealtimeChannel);
@@ -2633,6 +2659,7 @@ async function createGroup() {
 
   localGroups = [groupItem, ...localGroups.filter(g => g.id !== groupItem.id)];
   selectedGroupId = groupItem.id;
+  persistLocalGroups();
 
   const { error } = await db.from("training_groups").insert({
     id: groupItem.id,
@@ -2646,7 +2673,7 @@ async function createGroup() {
   });
 
   if (error) {
-    console.warn("Group DB insert fallback:", error.message);
+    console.warn("Group saved locally (Supabase fallback):", error.message);
   }
 
   $("groupNameInput").value = "";
@@ -2681,6 +2708,7 @@ async function loadGroups() {
       if (!mergedMap.has(lg.id)) mergedMap.set(lg.id, lg);
     });
     localGroups = Array.from(mergedMap.values());
+    persistLocalGroups();
   }
 
   if (!selectedGroupId && localGroups.length) {
@@ -2711,6 +2739,7 @@ async function toggleJoinGroup(event, groupId) {
     ...(targetGroup.member_names || {}),
     [user.id]: data.name || user.email.split("@")[0]
   };
+  persistLocalGroups();
 
   await db.from("training_groups").update({ members: nextMembers }).eq("id", groupId);
   renderGroups(localGroups);
@@ -2809,6 +2838,7 @@ async function inviteFriendToGroup() {
     ...(grp.member_names || {}),
     [target.user_id]: target.name || target.email || "Member"
   };
+  persistLocalGroups();
 
   await db.from("training_groups").update({ members: nextMembers }).eq("id", grp.id);
 
@@ -2873,6 +2903,7 @@ async function loadGroupMessages() {
     rows.forEach(r => byId.set(r.id, r));
     mergedMsgs = Array.from(byId.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     groupMessagesMap[selectedGroupId] = mergedMsgs;
+    persistLocalGroupMessages();
   }
 
   renderGroupMessagesList(mergedMsgs);
@@ -2905,11 +2936,12 @@ async function sendGroupMessage() {
     };
 
     groupMessagesMap[selectedGroupId] = [...(groupMessagesMap[selectedGroupId] || []), msgItem];
+    persistLocalGroupMessages();
     renderGroupMessagesList(groupMessagesMap[selectedGroupId]);
 
     const { error } = await db.from("group_messages").insert(msgItem);
     if (error) {
-      console.warn("Group message DB insert fallback:", error.message);
+      console.warn("Group message saved locally (Supabase fallback):", error.message);
     }
 
     if ($("groupMessageText")) $("groupMessageText").value = "";
