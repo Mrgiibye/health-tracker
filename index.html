@@ -1263,7 +1263,7 @@ input:focus, textarea:focus, select:focus {
         </div>
 
         <div class="panel">
-          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits (+20 XP each)</span></h3>
+          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits (+0.1 XP each)</span></h3>
           <div id="habitList"></div>
         </div>
       </section>
@@ -1569,7 +1569,7 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Daily habits (100 XP), ranks, groups, friend chat &amp; meal journal</span>
+              <span>Daily habits (+0.1 XP), ranks, groups, friend chat &amp; meal journal</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
@@ -1757,8 +1757,7 @@ const OWNER_NOTIFY_EMAIL = "thanhxuan1963ct@gmail.com";
 const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
 const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
-const XP_PER_HABIT = 20;
-const MAX_DAILY_XP = 100;
+const XP_PER_HABIT = 0.1;
 const STAY_HARD_DAYS = 90;
 
 const LOCAL_GROUPS_KEY = "mg_training_groups_v1";
@@ -2003,7 +2002,14 @@ function isThreeDollarPro() {
   return Number(mySubscription?.amount_usd) >= 3 || priceText.includes("3");
 }
 
-function computeXp(completedCount) { return Math.min(MAX_DAILY_XP, Math.max(0, completedCount) * XP_PER_HABIT); }
+function formatXp(val) {
+  const num = Math.max(0, Number(val) || 0);
+  return Number((Math.round(num * 10) / 10).toFixed(1));
+}
+
+function computeXp(completedCount) {
+  return formatXp(Math.max(0, completedCount) * XP_PER_HABIT);
+}
 
 /* 3-Month (90-Day) Grind + Unbroken Streak for STAY HARD */
 function computeGrindStats(doneMap) {
@@ -2059,7 +2065,7 @@ function getRankByXp(xp, grindStats = null) {
   if (days >= 75) return { name: "DIAMOND", crest: "diamond" };
   if (days >= 50) return { name: "GOLD", crest: "gold" };
   if (days >= 30) return { name: "SILVER", crest: "silver" };
-  if (days >= 15 || (days >= 1 && (Number(xp) || 0) >= 20)) {
+  if (days >= 15 || (days >= 1 && (Number(xp) || 0) >= XP_PER_HABIT)) {
     return { name: "BRONZE", crest: "bronze" };
   }
   return { name: "STARTER", crest: "starter" };
@@ -3492,7 +3498,7 @@ async function loadLeaderboard() {
           <img class="avatar" src="${esc(m.avatar_url || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
           <div class="rank-user-meta">
             <div class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</div>
-            <div class="muted">Grind: ${m.grindDays}/90d · ${streakLabel} · Today XP: ${m.xp}/100</div>
+            <div class="muted">Grind: ${m.grindDays}/90d · ${streakLabel} · Today XP: +${formatXp(m.xp)}</div>
           </div>
         </div>
         <div class="rank-row-right">
@@ -3680,7 +3686,7 @@ function renderHabits() {
 
   $("doneCount").textContent = completed.length;
   $("xpStatValue").textContent = `${grindStats.grindDays}d (${grindStats.currentStreak}d streak)`;
-  $("xpLabel").textContent = `${grindStats.grindDays} / ${STAY_HARD_DAYS} Days · ${xp} XP`;
+  $("xpLabel").textContent = `${grindStats.grindDays} / ${STAY_HARD_DAYS} Days · +${formatXp(xp)} XP`;
   if ($("xpBarFill")) $("xpBarFill").style.width = `${progressPct}%`;
   if ($("rankSubHint")) {
     $("rankSubHint").textContent = grindStats.streakBroken
