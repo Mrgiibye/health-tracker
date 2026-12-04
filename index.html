@@ -2942,7 +2942,7 @@ function decoratedAvatarHtml(avatarUrl, decoKey, sizeClass = "md", presenceOnlin
 
 function profileBannerMediaHtml(bannerUrl, bannerType) {
   if (!bannerUrl) return "";
-  const isVideo = bannerType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(bannerUrl);
+  const isVideo = bannerType === "video" || /^data:video\//i.test(bannerUrl) || /\.(mp4|webm|mov)(\?|$)/i.test(bannerUrl);
   if (isVideo) {
     return `<video src="${esc(bannerUrl)}" autoplay loop muted playsinline></video>`;
   }
@@ -2951,7 +2951,7 @@ function profileBannerMediaHtml(bannerUrl, bannerType) {
 
 function rankCardMediaHtml(mediaUrl, mediaType) {
   if (!mediaUrl) return "";
-  const isVideo = mediaType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl);
+  const isVideo = mediaType === "video" || /^data:video\//i.test(mediaUrl) || /\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl);
   if (isVideo) {
     return `<div class="rank-row-bg-media"><video src="${esc(mediaUrl)}" autoplay loop muted playsinline></video></div>`;
   }
@@ -3411,7 +3411,7 @@ async function createGymCourse() {
   if (publishBtn) publishBtn.disabled = true;
 
   try {
-    let mediaInfo = { url: null, type: null };
+    let mediaInfo = { url: null, type: null, usedLocalFallback: false };
     if (file) mediaInfo = await uploadMedia(file);
 
     const courseItem = {
@@ -3443,7 +3443,7 @@ async function createGymCourse() {
     $("courseOutline").value = "";
     $("courseMedia").value = "";
     syncFileName("courseMedia", "courseMediaName");
-    alert("Gym course published.");
+    alert(mediaInfo.usedLocalFallback ? "Gym course published (media saved locally; create 'chat-media' bucket in Supabase Storage for cloud links)." : "Gym course published.");
   } catch (err) {
     alert("Could not publish course: " + err.message);
   } finally {
@@ -3464,7 +3464,7 @@ async function loadGymCourses() {
 
 function renderCourseMedia(c) {
   if (!c.media_url) return "";
-  const isVideo = c.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(c.media_url);
+  const isVideo = c.media_type === "video" || /^data:video\//i.test(c.media_url) || /\.(mp4|webm|mov)(\?|$)/i.test(c.media_url);
   if (isVideo) return `<video class="media" src="${esc(c.media_url)}" controls playsinline preload="metadata"></video>`;
   return `<img class="media" src="${esc(c.media_url)}" alt="Course preview">`;
 }
@@ -3874,7 +3874,7 @@ function syncFriendChatAccess() {
 function renderFriendMediaAttachment(m) {
   const url = m.media_url || m.image_url || "";
   if (!url) return "";
-  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  const isVideo = m.media_type === "video" || /^data:video\//i.test(url) || /\.(mp4|webm|mov)(\?|$)/i.test(url);
   if (isVideo) return `<video class="media" src="${esc(url)}" controls playsinline preload="metadata"></video>`;
   return `<img class="media" src="${esc(url)}" alt="Shared media">`;
 }
@@ -4247,7 +4247,7 @@ function handleGroupComposerKeydown(event) {
 function renderGroupMediaAttachment(m) {
   const url = m.media_url || m.image_url || "";
   if (!url) return "";
-  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  const isVideo = m.media_type === "video" || /^data:video\//i.test(url) || /\.(mp4|webm|mov)(\?|$)/i.test(url);
   if (isVideo) return `<video class="media" src="${esc(url)}" controls playsinline preload="metadata"></video>`;
   return `<img class="media" src="${esc(url)}" alt="Shared group media">`;
 }
@@ -4816,87 +4816,121 @@ function renderProfile() {
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   if ($("bio")) $("bio").value = data.bio || "";
   if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme || "obsidian";
+
+  const activeDeco = data.avatar_deco || "none";
+  document.querySelectorAll("#decoSelectorGrid .deco-option-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-deco-opt") === activeDeco);
+  });
+
   syncColorInputsUI();
   syncPaletteActiveButtons(data.theme || "obsidian");
-  setAvatarDeco(data.avatar_deco || "none");
-  $("profileEmail").textContent = user?.email || "";
+
+  if ($("avatarFile")) {
+    $("avatarFile").value = "";
+    syncFileName("avatarFile", "avatarFileName");
+  }
+  if ($("bannerFile")) {
+    $("bannerFile").value = "";
+    syncFileName("bannerFile", "bannerFileName");
+  }
+  if ($("rankCardMediaFile")) {
+    $("rankCardMediaFile").value = "";
+    syncFileName("rankCardMediaFile", "rankCardMediaName");
+  }
+  if ($("profileEmail")) {
+    $("profileEmail").textContent = user?.email ? `Signed in as ${user.email}` : "";
+  }
+
   renderProfilePreview();
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadMedia(file) {
+  if (!file) return { url: null, type: null, usedLocalFallback: false };
+  const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+  const maxMb = isVideo ? 50 : 8;
+  if (file.size > maxMb * 1024 * 1024) {
+    throw new Error(`File must be under ${maxMb} MB.`);
+  }
+
+  const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${fileExt(file)}`;
+  const { error } = await db.storage.from("chat-media").upload(path, file);
+
+  if (error) {
+    const msg = String(error.message || "").toLowerCase();
+    if (msg.includes("bucket not found") || msg.includes("not found")) {
+      const dataUrl = await readFileAsDataUrl(file);
+      return {
+        url: dataUrl,
+        type: isVideo ? "video" : "image",
+        usedLocalFallback: true
+      };
+    }
+    throw error;
+  }
+
+  const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
+  return {
+    url: pub.publicUrl,
+    type: isVideo ? "video" : "image",
+    usedLocalFallback: false
+  };
+}
+
 async function saveProfile() {
-  const btn = $("saveProfileBtn");
-  if (btn) btn.disabled = true;
+  const saveBtn = $("saveProfileBtn");
+  if (saveBtn) saveBtn.disabled = true;
 
   try {
-    const file = $("avatarFile")?.files?.[0];
-    if (file) {
-      const uploaded = await uploadMedia(file);
-      if (uploaded.url) data.avatar_url = uploaded.url;
+    let usedLocalFallback = false;
+    const avatarFile = $("avatarFile").files[0];
+    if (avatarFile) {
+      const avMedia = await uploadMedia(avatarFile);
+      data.avatar_url = avMedia.url;
+      if (avMedia.usedLocalFallback) usedLocalFallback = true;
     }
 
-    const bannerFile = $("bannerFile")?.files?.[0];
+    const bannerFile = $("bannerFile").files[0];
     if (bannerFile) {
-      const uploadedBanner = await uploadMedia(bannerFile);
-      if (uploadedBanner.url) {
-        data.banner_url = uploadedBanner.url;
-        data.banner_type = uploadedBanner.type;
-      }
+      const bnMedia = await uploadMedia(bannerFile);
+      data.banner_url = bnMedia.url;
+      data.banner_type = bnMedia.type || "image";
+      if (bnMedia.usedLocalFallback) usedLocalFallback = true;
     }
 
     const rankCardFile = $("rankCardMediaFile")?.files?.[0];
     if (rankCardFile) {
-      const uploadedRankCard = await uploadMedia(rankCardFile);
-      if (uploadedRankCard.url) {
-        data.rank_card_media_url = uploadedRankCard.url;
-        data.rank_card_media_type = uploadedRankCard.type;
-      }
+      const rcMedia = await uploadMedia(rankCardFile);
+      data.rank_card_media_url = rcMedia.url;
+      data.rank_card_media_type = rcMedia.type || "image";
+      if (rcMedia.usedLocalFallback) usedLocalFallback = true;
     }
 
-    data.name = ($("displayName")?.value || "").trim();
+    data.name = $("displayName").value.trim();
     data.custom_status = ($("customStatusInput")?.value || "").trim();
-    data.bio = ($("bio")?.value || "").trim();
-    if ($("profileCardThemeSelect")) data.card_theme = $("profileCardThemeSelect").value;
+    data.bio = $("bio").value.trim();
+    data.card_theme = $("profileCardThemeSelect")?.value || data.card_theme || "obsidian";
 
     await save();
     renderAll();
-
-    if ($("avatarFile")) {
-      $("avatarFile").value = "";
-      syncFileName("avatarFile", "avatarFileName");
+    if (usedLocalFallback) {
+      alert("Profile saved (media stored directly in your profile because Supabase bucket 'chat-media' was not found).");
+    } else {
+      alert("Profile saved.");
     }
-    if ($("bannerFile")) {
-      $("bannerFile").value = "";
-      syncFileName("bannerFile", "bannerFileName");
-    }
-    if ($("rankCardMediaFile")) {
-      $("rankCardMediaFile").value = "";
-      syncFileName("rankCardMediaFile", "rankCardMediaName");
-    }
-
-    alert("Profile saved.");
   } catch (err) {
     alert("Could not save profile: " + err.message);
   } finally {
-    if (btn) btn.disabled = false;
+    if (saveBtn) saveBtn.disabled = false;
   }
-}
-
-async function uploadMedia(file) {
-  if (!file) return { url: null, type: null };
-  const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
-  const maxBytes = isVideo ? 52428800 : 10485760;
-  if (file.size > maxBytes) {
-    throw new Error(isVideo ? "Video must be 50 MB or smaller." : "Image must be 10 MB or smaller.");
-  }
-
-  const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${fileExt(file)}`;
-  const { error } = await db.storage
-    .from("chat-media")
-    .upload(path, file, { cacheControl: "3600", upsert: false });
-
-  if (error) throw error;
-  const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
-  return { url: pub.publicUrl, type: isVideo ? "video" : "image" };
 }
 
 function switchCommunityChannel(channel) {
@@ -4915,43 +4949,52 @@ function syncCommunityChannelUI() {
   if ($("adminOnlyComposerNote")) $("adminOnlyComposerNote").classList.toggle("hidden", canPost);
 }
 
+function isAdminAnnouncementRow(m) {
+  if (!m) return false;
+  if (m.is_admin_post || m.channel === "admin") return true;
+  const senderEmail = String(m.author_email || m.email || "").trim().toLowerCase();
+  return Boolean(senderEmail && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(senderEmail));
+}
+
 function persistLocalCommunityMessages() {
   writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
 }
 
-function canDeleteCommunityMessage(msg) {
-  if (!user || !msg) return false;
-  if (isCurrentUserAdmin()) return true;
-  return Boolean(msg.user_id && msg.user_id === user.id);
-}
+function renderCommunityMessagesList(rows) {
+  const allMsgs = Array.isArray(rows) ? rows : [];
+  const filtered = allMsgs.filter(m => {
+    const isAdminPost = isAdminAnnouncementRow(m);
+    if (activeCommunityChannel === "admin") return isAdminPost || m.channel === "admin";
+    return m.channel !== "admin";
+  });
 
-async function deleteCommunityMessage(msgId) {
-  if (!user || !msgId) return;
-  const target = cachedCommunityRows.find(m => m.id === msgId) || localCommunityMessages.find(m => m.id === msgId);
-  if (!target || !canDeleteCommunityMessage(target)) {
-    alert("You can only delete your own message unless Admin mode is enabled.");
-    return;
-  }
-  if (!confirm("Delete this message?")) return;
-
-  localCommunityMessages = localCommunityMessages.filter(m => m.id !== msgId);
-  persistLocalCommunityMessages();
-  cachedCommunityRows = cachedCommunityRows.filter(m => m.id !== msgId);
-  renderCommunityMessagesList(cachedCommunityRows);
-
-  await db.from("messages").delete().eq("id", msgId);
-  await loadMessages();
+  $("messages").innerHTML = filtered.map(m => {
+    const adminPost = isAdminAnnouncementRow(m);
+    return `
+      <div class="msg ${m.user_id === user.id ? "mine" : ""} ${adminPost ? "admin-msg-card" : ""}">
+        <div>
+          <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
+          ${adminPost ? '<span class="admin-badge">ADMIN</span>' : ""}
+        </div>
+        <div>${esc(m.content || "")}</div>
+        ${m.media_type === "image" && m.media_url ? `<img class="media" src="${esc(m.media_url)}" alt="Shared image">` : ""}
+        ${m.media_type === "video" && m.media_url ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video>` : ""}
+        ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
+        <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+      </div>
+    `;
+  }).join("") || "<p class='muted'>No messages in this channel yet.</p>";
 }
 
 async function sendMessage() {
-  if (!user || !hasActivePro()) {
-    alert("Community & Admin Chat requires an active PRO subscription.");
+  if (!hasActivePro()) {
+    alert("Community Chat requires a PRO subscription.");
     page("premium");
     return;
   }
 
   const isAdminZone = activeCommunityChannel === "admin";
-  if (isAdminZone && !isCurrentUserAdmin() && !hasActivePro()) {
+  if (isAdminZone && !hasActivePro() && !isCurrentUserAdmin()) {
     alert("Only admins can post in the Admin Zone.");
     return;
   }
@@ -4965,34 +5008,34 @@ async function sendMessage() {
 
   try {
     const media = await uploadMedia(file);
-    const bodyText = text || (media.type === "video" ? "[Video]" : media.url ? "[Photo]" : "");
-    const isAdminPost = Boolean(isAdminZone || isCurrentUserAdmin());
-    const msgRecord = {
-      id: "cmsg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    const adminPostFlag = isAdminZone || isCurrentUserAdmin();
+    const fallbackText = text || (media.type === "video" ? "[Video]" : media.url ? "[Photo]" : "");
+
+    const payload = {
+      id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       user_id: user.id,
       display_name: data.name || user.email.split("@")[0],
-      content: bodyText,
+      author_email: user.email || "",
+      channel: isAdminZone ? "admin" : "general",
+      is_admin_post: adminPostFlag,
+      content: fallbackText,
       media_url: media.url,
       media_type: media.type,
-      channel: isAdminZone ? "admin" : "general",
-      is_admin_post: isAdminPost,
       created_at: new Date().toISOString()
     };
 
-    localCommunityMessages = [...localCommunityMessages, msgRecord];
-    persistLocalCommunityMessages();
-
     const { error } = await db.from("messages").insert({
-      user_id: msgRecord.user_id,
-      display_name: msgRecord.display_name,
-      content: msgRecord.content,
-      media_url: msgRecord.media_url,
-      media_type: msgRecord.media_type,
-      created_at: msgRecord.created_at
+      user_id: payload.user_id,
+      display_name: payload.display_name,
+      content: payload.content,
+      media_url: payload.media_url,
+      media_type: payload.media_type,
+      created_at: payload.created_at
     });
 
     if (error) {
-      console.warn("Community message saved locally (Supabase fallback):", error.message);
+      localCommunityMessages = [payload, ...localCommunityMessages];
+      persistLocalCommunityMessages();
     }
 
     $("messageText").value = "";
@@ -5006,55 +5049,18 @@ async function sendMessage() {
   }
 }
 
-function renderMedia(m) {
-  const url = m.media_url || m.image_url || "";
-  if (!url) return "";
-  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
-  if (isVideo) return `<video class="media" src="${esc(url)}" controls playsinline preload="metadata"></video>`;
-  return `<img class="media" src="${esc(url)}" alt="Shared media">`;
-}
-
-function renderCommunityMessagesList(rows) {
-  const el = $("messages");
-  if (!el) return;
-
-  const isAdminZone = activeCommunityChannel === "admin";
-  const filtered = (rows || []).filter(m => {
-    const ch = m.channel || (m.is_admin_post ? "admin" : "general");
-    return isAdminZone ? ch === "admin" : ch !== "admin";
-  });
-
-  el.innerHTML = filtered.map(m => {
-    const showAdminBadge = Boolean(m.is_admin_post || m.channel === "admin");
-    const allowDelete = canDeleteCommunityMessage(m);
-    return `
-      <div class="msg ${m.user_id === user.id ? "mine" : ""} ${showAdminBadge ? "admin-msg-card" : ""}">
-        <div class="inline" style="justify-content:space-between;align-items:center;gap:8px">
-          <div>
-            <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
-            ${showAdminBadge ? `<span class="admin-badge">ADMIN</span>` : ""}
-          </div>
-          ${allowDelete ? `<button type="button" class="danger" style="padding:4px 9px;font-size:11px;margin:0" onclick="deleteCommunityMessage('${esc(m.id)}')">Delete</button>` : ""}
-        </div>
-        <div>${esc(m.content || "")}</div>
-        ${renderMedia(m)}
-        ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
-        <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-      </div>
-    `;
-  }).join("") || `<p class='muted'>${isAdminZone ? "No admin announcements yet." : "No community messages yet."}</p>`;
-  el.scrollTop = el.scrollHeight;
-}
-
 async function loadMessages() {
-  if (!user || !hasActivePro()) return;
-  $("chatStatus").textContent = "Syncing...";
+  if (!hasActivePro()) {
+    page("premium");
+    return;
+  }
 
+  $("chatStatus").textContent = "Loading...";
   const { data: rows, error } = await db
     .from("messages")
     .select("*")
-    .order("created_at", { ascending: true })
-    .limit(100);
+    .order("created_at", { ascending: false })
+    .limit(50);
 
   if (error) {
     $("chatStatus").textContent = "";
@@ -5064,38 +5070,29 @@ async function loadMessages() {
   }
 
   $("chatStatus").textContent = "";
-  const mergedMap = new Map();
-  localCommunityMessages.forEach(m => mergedMap.set(m.id, m));
-  (rows || []).forEach(r => {
-    const existingLocal = [...mergedMap.values()].find(
-      item => item.user_id === r.user_id && item.content === r.content && item.created_at === r.created_at
-    );
-    if (existingLocal) {
-      mergedMap.set(existingLocal.id, { ...existingLocal, ...r });
-    } else {
-      mergedMap.set(r.id, r);
-    }
-  });
-
-  cachedCommunityRows = Array.from(mergedMap.values()).sort(
-    (a, b) => new Date(a.created_at) - new Date(b.created_at)
-  );
+  const dbRows = rows || [];
+  const byId = new Map();
+  localCommunityMessages.forEach(m => byId.set(m.id, m));
+  dbRows.forEach(r => byId.set(r.id, r));
+  cachedCommunityRows = Array.from(byId.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   renderCommunityMessagesList(cachedCommunityRows);
 }
 
+hydrateIcons();
+renderExercises();
+renderFoodAdvice();
+renderImprovementIdeas();
+syncAdminControlsUI();
+syncCommunityChannelUI();
+applyTheme(data.theme || "obsidian", false);
+
 db.auth.onAuthStateChange(async (_event, session) => {
   user = session?.user || null;
-  $("auth").classList.toggle("hidden", !!user);
-  $("app").classList.toggle("hidden", !user);
 
-  if (user) {
-    await loadData();
-    page("home");
-  } else {
+  if (!user) {
     mySubscription = null;
-    acceptedFriends = [];
-    friendRequests = [];
-    selectedFriendId = null;
+    cachedCommunityRows = [];
+    cachedDirectRows = [];
     if (dmRealtimeChannel) {
       db.removeChannel(dmRealtimeChannel);
       dmRealtimeChannel = null;
@@ -5108,19 +5105,19 @@ db.auth.onAuthStateChange(async (_event, session) => {
       db.removeChannel(typingChannel);
       typingChannel = null;
     }
-    renderMySubscription();
-    setActiveNav("home");
-    $("authMsg").textContent = "";
+    closeMemberProfile();
+    syncProVisibility();
+    syncAdminControlsUI();
+    $("auth").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    return;
   }
-});
 
-hydrateIcons(document);
-applyTheme(data.theme || "obsidian", false);
-setChatBoxColor(data.chat_color || "default", false);
-renderFoodAdvice();
-renderExercises();
-renderImprovementIdeas();
-syncAdminControlsUI();
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  await loadData();
+  await page("home");
+});
 </script>
 </body>
 </html>
