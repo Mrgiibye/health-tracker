@@ -145,6 +145,16 @@ body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@keyframes nitroSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes nitroPulseGlow {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
 @keyframes pushDip {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(8px); }
@@ -182,6 +192,223 @@ body {
 .anim-arms { animation: armLift 1.8s ease-in-out infinite; transform-origin: center; }
 
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
+
+/* Discord Nitro-Style Profile Card & Avatar Decorations */
+.nitro-card {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(160deg, #161616 0%, #0d0d0d 100%);
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.78);
+  transition: border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+}
+
+.nitro-card[data-nitro-theme="midnight"] {
+  background: linear-gradient(160deg, #0d1b36 0%, #070d1a 100%);
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow: 0 18px 50px rgba(37, 99, 235, 0.24);
+}
+
+.nitro-card[data-nitro-theme="gold"] {
+  background: linear-gradient(160deg, #271d08 0%, #110d05 100%);
+  border-color: rgba(250, 204, 21, 0.6);
+  box-shadow: 0 18px 50px rgba(234, 179, 8, 0.22);
+}
+
+.nitro-card[data-nitro-theme="crimson"] {
+  background: linear-gradient(160deg, #2b0b12 0%, #120609 100%);
+  border-color: rgba(248, 113, 113, 0.58);
+  box-shadow: 0 18px 50px rgba(220, 38, 38, 0.24);
+}
+
+.nitro-card[data-nitro-theme="emerald"] {
+  background: linear-gradient(160deg, #08261b 0%, #05120d 100%);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 18px 50px rgba(16, 185, 129, 0.22);
+}
+
+.nitro-card[data-nitro-theme="amethyst"] {
+  background: linear-gradient(160deg, #211038 0%, #0e0717 100%);
+  border-color: rgba(192, 132, 252, 0.6);
+  box-shadow: 0 18px 50px rgba(147, 51, 234, 0.26);
+}
+
+.nitro-banner {
+  position: relative;
+  height: 122px;
+  width: 100%;
+  background: linear-gradient(125deg, #262626, #141414 55%, #303030);
+  overflow: hidden;
+}
+
+.nitro-card[data-nitro-theme="midnight"] .nitro-banner {
+  background: linear-gradient(125deg, #1d4ed8, #0f172a 60%, #38bdf8);
+}
+
+.nitro-card[data-nitro-theme="gold"] .nitro-banner {
+  background: linear-gradient(125deg, #b45309, #1c1917 60%, #facc15);
+}
+
+.nitro-card[data-nitro-theme="crimson"] .nitro-banner {
+  background: linear-gradient(125deg, #991b1b, #18181b 60%, #f43f5e);
+}
+
+.nitro-card[data-nitro-theme="emerald"] .nitro-banner {
+  background: linear-gradient(125deg, #047857, #090d0b 60%, #34d399);
+}
+
+.nitro-card[data-nitro-theme="amethyst"] .nitro-banner {
+  background: linear-gradient(125deg, #6d28d9, #110b1d 60%, #e879f9);
+}
+
+.nitro-banner img,
+.nitro-banner video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.nitro-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.55) 100%);
+  pointer-events: none;
+}
+
+.nitro-body {
+  position: relative;
+  padding: 0 18px 18px;
+}
+
+.nitro-top-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -44px;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.avatar-deco-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.avatar-deco-wrap.sm { width: 42px; height: 42px; }
+.avatar-deco-wrap.md { width: 52px; height: 52px; }
+.avatar-deco-wrap.lg { width: 92px; height: 92px; }
+
+.avatar-deco-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.avatar-deco-wrap.lg .avatar-deco-ring { inset: -6px; }
+
+.avatar-deco-wrap[data-deco="gold"] .avatar-deco-ring {
+  background: conic-gradient(from 0deg, #fef08a, #f59e0b, #b45309, #fde047, #fef08a);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  animation: nitroSpin 5s linear infinite;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.65);
+}
+
+.avatar-deco-wrap[data-deco="neon"] .avatar-deco-ring {
+  background: conic-gradient(from 0deg, #38bdf8, #818cf8, #e879f9, #22d3ee, #38bdf8);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  animation: nitroSpin 4s linear infinite;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
+}
+
+.avatar-deco-wrap[data-deco="crimson"] .avatar-deco-ring {
+  background: conic-gradient(from 0deg, #fecaca, #ef4444, #991b1b, #fb7185, #fecaca);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  animation: nitroSpin 4.5s linear infinite;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.7);
+}
+
+.avatar-deco-wrap[data-deco="emerald"] .avatar-deco-ring {
+  background: conic-gradient(from 0deg, #a7f3d0, #10b981, #065f46, #34d399, #a7f3d0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  animation: nitroSpin 5.5s linear infinite;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.65);
+}
+
+.avatar-deco-wrap[data-deco="diamond"] .avatar-deco-ring {
+  background: conic-gradient(from 0deg, #ffffff, #bae6fd, #38bdf8, #e0f2fe, #ffffff);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  animation: nitroSpin 3.6s linear infinite, nitroPulseGlow 2s ease-in-out infinite;
+  box-shadow: 0 0 20px rgba(186, 230, 253, 0.8);
+}
+
+.nitro-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(12, 12, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f4f4f4;
+  max-width: 100%;
+}
+
+.nitro-tag {
+  font-size: 10px;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a855f7, #ec4899, #f59e0b);
+  color: #ffffff;
+}
+
+.deco-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.deco-option-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  margin: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  color: #e2e2e2;
+  font-size: 12px;
+}
+
+.deco-option-btn.active {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: #f4f4f4;
+  color: #ffffff;
+}
 
 .typing-indicator {
   display: inline-flex;
@@ -723,7 +950,7 @@ input:focus, textarea:focus, select:focus {
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0, 0, 0, 0.76);
+  background: rgba(0, 0, 0, 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -734,12 +961,12 @@ input:focus, textarea:focus, select:focus {
 
 .modal-card {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   background: #121212;
   border: 1px solid var(--line-strong);
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.88);
   animation: fadeIn 0.25s var(--ease-smooth) both;
 }
 
@@ -748,24 +975,18 @@ input:focus, textarea:focus, select:focus {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
-}
-
-.profile-modal-hero {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+  padding: 0 4px;
 }
 
 .profile-modal-bio {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 11px 13px;
   font-size: 13.5px;
-  color: #e2e2e2;
-  margin: 12px 0;
+  color: #e6e6e6;
+  margin: 10px 0;
   white-space: pre-line;
 }
 
@@ -773,7 +994,7 @@ input:focus, textarea:focus, select:focus {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  margin: 12px 0;
+  margin: 10px 0 12px;
 }
 
 .advice-note-card {
@@ -1057,8 +1278,9 @@ input:focus, textarea:focus, select:focus {
 
 .mine { margin-left: auto; background: var(--chat-mine); border-color: rgba(255, 255, 255, 0.24); }
 .media { max-width: 100%; max-height: 380px; display: block; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); }
-.avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #242424; border: 1px solid var(--line); flex-shrink: 0; }
-.avatar.big { width: 88px; height: 88px; border: 2px solid var(--line-strong); }
+.avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #242424; border: 1px solid var(--line); flex-shrink: 0; position: relative; z-index: 1; }
+.avatar.sm { width: 32px; height: 32px; }
+.avatar.big { width: 84px; height: 84px; border: 3px solid #121212; }
 .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .inline > * { min-width: 0; }
 .inline input { flex: 1; }
@@ -1148,7 +1370,7 @@ input:focus, textarea:focus, select:focus {
   .side { display: flex; overflow-x: auto; padding: 8px; gap: 4px; position: static; margin-bottom: 14px; }
   .side-group-label { display: none; }
   .side button { white-space: nowrap; width: auto; flex-shrink: 0; }
-  .statrow, .price-grid, .food-grid, .exercise-grid, .course-grid, .group-grid, .friend-layout { grid-template-columns: 1fr; }
+  .statrow, .price-grid, .food-grid, .exercise-grid, .course-grid, .group-grid, .friend-layout, .deco-selector-grid { grid-template-columns: 1fr; }
   .wrap { padding: 12px; }
 }
 </style>
@@ -1199,7 +1421,7 @@ input:focus, textarea:focus, select:focus {
       <button data-nav="ideas" onclick="page('ideas')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Suggestions</span></span><span class="free-pill">VOTE</span></button>
       <button data-nav="stats" onclick="page('stats')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></span></button>
-      <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span></button>
+      <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span><span class="nitro-tag">NITRO</span></button>
 
       <div class="side-group-label">Premium</div>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
@@ -1291,7 +1513,7 @@ input:focus, textarea:focus, select:focus {
           <h1>Friend Chat</h1>
           <span class="free-pill">LIVE</span>
         </div>
-        <p class="muted">Instant 1-on-1 chat with live delivery, video &amp; photo uploads, typing indicator, and member profiles.</p>
+        <p class="muted">Instant 1-on-1 chat with live delivery, video &amp; photo uploads, typing indicator, and Nitro member profiles.</p>
 
         <div class="panel">
           <h3 style="margin-bottom:8px">Add a Friend</h3>
@@ -1472,20 +1694,77 @@ input:focus, textarea:focus, select:focus {
       <section id="profile" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="profile"></span></span>
-          <h1>Profile</h1>
+          <h1>Profile &amp; Nitro Customization</h1>
+          <span class="nitro-tag">NITRO STYLE</span>
+        </div>
+        <p class="muted">Customize your profile banner, animated avatar decoration ring, profile card theme, and custom status.</p>
+
+        <!-- Live Nitro Profile Preview -->
+        <div class="panel">
+          <div class="inline" style="justify-content:space-between;margin-bottom:10px">
+            <b>Live Profile Card Preview</b>
+            <span class="muted">How other members see your profile</span>
+          </div>
+          <div id="profileLivePreviewCard"></div>
         </div>
 
         <div class="panel">
-          <img id="avatarPreview" class="avatar big" alt="Profile picture" style="margin-bottom:12px">
+          <h3 style="margin-bottom:10px">Avatar &amp; Profile Banner</h3>
 
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Profile Picture</span></label>
-          <input id="avatarFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp" onchange="syncFileName('avatarFile', 'avatarFileName')">
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Profile Picture (JPG/PNG/WEBP/GIF)</span></label>
+          <input id="avatarFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('avatarFile', 'avatarFileName')">
           <div class="file-picker">
-            <label for="avatarFile" class="file-choose-btn">Choose File</label>
+            <label for="avatarFile" class="file-choose-btn">Choose Avatar</label>
             <span id="avatarFileName" class="file-name-text">No file chosen</span>
           </div>
 
-          <label class="muted" style="display:block;margin-top:10px">Interface Background</label>
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Profile Banner (Image, Animated GIF, or Short MP4/WEBM Video)</span></label>
+          <input id="bannerFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('bannerFile', 'bannerFileName')">
+          <div class="file-picker">
+            <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
+            <span id="bannerFileName" class="file-name-text">No file chosen</span>
+          </div>
+          <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearProfileBanner()">Remove Custom Banner</button>
+
+          <h3 style="margin:16px 0 6px">Animated Avatar Decoration</h3>
+          <div id="decoSelectorGrid" class="deco-selector-grid">
+            <button type="button" class="deco-option-btn active" data-deco-opt="none" onclick="setAvatarDeco('none')">
+              <span class="avatar-deco-wrap sm" data-deco="none"><img class="avatar sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3C/svg%3E" alt=""><span class="avatar-deco-ring"></span></span>
+              <span>None</span>
+            </button>
+            <button type="button" class="deco-option-btn" data-deco-opt="gold" onclick="setAvatarDeco('gold')">
+              <span class="avatar-deco-wrap sm" data-deco="gold"><img class="avatar sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3C/svg%3E" alt=""><span class="avatar-deco-ring"></span></span>
+              <span>Gold Aura</span>
+            </button>
+            <button type="button" class="deco-option-btn" data-deco-opt="neon" onclick="setAvatarDeco('neon')">
+              <span class="avatar-deco-wrap sm" data-deco="neon"><img class="avatar sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3C/svg%3E" alt=""><span class="avatar-deco-ring"></span></span>
+              <span>Cyber Neon</span>
+            </button>
+            <button type="button" class="deco-option-btn" data-deco-opt="crimson" onclick="setAvatarDeco('crimson')">
+              <span class="avatar-deco-wrap sm" data-deco="crimson"><img class="avatar sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3C/svg%3E" alt=""><span class="avatar-deco-ring"></span></span>
+              <span>Crimson Flame</span>
+            </button>
+            <button type="button" class="deco-option-btn" data-deco-opt="emerald" onclick="setAvatarDeco('emerald')">
+              <span class="avatar-deco-wrap sm" data-deco="emerald"><img class="avatar sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3C/svg%3E" alt=""><span class="avatar-deco-ring"></span></span>
+              <span>Emerald Pulse</span>
+            </button>
+            <button type="button" class="deco-option-btn" data-deco-opt="diamond" onclick="setAvatarDeco('diamond')">
+              <span class="avatar-deco-wrap sm" data-deco="diamond"><img class="avatar sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3C/svg%3E" alt=""><span class="avatar-deco-ring"></span></span>
+              <span>Royal Diamond</span>
+            </button>
+          </div>
+
+          <label class="muted" style="display:block;margin-top:8px">Profile Card Theme (Nitro Colors)</label>
+          <select id="profileCardThemeSelect" onchange="setProfileCardTheme(this.value)">
+            <option value="obsidian">Obsidian Noir</option>
+            <option value="midnight">Midnight Neon Blue</option>
+            <option value="gold">Gold Empire</option>
+            <option value="crimson">Crimson Fury</option>
+            <option value="emerald">Emerald Cyber</option>
+            <option value="amethyst">Amethyst Nitro</option>
+          </select>
+
+          <label class="muted" style="display:block;margin-top:8px">App Background Theme</label>
           <select id="themeSelect" onchange="applyTheme(this.value, true)">
             <option value="obsidian">Obsidian Dark</option>
             <option value="slate">Midnight Slate</option>
@@ -1493,10 +1772,12 @@ input:focus, textarea:focus, select:focus {
             <option value="crimson">Crimson Void</option>
           </select>
 
-          <input id="displayName" maxlength="40" placeholder="Display Name">
-          <textarea id="bio" maxlength="160" placeholder="Short bio"></textarea>
+          <h3 style="margin:16px 0 6px">Identity &amp; Custom Status</h3>
+          <input id="displayName" maxlength="40" placeholder="Display Name" oninput="renderProfilePreview()">
+          <input id="customStatusInput" maxlength="60" placeholder="Custom Status (e.g. Grinding 90-Day Streak · No Excuses)" oninput="renderProfilePreview()">
+          <textarea id="bio" maxlength="160" placeholder="About me / Short bio" oninput="renderProfilePreview()"></textarea>
 
-          <button onclick="saveProfile()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Profile</span></span></button>
+          <button id="saveProfileBtn" style="width:100%;margin-top:8px" onclick="saveProfile()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Nitro Profile</span></span></button>
           <p id="profileEmail" class="muted" style="margin-top:12px"></p>
         </div>
       </section>
@@ -1569,7 +1850,7 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Daily habits (+0.1 XP), ranks, groups, friend chat &amp; meal journal</span>
+              <span>Daily habits (+0.1 XP), ranks, groups, friend chat &amp; Nitro profile</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
@@ -1738,12 +2019,15 @@ input:focus, textarea:focus, select:focus {
   </div>
 </div>
 
-<!-- Member Profile Modal -->
+<!-- Nitro Member Profile Modal -->
 <div id="memberProfileModal" class="modal-backdrop hidden" onclick="closeMemberProfileOnBackdrop(event)">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalMemberName">
     <div class="modal-head">
-      <b>Member Profile</b>
-      <button type="button" class="secondary" style="padding:6px 12px;font-size:12px;margin:0" onclick="closeMemberProfile()">Close</button>
+      <div class="inline" style="gap:6px">
+        <b>Member Profile</b>
+        <span class="nitro-tag">NITRO</span>
+      </div>
+      <button type="button" class="secondary" style="padding:5px 11px;font-size:12px;margin:0" onclick="closeMemberProfile()">Close</button>
     </div>
     <div id="memberProfileBody"></div>
   </div>
@@ -1890,7 +2174,12 @@ let data = {
   meals: [],
   name: "",
   bio: "",
+  custom_status: "",
   avatar_url: "",
+  banner_url: "",
+  banner_type: "",
+  avatar_deco: "none",
+  card_theme: "obsidian",
   theme: "obsidian",
   chat_color: "default"
 };
@@ -2069,6 +2358,133 @@ function getRankByXp(xp, grindStats = null) {
     return { name: "BRONZE", crest: "bronze" };
   }
   return { name: "STARTER", crest: "starter" };
+}
+
+/* Nitro Avatar + Card Renderer */
+function decoratedAvatarHtml(avatarUrl, decoKey, sizeClass = "md") {
+  const validDeco = ["none", "gold", "neon", "crimson", "emerald", "diamond"].includes(decoKey) ? decoKey : "none";
+  const imgClass = sizeClass === "lg" ? "avatar big" : sizeClass === "sm" ? "avatar sm" : "avatar";
+  return `
+    <span class="avatar-deco-wrap ${sizeClass}" data-deco="${esc(validDeco)}">
+      <img class="${imgClass}" src="${esc(avatarUrl || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
+      <span class="avatar-deco-ring" aria-hidden="true"></span>
+    </span>
+  `;
+}
+
+function nitroBannerMediaHtml(bannerUrl, bannerType) {
+  if (!bannerUrl) return "";
+  const isVideo = bannerType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(bannerUrl);
+  if (isVideo) {
+    return `<video src="${esc(bannerUrl)}" autoplay loop muted playsinline></video>`;
+  }
+  return `<img src="${esc(bannerUrl)}" alt="Profile banner">`;
+}
+
+function buildNitroProfileCardHtml(profileObj, options = {}) {
+  const validCardTheme = ["obsidian", "midnight", "gold", "crimson", "emerald", "amethyst"].includes(profileObj.card_theme)
+    ? profileObj.card_theme
+    : "obsidian";
+  const rankInfo = getRankByXp(profileObj.xp || 0, {
+    grindDays: profileObj.grindDays || 0,
+    currentStreak: profileObj.currentStreak || 0,
+    streakBroken: Boolean(profileObj.streakBroken)
+  });
+
+  const actionHtml = options.actionHtml || "";
+  const isMe = Boolean(options.isMe);
+
+  return `
+    <div class="nitro-card" data-nitro-theme="${esc(validCardTheme)}">
+      <div class="nitro-banner">
+        ${nitroBannerMediaHtml(profileObj.banner_url, profileObj.banner_type)}
+      </div>
+      <div class="nitro-body">
+        <div class="nitro-top-row">
+          ${decoratedAvatarHtml(profileObj.avatar_url, profileObj.avatar_deco, "lg")}
+          <span class="nitro-tag">NITRO PROFILE</span>
+        </div>
+
+        <div class="inline" style="justify-content:space-between;align-items:flex-start">
+          <div>
+            <h3 id="modalMemberName" style="font-size:21px;font-weight:800;line-height:1.2">${esc(profileObj.name || "Member")} ${isMe ? '<span class="muted" style="font-size:13px">(You)</span>' : ""}</h3>
+            <div class="rank-badge" style="margin-top:8px">${crestHtml(rankInfo.crest)}<span>RANK: ${esc(rankInfo.name)}</span></div>
+          </div>
+        </div>
+
+        ${profileObj.custom_status ? `
+          <div style="margin-top:10px">
+            <span class="nitro-status-pill"><span>⚡</span><span>${esc(profileObj.custom_status)}</span></span>
+          </div>
+        ` : ""}
+
+        <div class="profile-modal-bio">
+          ${profileObj.bio ? esc(profileObj.bio) : '<span class="muted">No bio written yet.</span>'}
+        </div>
+
+        <div class="profile-modal-stats">
+          <div class="stat-card" style="padding:11px;background:rgba(0,0,0,0.34)">
+            <div class="label">Grind Days / 90d</div>
+            <div class="value" style="font-size:17px">${profileObj.grindDays || 0} / 90</div>
+          </div>
+          <div class="stat-card" style="padding:11px;background:rgba(0,0,0,0.34)">
+            <div class="label">Streak Status</div>
+            <div class="value" style="font-size:17px">${profileObj.currentStreak || 0}d ${profileObj.streakBroken ? "(Broken)" : "(Clean)"}</div>
+          </div>
+        </div>
+
+        ${actionHtml}
+      </div>
+    </div>
+  `;
+}
+
+function setAvatarDeco(decoKey) {
+  const valid = ["none", "gold", "neon", "crimson", "emerald", "diamond"].includes(decoKey) ? decoKey : "none";
+  data.avatar_deco = valid;
+  document.querySelectorAll("#decoSelectorGrid .deco-option-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-deco-opt") === valid);
+  });
+  renderProfilePreview();
+}
+
+function setProfileCardTheme(themeKey) {
+  const valid = ["obsidian", "midnight", "gold", "crimson", "emerald", "amethyst"].includes(themeKey) ? themeKey : "obsidian";
+  data.card_theme = valid;
+  if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = valid;
+  renderProfilePreview();
+}
+
+function clearProfileBanner() {
+  data.banner_url = "";
+  data.banner_type = "";
+  if ($("bannerFile")) {
+    $("bannerFile").value = "";
+    syncFileName("bannerFile", "bannerFileName");
+  }
+  renderProfilePreview();
+}
+
+function renderProfilePreview() {
+  const previewBox = $("profileLivePreviewCard");
+  if (!previewBox) return;
+  const completed = data.done[today()] || [];
+  const grindStats = computeGrindStats(data.done);
+
+  previewBox.innerHTML = buildNitroProfileCardHtml({
+    name: ($("displayName")?.value ?? data.name) || "Member",
+    bio: $("bio")?.value ?? data.bio ?? "",
+    custom_status: $("customStatusInput")?.value ?? data.custom_status ?? "",
+    avatar_url: data.avatar_url || "",
+    banner_url: data.banner_url || "",
+    banner_type: data.banner_type || "",
+    avatar_deco: data.avatar_deco || "none",
+    card_theme: data.card_theme || "obsidian",
+    xp: computeXp(completed.length),
+    grindDays: grindStats.grindDays,
+    currentStreak: grindStats.currentStreak,
+    streakBroken: grindStats.streakBroken
+  }, { isMe: true });
 }
 
 /* Improvement Ideas & Approval Rules */
@@ -2473,7 +2889,12 @@ async function loadMembersDirectory() {
       name: (raw.name || "").trim() || (raw.email ? raw.email.split("@")[0] : "Member"),
       email: (raw.email || "").trim(),
       bio: (raw.bio || "").trim(),
+      custom_status: (raw.custom_status || "").trim(),
       avatar_url: raw.avatar_url || "",
+      banner_url: raw.banner_url || "",
+      banner_type: raw.banner_type || "",
+      avatar_deco: raw.avatar_deco || "none",
+      card_theme: raw.card_theme || "obsidian",
       xp: computeXp(todayDone.length),
       completedToday: todayDone.length,
       totalHabits: Array.isArray(raw.habits) ? raw.habits.length : 0,
@@ -2485,7 +2906,7 @@ async function loadMembersDirectory() {
   });
 }
 
-/* Member Profile Viewer */
+/* Nitro Member Profile Modal */
 async function openMemberProfile(targetUserId) {
   if (!targetUserId) return;
   const modal = $("memberProfileModal");
@@ -2493,7 +2914,7 @@ async function openMemberProfile(targetUserId) {
   if (!modal || !body) return;
 
   modal.classList.remove("hidden");
-  body.innerHTML = `<p class="muted">Loading profile...</p>`;
+  body.innerHTML = `<p class="muted" style="padding:12px">Loading Nitro profile...</p>`;
 
   let member = knownMembers.find(m => m.user_id === targetUserId);
   if (!member) {
@@ -2512,7 +2933,12 @@ async function openMemberProfile(targetUserId) {
         user_id: res.data.user_id,
         name: (raw.name || "").trim() || (raw.email ? raw.email.split("@")[0] : "Member"),
         bio: (raw.bio || "").trim(),
+        custom_status: (raw.custom_status || "").trim(),
         avatar_url: raw.avatar_url || "",
+        banner_url: raw.banner_url || "",
+        banner_type: raw.banner_type || "",
+        avatar_deco: raw.avatar_deco || "none",
+        card_theme: raw.card_theme || "obsidian",
         xp: computeXp(todayDone.length),
         completedToday: todayDone.length,
         totalHabits: Array.isArray(raw.habits) ? raw.habits.length : 0,
@@ -2524,53 +2950,23 @@ async function openMemberProfile(targetUserId) {
   }
 
   if (!member) {
-    body.innerHTML = `<p class="muted">Profile details not available for this member.</p>`;
+    body.innerHTML = `<p class="muted" style="padding:12px">Profile details not available for this member.</p>`;
     return;
   }
 
-  const rankInfo = getRankByXp(member.xp || 0, {
-    grindDays: member.grindDays || 0,
-    currentStreak: member.currentStreak || 0,
-    streakBroken: Boolean(member.streakBroken)
-  });
   const isMe = user && member.user_id === user.id;
   const isFriend = acceptedFriends.some(f => f.user_id === member.user_id);
 
   let actionHtml = "";
   if (isMe) {
-    actionHtml = `<button type="button" style="width:100%" onclick="closeMemberProfile();page('profile')">Edit Your Profile</button>`;
+    actionHtml = `<button type="button" style="width:100%" onclick="closeMemberProfile();page('profile')">Customize Your Nitro Profile</button>`;
   } else if (isFriend) {
     actionHtml = `<button type="button" style="width:100%" onclick="closeMemberProfile();page('friendchat');selectFriend('${esc(member.user_id)}')">Message Friend</button>`;
   } else {
     actionHtml = `<button type="button" style="width:100%" onclick="sendFriendRequestById('${esc(member.user_id)}', '${esc(member.name)}')">Add Friend</button>`;
   }
 
-  body.innerHTML = `
-    <div class="profile-modal-hero">
-      <img class="avatar big" src="${esc(member.avatar_url || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
-      <div style="min-width:0">
-        <h3 id="modalMemberName" style="font-size:20px;font-weight:800">${esc(member.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</h3>
-        <div class="rank-badge" style="margin-top:6px">${crestHtml(rankInfo.crest)}<span>RANK: ${esc(rankInfo.name)}</span></div>
-      </div>
-    </div>
-
-    <div class="profile-modal-bio">
-      ${member.bio ? esc(member.bio) : '<span class="muted">No bio written yet.</span>'}
-    </div>
-
-    <div class="profile-modal-stats">
-      <div class="stat-card" style="padding:12px">
-        <div class="label">Grind Days / 90d</div>
-        <div class="value" style="font-size:18px">${member.grindDays || 0} / 90</div>
-      </div>
-      <div class="stat-card" style="padding:12px">
-        <div class="label">Streak Status</div>
-        <div class="value" style="font-size:18px">${member.currentStreak || 0}d ${member.streakBroken ? "(Broken)" : "(Clean)"}</div>
-      </div>
-    </div>
-
-    ${actionHtml}
-  `;
+  body.innerHTML = buildNitroProfileCardHtml(member, { isMe, actionHtml });
 }
 
 function openSelectedFriendProfile() {
@@ -2821,9 +3217,12 @@ function renderFriendsList() {
 
   listEl.innerHTML = acceptedFriends.map(f => `
     <div class="friend-item ${f.user_id === selectedFriendId ? "active" : ""}" onclick="selectFriend('${esc(f.user_id)}')">
-      <div class="inline" style="gap:8px;min-width:0">
-        <img class="avatar" style="width:30px;height:30px" src="${esc(f.avatar_url || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
-        <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b>
+      <div class="inline" style="gap:9px;min-width:0">
+        ${decoratedAvatarHtml(f.avatar_url, f.avatar_deco, "sm")}
+        <div style="min-width:0">
+          <b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</b>
+          ${f.custom_status ? `<small class="muted" style="display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.custom_status)}</small>` : ""}
+        </div>
       </div>
       <span class="free-pill">FRIEND</span>
     </div>
@@ -3431,6 +3830,7 @@ async function loadLeaderboard() {
         user_id: r.user_id,
         display_name: r.data?.name || "Member",
         avatar_url: r.data?.avatar_url || "",
+        avatar_deco: r.data?.avatar_deco || "none",
         habits: r.data?.habits || [],
         done: r.data?.done || {},
         updated_at: r.updated_at
@@ -3447,6 +3847,7 @@ async function loadLeaderboard() {
   const todayKey = today();
 
   const ranked = (rows || []).map(row => {
+    const dirMember = knownMembers.find(km => km.user_id === row.user_id);
     const habits = Array.isArray(row.habits) ? row.habits : [];
     const doneMap = row.done && typeof row.done === "object" ? row.done : {};
     const todayDone = Array.isArray(doneMap[todayKey]) ? doneMap[todayKey] : [];
@@ -3457,8 +3858,10 @@ async function loadLeaderboard() {
     const rankInfo = getRankByXp(xp, grindStats);
     return {
       user_id: row.user_id,
-      name: (row.display_name || "").trim() || "Member",
-      avatar_url: row.avatar_url || "",
+      name: (row.display_name || dirMember?.name || "").trim() || "Member",
+      avatar_url: row.avatar_url || dirMember?.avatar_url || "",
+      avatar_deco: row.avatar_deco || dirMember?.avatar_deco || "none",
+      custom_status: dirMember?.custom_status || "",
       xp,
       completedToday,
       totalHabits: habits.length,
@@ -3495,7 +3898,7 @@ async function loadLeaderboard() {
       <div class="rank-row ${isMe ? "is-me" : ""}" style="cursor:pointer" onclick="openMemberProfile('${esc(m.user_id)}')">
         <div class="rank-row-left">
           <span class="rank-pos ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
-          <img class="avatar" src="${esc(m.avatar_url || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
+          ${decoratedAvatarHtml(m.avatar_url, m.avatar_deco, "sm")}
           <div class="rank-user-meta">
             <div class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</div>
             <div class="muted">Grind: ${m.grindDays}/90d · ${streakLabel} · Today XP: +${formatXp(m.xp)}</div>
@@ -3751,19 +4154,24 @@ function renderMeals() {
 }
 
 function renderProfile() {
-  $("displayName").value = data.name || "";
-  $("bio").value = data.bio || "";
+  if ($("displayName")) $("displayName").value = data.name || "";
+  if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
+  if ($("bio")) $("bio").value = data.bio || "";
   if ($("themeSelect")) $("themeSelect").value = data.theme || "obsidian";
-  $("avatarPreview").src = data.avatar_url ||
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3Ctext x='50%25' y='55%25' fill='%23f4f4f4' text-anchor='middle' font-size='30'%3E%2B%3C/text%3E%3C/svg%3E";
+  if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme || "obsidian";
+  setAvatarDeco(data.avatar_deco || "none");
   $("profileEmail").textContent = user?.email || "";
+  renderProfilePreview();
 }
 
 async function saveProfile() {
+  const btn = $("saveProfileBtn");
+  if (btn) btn.disabled = true;
+
   try {
-    const file = $("avatarFile").files[0];
+    const file = $("avatarFile")?.files?.[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) throw Error("Profile image limit: 5 MB.");
+      if (file.size > 8 * 1024 * 1024) throw Error("Profile image limit: 8 MB.");
       if (!file.type.startsWith("image/")) throw Error("Please choose an image.");
       const path = user.id + "/avatar-" + Date.now() + "." + fileExt(file);
       const { error } = await db.storage.from("community-media").upload(path, file, {
@@ -3774,18 +4182,48 @@ async function saveProfile() {
       data.avatar_url = db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
     }
 
-    $("avatarFile").value = "";
-    syncFileName("avatarFile", "avatarFileName");
+    const bannerFile = $("bannerFile")?.files?.[0];
+    if (bannerFile) {
+      if (bannerFile.size > 30 * 1024 * 1024) throw Error("Banner size limit: 30 MB.");
+      const allowedBanner = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
+      if (!allowedBanner.includes(bannerFile.type)) {
+        throw Error("Banner formats: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.");
+      }
+      const bType = bannerFile.type.startsWith("video/") ? "video" : "image";
+      const bPath = user.id + "/banner-" + Date.now() + "." + fileExt(bannerFile);
+      const { error: bErr } = await db.storage.from("community-media").upload(bPath, bannerFile, {
+        upsert: true,
+        contentType: bannerFile.type
+      });
+      if (bErr) throw bErr;
+      data.banner_url = db.storage.from("community-media").getPublicUrl(bPath).data.publicUrl;
+      data.banner_type = bType;
+    }
+
+    if ($("avatarFile")) {
+      $("avatarFile").value = "";
+      syncFileName("avatarFile", "avatarFileName");
+    }
+    if ($("bannerFile")) {
+      $("bannerFile").value = "";
+      syncFileName("bannerFile", "bannerFileName");
+    }
+
     data.name = $("displayName").value.trim();
+    data.custom_status = ($("customStatusInput")?.value || "").trim();
     data.bio = $("bio").value.trim();
+    data.card_theme = $("profileCardThemeSelect")?.value || data.card_theme || "obsidian";
     data.theme = $("themeSelect")?.value || data.theme || "obsidian";
     applyTheme(data.theme, false);
     await save();
+    await loadMembersDirectory();
     renderProfile();
     $("homeName").textContent = data.name || "G";
-    alert("Profile saved.");
+    alert("Nitro profile saved.");
   } catch (error) {
     alert("Could not save profile: " + error.message);
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
