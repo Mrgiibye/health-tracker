@@ -19,60 +19,11 @@
   --white: #f4f4f4;
   --accent: #f4f4f4;
   --accent-ink: #080808;
+  --rank-card-bg: linear-gradient(105deg, rgba(22, 20, 28, 0.94) 0%, rgba(35, 16, 54, 0.88) 58%, rgba(126, 34, 206, 0.52) 100%);
   --chat-bg: rgba(255, 255, 255, 0.03);
   --chat-bubble: rgba(255, 255, 255, 0.06);
   --chat-mine: rgba(255, 255, 255, 0.14);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-body[data-theme="slate"] {
-  --bg: #070b12;
-  --bg-grad-1: rgba(74, 124, 196, 0.16);
-  --bg-grad-2: rgba(45, 85, 145, 0.12);
-  --bg-grad-3: rgba(96, 148, 224, 0.11);
-  --panel: rgba(13, 20, 32, 0.9);
-  --accent: #60a5fa;
-  --accent-ink: #061021;
-}
-
-body[data-theme="forest"] {
-  --bg: #060d0a;
-  --bg-grad-1: rgba(46, 138, 98, 0.16);
-  --bg-grad-2: rgba(28, 92, 66, 0.12);
-  --bg-grad-3: rgba(68, 168, 122, 0.1);
-  --panel: rgba(11, 22, 17, 0.9);
-  --accent: #34d399;
-  --accent-ink: #051b12;
-}
-
-body[data-theme="crimson"] {
-  --bg: #0d0708;
-  --bg-grad-1: rgba(168, 48, 62, 0.15);
-  --bg-grad-2: rgba(110, 32, 42, 0.11);
-  --bg-grad-3: rgba(196, 62, 78, 0.1);
-  --panel: rgba(22, 12, 14, 0.9);
-  --accent: #fb7185;
-  --accent-ink: #22050b;
-}
-
-body[data-theme="violet"] {
-  --bg: #0a0712;
-  --bg-grad-1: rgba(147, 51, 234, 0.18);
-  --bg-grad-2: rgba(192, 132, 252, 0.12);
-  --bg-grad-3: rgba(126, 34, 206, 0.14);
-  --panel: rgba(18, 12, 28, 0.9);
-  --accent: #c084fc;
-  --accent-ink: #160726;
-}
-
-body[data-theme="amber"] {
-  --bg: #0d0a05;
-  --bg-grad-1: rgba(245, 158, 11, 0.16);
-  --bg-grad-2: rgba(217, 119, 6, 0.12);
-  --bg-grad-3: rgba(251, 191, 36, 0.1);
-  --panel: rgba(22, 17, 9, 0.9);
-  --accent: #fbbf24;
-  --accent-ink: #1c1303;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -220,6 +171,15 @@ body {
 .anim-arms { animation: armLift 1.8s ease-in-out infinite; transform-origin: center; }
 
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
+
+/* Inline Color Drawer on Member Ranks */
+.ranks-color-drawer {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(12, 12, 16, 0.88);
+  border: 1px solid var(--line-strong);
+}
 
 /* Custom Profile Card & Avatar Decorations */
 .profile-showcase-card {
@@ -427,7 +387,6 @@ body {
   color: #ffffff;
 }
 
-/* Color Scheme Palette Grid */
 .palette-preset-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1273,7 +1232,6 @@ input:focus, textarea:focus, select:focus {
 .pro-subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .rank-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
 
-/* Discord-style Horizontal Member Rank Card */
 .rank-row {
   position: relative;
   display: flex;
@@ -1282,7 +1240,7 @@ input:focus, textarea:focus, select:focus {
   gap: 14px;
   padding: 14px 16px;
   border-radius: 18px;
-  background: linear-gradient(105deg, rgba(22, 20, 28, 0.94) 0%, rgba(35, 16, 54, 0.88) 58%, rgba(126, 34, 206, 0.52) 100%);
+  background: var(--rank-card-bg);
   border: 1px solid rgba(255, 255, 255, 0.16);
   overflow: hidden;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
@@ -1742,8 +1700,56 @@ input:focus, textarea:focus, select:focus {
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between">
-            <button class="secondary" onclick="loadLeaderboard()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Ranks</span></span></button>
+            <div class="inline" style="gap:8px">
+              <button class="secondary" onclick="loadLeaderboard()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Ranks</span></span></button>
+              <button type="button" class="secondary" onclick="toggleRanksColorDrawer()"><span class="btn-content"><span>🎨 Color</span></span></button>
+            </div>
             <span id="rankBoardStatus" class="muted"></span>
+          </div>
+
+          <div id="ranksColorDrawer" class="ranks-color-drawer hidden">
+            <div class="inline" style="justify-content:space-between;margin-bottom:6px">
+              <b>Customize Web &amp; Rank Card Colors</b>
+              <button type="button" class="secondary" style="padding:4px 10px;font-size:11.5px;margin:0" onclick="toggleRanksColorDrawer()">Done</button>
+            </div>
+
+            <div class="palette-preset-grid" style="margin:6px 0 10px">
+              <button type="button" class="palette-preset-btn active" data-palette-opt="obsidian" onclick="applyColorPalettePreset('obsidian', true)">
+                <span class="palette-dots"><span style="background:#080808"></span><span style="background:#f4f4f4"></span></span>
+                <span>Obsidian</span>
+              </button>
+              <button type="button" class="palette-preset-btn" data-palette-opt="violet" onclick="applyColorPalettePreset('violet', true)">
+                <span class="palette-dots"><span style="background:#120a24"></span><span style="background:#c084fc"></span></span>
+                <span>Discord Violet</span>
+              </button>
+              <button type="button" class="palette-preset-btn" data-palette-opt="slate" onclick="applyColorPalettePreset('slate', true)">
+                <span class="palette-dots"><span style="background:#081224"></span><span style="background:#60a5fa"></span></span>
+                <span>Neon Blue</span>
+              </button>
+              <button type="button" class="palette-preset-btn" data-palette-opt="forest" onclick="applyColorPalettePreset('forest', true)">
+                <span class="palette-dots"><span style="background:#071711"></span><span style="background:#34d399"></span></span>
+                <span>Emerald</span>
+              </button>
+              <button type="button" class="palette-preset-btn" data-palette-opt="crimson" onclick="applyColorPalettePreset('crimson', true)">
+                <span class="palette-dots"><span style="background:#17080b"></span><span style="background:#fb7185"></span></span>
+                <span>Crimson</span>
+              </button>
+              <button type="button" class="palette-preset-btn" data-palette-opt="amber" onclick="applyColorPalettePreset('amber', true)">
+                <span class="palette-dots"><span style="background:#171106"></span><span style="background:#fbbf24"></span></span>
+                <span>Gold Rush</span>
+              </button>
+            </div>
+
+            <div class="color-pickers-row" style="margin:6px 0 0">
+              <div class="color-picker-box">
+                <span>Background Color</span>
+                <input id="ranksBgColorInput" type="color" value="#080808" oninput="syncColorInputsAndApply(this.value, $('ranksAccentColorInput').value, true)">
+              </div>
+              <div class="color-picker-box">
+                <span>Accent &amp; Rank Glow</span>
+                <input id="ranksAccentColorInput" type="color" value="#f4f4f4" oninput="syncColorInputsAndApply($('ranksBgColorInput').value, this.value, true)">
+              </div>
+            </div>
           </div>
 
           <div id="leaderboardList" class="rank-list"></div>
@@ -2051,17 +2057,17 @@ input:focus, textarea:focus, select:focus {
           <div class="color-pickers-row">
             <div class="color-picker-box">
               <span>Background Color</span>
-              <input id="customBgColorInput" type="color" value="#080808" oninput="applyCustomColorMix(this.value, $('customAccentColorInput').value, true)">
+              <input id="customBgColorInput" type="color" value="#080808" oninput="syncColorInputsAndApply(this.value, $('customAccentColorInput').value, true)">
             </div>
             <div class="color-picker-box">
               <span>Accent &amp; Button Color</span>
-              <input id="customAccentColorInput" type="color" value="#f4f4f4" oninput="applyCustomColorMix($('customBgColorInput').value, this.value, true)">
+              <input id="customAccentColorInput" type="color" value="#f4f4f4" oninput="syncColorInputsAndApply($('customBgColorInput').value, this.value, true)">
             </div>
           </div>
 
           <h3 style="margin:16px 0 6px">Identity, Tag &amp; Custom Status</h3>
           <input id="displayName" maxlength="40" placeholder="Display Name" oninput="renderProfilePreview()">
-          <input id="customStatusInput" maxlength="60" placeholder="Custom Status / Tag (e.g. 🤍 wlw · 90d Grind)" oninput="renderProfilePreview()">
+          <input id="customStatusInput" maxlength="60" placeholder="Custom Status / Tag (e.g. Never give up)" oninput="renderProfilePreview()">
           <textarea id="bio" maxlength="160" placeholder="About me / Short bio" oninput="renderProfilePreview()"></textarea>
 
           <button id="saveProfileBtn" style="width:100%;margin-top:8px" onclick="saveProfile()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Profile</span></span></button>
@@ -2455,12 +2461,60 @@ const CHAT_PALETTES = {
 };
 
 const COLOR_PALETTES = {
-  obsidian: { bg: "#080808", accent: "#f4f4f4", accentInk: "#080808", g1: "rgba(255,255,255,0.08)", g2: "rgba(210,210,210,0.055)", g3: "rgba(255,255,255,0.06)" },
-  violet: { bg: "#0a0712", accent: "#c084fc", accentInk: "#160726", g1: "rgba(147,51,234,0.18)", g2: "rgba(192,132,252,0.12)", g3: "rgba(126,34,206,0.14)" },
-  slate: { bg: "#070b12", accent: "#60a5fa", accentInk: "#061021", g1: "rgba(74,124,196,0.16)", g2: "rgba(45,85,145,0.12)", g3: "rgba(96,148,224,0.11)" },
-  forest: { bg: "#060d0a", accent: "#34d399", accentInk: "#051b12", g1: "rgba(46,138,98,0.16)", g2: "rgba(28,92,66,0.12)", g3: "rgba(68,168,122,0.1)" },
-  crimson: { bg: "#0d0708", accent: "#fb7185", accentInk: "#22050b", g1: "rgba(168,48,62,0.15)", g2: "rgba(110,32,42,0.11)", g3: "rgba(196,62,78,0.1)" },
-  amber: { bg: "#0d0a05", accent: "#fbbf24", accentInk: "#1c1303", g1: "rgba(245,158,11,0.16)", g2: "rgba(217,119,6,0.12)", g3: "rgba(251,191,36,0.1)" }
+  obsidian: {
+    bg: "#080808",
+    accent: "#f4f4f4",
+    accentInk: "#080808",
+    g1: "rgba(255,255,255,0.08)",
+    g2: "rgba(210,210,210,0.055)",
+    g3: "rgba(255,255,255,0.06)",
+    rankCard: "linear-gradient(105deg, rgba(22, 20, 28, 0.94) 0%, rgba(35, 16, 54, 0.88) 58%, rgba(126, 34, 206, 0.52) 100%)"
+  },
+  violet: {
+    bg: "#0a0712",
+    accent: "#c084fc",
+    accentInk: "#160726",
+    g1: "rgba(147,51,234,0.18)",
+    g2: "rgba(192,132,252,0.12)",
+    g3: "rgba(126,34,206,0.14)",
+    rankCard: "linear-gradient(105deg, rgba(22, 14, 36, 0.95) 0%, rgba(76, 29, 149, 0.65) 60%, rgba(192, 132, 252, 0.42) 100%)"
+  },
+  slate: {
+    bg: "#070b12",
+    accent: "#60a5fa",
+    accentInk: "#061021",
+    g1: "rgba(74,124,196,0.16)",
+    g2: "rgba(45,85,145,0.12)",
+    g3: "rgba(96,148,224,0.11)",
+    rankCard: "linear-gradient(105deg, rgba(13, 21, 38, 0.95) 0%, rgba(29, 78, 216, 0.55) 60%, rgba(96, 165, 250, 0.36) 100%)"
+  },
+  forest: {
+    bg: "#060d0a",
+    accent: "#34d399",
+    accentInk: "#051b12",
+    g1: "rgba(46,138,98,0.16)",
+    g2: "rgba(28,92,66,0.12)",
+    g3: "rgba(68,168,122,0.1)",
+    rankCard: "linear-gradient(105deg, rgba(10, 24, 18, 0.95) 0%, rgba(4, 120, 87, 0.52) 60%, rgba(52, 211, 153, 0.34) 100%)"
+  },
+  crimson: {
+    bg: "#0d0708",
+    accent: "#fb7185",
+    accentInk: "#22050b",
+    g1: "rgba(168,48,62,0.15)",
+    g2: "rgba(110,32,42,0.11)",
+    g3: "rgba(196,62,78,0.1)",
+    rankCard: "linear-gradient(105deg, rgba(28, 12, 16, 0.95) 0%, rgba(153, 27, 27, 0.55) 60%, rgba(251, 113, 133, 0.36) 100%)"
+  },
+  amber: {
+    bg: "#0d0a05",
+    accent: "#fbbf24",
+    accentInk: "#1c1303",
+    g1: "rgba(245,158,11,0.16)",
+    g2: "rgba(217,119,6,0.12)",
+    g3: "rgba(251,191,36,0.1)",
+    rankCard: "linear-gradient(105deg, rgba(28, 21, 10, 0.95) 0%, rgba(180, 83, 9, 0.52) 60%, rgba(251, 191, 36, 0.35) 100%)"
+  }
 };
 
 function hexToRgbTuple(hex) {
@@ -2482,8 +2536,32 @@ function getContrastingInk(hex) {
   return lum > 0.45 ? "#080808" : "#ffffff";
 }
 
+function toggleRanksColorDrawer() {
+  const drawer = $("ranksColorDrawer");
+  if (!drawer) return;
+  drawer.classList.toggle("hidden");
+  syncColorInputsUI();
+}
+
+function syncColorInputsUI() {
+  const bgVal = data.custom_bg_color || "#080808";
+  const accVal = data.custom_accent_color || "#f4f4f4";
+  if ($("customBgColorInput")) $("customBgColorInput").value = bgVal;
+  if ($("customAccentColorInput")) $("customAccentColorInput").value = accVal;
+  if ($("ranksBgColorInput")) $("ranksBgColorInput").value = bgVal;
+  if ($("ranksAccentColorInput")) $("ranksAccentColorInput").value = accVal;
+}
+
+function syncColorInputsAndApply(bgHex, accentHex, shouldSave = false) {
+  if ($("customBgColorInput")) $("customBgColorInput").value = bgHex;
+  if ($("customAccentColorInput")) $("customAccentColorInput").value = accentHex;
+  if ($("ranksBgColorInput")) $("ranksBgColorInput").value = bgHex;
+  if ($("ranksAccentColorInput")) $("ranksAccentColorInput").value = accentHex;
+  applyCustomColorMix(bgHex, accentHex, shouldSave);
+}
+
 function syncPaletteActiveButtons(activeKey) {
-  document.querySelectorAll("#palettePresetGrid .palette-preset-btn").forEach(btn => {
+  document.querySelectorAll(".palette-preset-btn").forEach(btn => {
     btn.classList.toggle("active", btn.getAttribute("data-palette-opt") === activeKey);
   });
 }
@@ -2498,13 +2576,13 @@ function applyColorPalettePreset(presetKey, shouldSave = false) {
   document.documentElement.style.setProperty("--bg-grad-3", p.g3);
   document.documentElement.style.setProperty("--accent", p.accent);
   document.documentElement.style.setProperty("--accent-ink", p.accentInk);
+  document.documentElement.style.setProperty("--rank-card-bg", p.rankCard);
 
   data.theme = key;
   data.custom_bg_color = p.bg;
   data.custom_accent_color = p.accent;
 
-  if ($("customBgColorInput")) $("customBgColorInput").value = p.bg;
-  if ($("customAccentColorInput")) $("customAccentColorInput").value = p.accent;
+  syncColorInputsUI();
   syncPaletteActiveButtons(key);
   if (shouldSave && user) save();
 }
@@ -2522,6 +2600,10 @@ function applyCustomColorMix(bgHex, accentHex, shouldSave = false) {
   document.documentElement.style.setProperty("--bg-grad-3", `rgba(${rgb}, 0.14)`);
   document.documentElement.style.setProperty("--accent", safeAccent);
   document.documentElement.style.setProperty("--accent-ink", ink);
+  document.documentElement.style.setProperty(
+    "--rank-card-bg",
+    `linear-gradient(105deg, rgba(16, 16, 22, 0.95) 0%, rgba(${rgb}, 0.24) 60%, rgba(${rgb}, 0.42) 100%)`
+  );
 
   data.theme = "custom";
   data.custom_bg_color = safeBg;
@@ -2728,7 +2810,6 @@ function computeXp(completedCount) {
   return formatXp(Math.max(0, completedCount) * XP_PER_HABIT);
 }
 
-/* 3-Month (90-Day) Grind + Unbroken Streak for STAY HARD */
 function computeGrindStats(doneMap) {
   const safeMap = doneMap && typeof doneMap === "object" ? doneMap : {};
   const activeDates = Object.keys(safeMap)
@@ -2788,7 +2869,6 @@ function getRankByXp(xp, grindStats = null) {
   return { name: "STARTER", crest: "starter" };
 }
 
-/* Message Like / Dislike Reactions */
 function getMessageReactionState(msgId, fallbackLikes = 0, fallbackDislikes = 0) {
   const entry = chatReactionsMap[msgId] || { votes: {} };
   const votes = entry.votes || {};
@@ -2842,7 +2922,6 @@ function renderReactionButtonsHtml(scope, msgId, fallbackLikes = 0, fallbackDisl
   `;
 }
 
-/* Avatar + Profile Card Renderer */
 function decoratedAvatarHtml(avatarUrl, decoKey, sizeClass = "md", presenceOnline = null) {
   const validDeco = ["none", "gold", "neon", "crimson", "emerald", "diamond"].includes(decoKey) ? decoKey : "none";
   const imgClass = sizeClass === "lg" ? "avatar big" : sizeClass === "sm" ? "avatar sm" : "avatar";
@@ -2999,7 +3078,6 @@ function renderProfilePreview() {
   }, { isMe: true });
 }
 
-/* Improvement Ideas & Approval Rules + Delete Post */
 function requiredLikesForDislikes(dislikes) {
   const d = Math.max(0, Number(dislikes) || 0);
   if (d >= 100) return 1000;
@@ -3444,7 +3522,6 @@ async function loadMembersDirectory() {
   });
 }
 
-/* Member Profile Modal */
 async function openMemberProfile(targetUserId) {
   if (!targetUserId) return;
   const modal = $("memberProfileModal");
@@ -3889,7 +3966,6 @@ async function sendFriendMessage() {
   }
 }
 
-/* Groups + Group Tag + Invite Friends + Group Chat */
 function getMemberNameById(uid) {
   if (!uid) return "Member";
   if (user && uid === user.id) return data.name || user.email?.split("@")[0] || "You";
@@ -4321,7 +4397,11 @@ async function page(pageName) {
   el.classList.remove("hidden");
   el.classList.add("fade-in");
 
-  if (pageName === "ranks") loadLeaderboard();
+  if (pageName === "ranks") {
+    syncColorInputsUI();
+    syncPaletteActiveButtons(data.theme || "obsidian");
+    loadLeaderboard();
+  }
   if (pageName === "friendchat") refreshFriendsAndChat();
   if (pageName === "groups") {
     await refreshFriendsAndChat();
@@ -4736,8 +4816,7 @@ function renderProfile() {
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   if ($("bio")) $("bio").value = data.bio || "";
   if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme || "obsidian";
-  if ($("customBgColorInput")) $("customBgColorInput").value = data.custom_bg_color || "#080808";
-  if ($("customAccentColorInput")) $("customAccentColorInput").value = data.custom_accent_color || "#f4f4f4";
+  syncColorInputsUI();
   syncPaletteActiveButtons(data.theme || "obsidian");
   setAvatarDeco(data.avatar_deco || "none");
   $("profileEmail").textContent = user?.email || "";
@@ -4751,52 +4830,35 @@ async function saveProfile() {
   try {
     const file = $("avatarFile")?.files?.[0];
     if (file) {
-      if (file.size > 8 * 1024 * 1024) throw Error("Profile image limit: 8 MB.");
-      if (!file.type.startsWith("image/")) throw Error("Please choose an image.");
-      const path = user.id + "/avatar-" + Date.now() + "." + fileExt(file);
-      const { error } = await db.storage.from("community-media").upload(path, file, {
-        upsert: true,
-        contentType: file.type
-      });
-      if (error) throw error;
-      data.avatar_url = db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
+      const uploaded = await uploadMedia(file);
+      if (uploaded.url) data.avatar_url = uploaded.url;
     }
 
     const bannerFile = $("bannerFile")?.files?.[0];
     if (bannerFile) {
-      if (bannerFile.size > 30 * 1024 * 1024) throw Error("Banner size limit: 30 MB.");
-      const allowedBanner = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
-      if (!allowedBanner.includes(bannerFile.type)) {
-        throw Error("Banner formats: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.");
+      const uploadedBanner = await uploadMedia(bannerFile);
+      if (uploadedBanner.url) {
+        data.banner_url = uploadedBanner.url;
+        data.banner_type = uploadedBanner.type;
       }
-      const bType = bannerFile.type.startsWith("video/") ? "video" : "image";
-      const bPath = user.id + "/banner-" + Date.now() + "." + fileExt(bannerFile);
-      const { error: bErr } = await db.storage.from("community-media").upload(bPath, bannerFile, {
-        upsert: true,
-        contentType: bannerFile.type
-      });
-      if (bErr) throw bErr;
-      data.banner_url = db.storage.from("community-media").getPublicUrl(bPath).data.publicUrl;
-      data.banner_type = bType;
     }
 
     const rankCardFile = $("rankCardMediaFile")?.files?.[0];
     if (rankCardFile) {
-      if (rankCardFile.size > 30 * 1024 * 1024) throw Error("Rank card media limit: 30 MB.");
-      const allowedMedia = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
-      if (!allowedMedia.includes(rankCardFile.type)) {
-        throw Error("Rank card media formats: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.");
+      const uploadedRankCard = await uploadMedia(rankCardFile);
+      if (uploadedRankCard.url) {
+        data.rank_card_media_url = uploadedRankCard.url;
+        data.rank_card_media_type = uploadedRankCard.type;
       }
-      const rType = rankCardFile.type.startsWith("video/") ? "video" : "image";
-      const rPath = user.id + "/rankcard-" + Date.now() + "." + fileExt(rankCardFile);
-      const { error: rErr } = await db.storage.from("community-media").upload(rPath, rankCardFile, {
-        upsert: true,
-        contentType: rankCardFile.type
-      });
-      if (rErr) throw rErr;
-      data.rank_card_media_url = db.storage.from("community-media").getPublicUrl(rPath).data.publicUrl;
-      data.rank_card_media_type = rType;
     }
+
+    data.name = ($("displayName")?.value || "").trim();
+    data.custom_status = ($("customStatusInput")?.value || "").trim();
+    data.bio = ($("bio")?.value || "").trim();
+    if ($("profileCardThemeSelect")) data.card_theme = $("profileCardThemeSelect").value;
+
+    await save();
+    renderAll();
 
     if ($("avatarFile")) {
       $("avatarFile").value = "";
@@ -4811,17 +4873,9 @@ async function saveProfile() {
       syncFileName("rankCardMediaFile", "rankCardMediaName");
     }
 
-    data.name = $("displayName").value.trim();
-    data.custom_status = $("customStatusInput").value.trim();
-    data.bio = $("bio").value.trim();
-    data.card_theme = $("profileCardThemeSelect")?.value || data.card_theme || "obsidian";
-
-    await save();
-    $("homeName").textContent = data.name || "G";
-    renderProfilePreview();
-    alert("Profile & colors saved.");
+    alert("Profile saved.");
   } catch (err) {
-    alert("Profile save failed: " + err.message);
+    alert("Could not save profile: " + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -4829,54 +4883,130 @@ async function saveProfile() {
 
 async function uploadMedia(file) {
   if (!file) return { url: null, type: null };
-  if (file.size > 50 * 1024 * 1024) throw Error("File size limit: 50 MB.");
-
-  const allowed = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-    "video/mp4",
-    "video/webm",
-    "video/quicktime"
-  ];
-  if (!allowed.includes(file.type)) {
-    throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.");
+  const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+  const maxBytes = isVideo ? 52428800 : 10485760;
+  if (file.size > maxBytes) {
+    throw new Error(isVideo ? "Video must be 50 MB or smaller." : "Image must be 10 MB or smaller.");
   }
 
-  const type = file.type.startsWith("video/") ? "video" : "image";
-  const path = user.id + "/" + Date.now() + "." + fileExt(file);
-  const { error } = await db.storage.from("community-media").upload(path, file, {
-    contentType: file.type
-  });
-  if (error) throw error;
+  const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${fileExt(file)}`;
+  const { error } = await db.storage
+    .from("chat-media")
+    .upload(path, file, { cacheControl: "3600", upsert: false });
 
-  const url = db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
-  return { url, type };
+  if (error) throw error;
+  const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
+  return { url: pub.publicUrl, type: isVideo ? "video" : "image" };
 }
 
 function switchCommunityChannel(channel) {
   activeCommunityChannel = channel === "admin" ? "admin" : "general";
   syncCommunityChannelUI();
-  loadMessages();
+  renderCommunityMessagesList(cachedCommunityRows);
 }
 
 function syncCommunityChannelUI() {
   const isAdminZone = activeCommunityChannel === "admin";
+  const canPost = !isAdminZone || hasActivePro() || isCurrentUserAdmin();
+
   if ($("tabChannelGeneral")) $("tabChannelGeneral").classList.toggle("active", !isAdminZone);
   if ($("tabChannelAdmin")) $("tabChannelAdmin").classList.toggle("active", isAdminZone);
+  if ($("communityComposerWrap")) $("communityComposerWrap").classList.toggle("hidden", !canPost);
+  if ($("adminOnlyComposerNote")) $("adminOnlyComposerNote").classList.toggle("hidden", canPost);
+}
 
-  const canPostHere = !isAdminZone || isCurrentUserAdmin();
-  if ($("communityComposerWrap")) $("communityComposerWrap").classList.toggle("hidden", !canPostHere);
-  if ($("adminOnlyComposerNote")) $("adminOnlyComposerNote").classList.toggle("hidden", canPostHere);
-  if ($("messageText")) {
-    $("messageText").placeholder = isAdminZone
-      ? "Post an official Admin announcement..."
-      : "Write a message or post...";
+function persistLocalCommunityMessages() {
+  writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
+}
+
+function canDeleteCommunityMessage(msg) {
+  if (!user || !msg) return false;
+  if (isCurrentUserAdmin()) return true;
+  return Boolean(msg.user_id && msg.user_id === user.id);
+}
+
+async function deleteCommunityMessage(msgId) {
+  if (!user || !msgId) return;
+  const target = cachedCommunityRows.find(m => m.id === msgId) || localCommunityMessages.find(m => m.id === msgId);
+  if (!target || !canDeleteCommunityMessage(target)) {
+    alert("You can only delete your own message unless Admin mode is enabled.");
+    return;
+  }
+  if (!confirm("Delete this message?")) return;
+
+  localCommunityMessages = localCommunityMessages.filter(m => m.id !== msgId);
+  persistLocalCommunityMessages();
+  cachedCommunityRows = cachedCommunityRows.filter(m => m.id !== msgId);
+  renderCommunityMessagesList(cachedCommunityRows);
+
+  await db.from("messages").delete().eq("id", msgId);
+  await loadMessages();
+}
+
+async function sendMessage() {
+  if (!user || !hasActivePro()) {
+    alert("Community & Admin Chat requires an active PRO subscription.");
+    page("premium");
+    return;
+  }
+
+  const isAdminZone = activeCommunityChannel === "admin";
+  if (isAdminZone && !isCurrentUserAdmin() && !hasActivePro()) {
+    alert("Only admins can post in the Admin Zone.");
+    return;
+  }
+
+  const text = $("messageText").value.trim();
+  const file = $("chatMedia").files[0];
+  if (!text && !file) return;
+
+  const sendBtn = $("sendCommunityMsgBtn");
+  if (sendBtn) sendBtn.disabled = true;
+
+  try {
+    const media = await uploadMedia(file);
+    const bodyText = text || (media.type === "video" ? "[Video]" : media.url ? "[Photo]" : "");
+    const isAdminPost = Boolean(isAdminZone || isCurrentUserAdmin());
+    const msgRecord = {
+      id: "cmsg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      user_id: user.id,
+      display_name: data.name || user.email.split("@")[0],
+      content: bodyText,
+      media_url: media.url,
+      media_type: media.type,
+      channel: isAdminZone ? "admin" : "general",
+      is_admin_post: isAdminPost,
+      created_at: new Date().toISOString()
+    };
+
+    localCommunityMessages = [...localCommunityMessages, msgRecord];
+    persistLocalCommunityMessages();
+
+    const { error } = await db.from("messages").insert({
+      user_id: msgRecord.user_id,
+      display_name: msgRecord.display_name,
+      content: msgRecord.content,
+      media_url: msgRecord.media_url,
+      media_type: msgRecord.media_type,
+      created_at: msgRecord.created_at
+    });
+
+    if (error) {
+      console.warn("Community message saved locally (Supabase fallback):", error.message);
+    }
+
+    $("messageText").value = "";
+    $("chatMedia").value = "";
+    syncFileName("chatMedia", "chatMediaName");
+    await loadMessages();
+  } catch (err) {
+    alert("Could not send message: " + err.message);
+  } finally {
+    if (sendBtn) sendBtn.disabled = false;
   }
 }
 
-function renderCommunityMediaAttachment(m) {
+function renderMedia(m) {
   const url = m.media_url || m.image_url || "";
   if (!url) return "";
   const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
@@ -4888,112 +5018,83 @@ function renderCommunityMessagesList(rows) {
   const el = $("messages");
   if (!el) return;
 
+  const isAdminZone = activeCommunityChannel === "admin";
   const filtered = (rows || []).filter(m => {
-    const ch = m.channel === "admin" ? "admin" : "general";
-    return ch === activeCommunityChannel;
+    const ch = m.channel || (m.is_admin_post ? "admin" : "general");
+    return isAdminZone ? ch === "admin" : ch !== "admin";
   });
 
   el.innerHTML = filtered.map(m => {
-    const isAdminPost = Boolean(m.is_admin || m.channel === "admin");
+    const showAdminBadge = Boolean(m.is_admin_post || m.channel === "admin");
+    const allowDelete = canDeleteCommunityMessage(m);
     return `
-      <div class="msg ${m.user_id === user.id ? "mine" : ""} ${isAdminPost ? "admin-msg-card" : ""}">
-        <div>
-          <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
-          ${isAdminPost ? `<span class="admin-badge">ADMIN</span>` : ""}
+      <div class="msg ${m.user_id === user.id ? "mine" : ""} ${showAdminBadge ? "admin-msg-card" : ""}">
+        <div class="inline" style="justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
+            ${showAdminBadge ? `<span class="admin-badge">ADMIN</span>` : ""}
+          </div>
+          ${allowDelete ? `<button type="button" class="danger" style="padding:4px 9px;font-size:11px;margin:0" onclick="deleteCommunityMessage('${esc(m.id)}')">Delete</button>` : ""}
         </div>
         <div>${esc(m.content || "")}</div>
-        ${renderCommunityMediaAttachment(m)}
+        ${renderMedia(m)}
         ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
         <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
       </div>
     `;
-  }).join("") || "<p class='muted'>No messages in this channel yet.</p>";
+  }).join("") || `<p class='muted'>${isAdminZone ? "No admin announcements yet." : "No community messages yet."}</p>`;
   el.scrollTop = el.scrollHeight;
 }
 
-async function sendMessage() {
-  if (!user) return;
-  if (activeCommunityChannel === "admin" && !isCurrentUserAdmin()) {
-    alert("Only admins can post in the Admin Zone.");
-    return;
-  }
-
-  const text = $("messageText").value.trim();
-  const file = $("chatMedia").files[0];
-  if (!text && !file) return;
-
-  const sendBtn = $("sendCommunityMsgBtn");
-  if (sendBtn) sendBtn.disabled = true;
-  $("chatStatus").textContent = file ? "Uploading media..." : "Sending...";
-
-  try {
-    const media = await uploadMedia(file);
-    const fallbackText = text || (media.type === "video" ? "[Video]" : "[Photo]");
-    const isAdminPost = activeCommunityChannel === "admin" || isCurrentUserAdmin();
-
-    const msgPayload = {
-      id: "cmsg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      user_id: user.id,
-      display_name: data.name || user.email.split("@")[0],
-      content: fallbackText,
-      media_url: media.url,
-      media_type: media.type,
-      channel: activeCommunityChannel,
-      is_admin: isAdminPost,
-      created_at: new Date().toISOString()
-    };
-
-    const { error } = await db.from("messages").insert(msgPayload);
-    if (error) {
-      localCommunityMessages.push(msgPayload);
-      writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
-    }
-
-    $("messageText").value = "";
-    $("chatMedia").value = "";
-    syncFileName("chatMedia", "chatMediaName");
-    $("chatStatus").textContent = "";
-    await loadMessages();
-  } catch (err) {
-    $("chatStatus").textContent = "";
-    alert("Send failed: " + err.message);
-  } finally {
-    if (sendBtn) sendBtn.disabled = false;
-  }
-}
-
 async function loadMessages() {
-  if ($("chatStatus")) $("chatStatus").textContent = "Loading...";
+  if (!user || !hasActivePro()) return;
+  $("chatStatus").textContent = "Syncing...";
+
   const { data: rows, error } = await db
     .from("messages")
     .select("*")
     .order("created_at", { ascending: true })
-    .limit(120);
-
-  if ($("chatStatus")) $("chatStatus").textContent = "";
+    .limit(100);
 
   if (error) {
-    cachedCommunityRows = localCommunityMessages;
+    $("chatStatus").textContent = "";
+    cachedCommunityRows = [...localCommunityMessages];
     renderCommunityMessagesList(cachedCommunityRows);
     return;
   }
 
+  $("chatStatus").textContent = "";
   const mergedMap = new Map();
   localCommunityMessages.forEach(m => mergedMap.set(m.id, m));
-  (rows || []).forEach(r => mergedMap.set(r.id, r));
-  cachedCommunityRows = Array.from(mergedMap.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  (rows || []).forEach(r => {
+    const existingLocal = [...mergedMap.values()].find(
+      item => item.user_id === r.user_id && item.content === r.content && item.created_at === r.created_at
+    );
+    if (existingLocal) {
+      mergedMap.set(existingLocal.id, { ...existingLocal, ...r });
+    } else {
+      mergedMap.set(r.id, r);
+    }
+  });
+
+  cachedCommunityRows = Array.from(mergedMap.values()).sort(
+    (a, b) => new Date(a.created_at) - new Date(b.created_at)
+  );
   renderCommunityMessagesList(cachedCommunityRows);
 }
 
 db.auth.onAuthStateChange(async (_event, session) => {
   user = session?.user || null;
+  $("auth").classList.toggle("hidden", !!user);
+  $("app").classList.toggle("hidden", !user);
+
   if (user) {
-    $("auth").classList.add("hidden");
-    $("app").classList.remove("hidden");
     await loadData();
-    await page("home");
+    page("home");
   } else {
     mySubscription = null;
+    acceptedFriends = [];
+    friendRequests = [];
     selectedFriendId = null;
     if (dmRealtimeChannel) {
       db.removeChannel(dmRealtimeChannel);
@@ -5007,20 +5108,19 @@ db.auth.onAuthStateChange(async (_event, session) => {
       db.removeChannel(typingChannel);
       typingChannel = null;
     }
-    applyTheme("obsidian", false);
-    setChatBoxColor("default", false);
-    syncProVisibility();
-    $("app").classList.add("hidden");
-    $("auth").classList.remove("hidden");
+    renderMySubscription();
+    setActiveNav("home");
+    $("authMsg").textContent = "";
   }
 });
 
-hydrateIcons();
-renderExercises();
+hydrateIcons(document);
+applyTheme(data.theme || "obsidian", false);
+setChatBoxColor(data.chat_color || "default", false);
 renderFoodAdvice();
+renderExercises();
 renderImprovementIdeas();
-selectPlan("$1/month", 1);
-renderMySubscription();
+syncAdminControlsUI();
 </script>
 </body>
 </html>
