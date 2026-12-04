@@ -172,6 +172,134 @@ body {
 
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
 
+/* Weekly Progress Tracker */
+.weekly-summary-card {
+  margin: 16px 0 20px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(20, 20, 20, 0.84);
+  border: 1px solid var(--line);
+}
+
+.weekly-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.weekly-metrics-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.weekly-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line-strong);
+  color: #f4f4f4;
+}
+
+.weekly-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.week-day-tile {
+  padding: 12px 10px;
+  border-radius: 13px;
+  background: rgba(12, 12, 12, 0.78);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.week-day-tile.done-full {
+  border-color: rgba(110, 231, 183, 0.55);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.week-day-tile.done-partial {
+  border-color: rgba(250, 204, 21, 0.45);
+  background: rgba(250, 204, 21, 0.08);
+}
+
+.week-day-tile.is-today {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.week-day-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+
+.week-day-ratio {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f4f4f4;
+}
+
+.week-day-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.week-day-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+/* Quick-Add Meal Presets */
+.quick-meal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.quick-meal-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(14, 14, 14, 0.85);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quick-meal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quick-meal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 /* Inline Color Drawer on Member Ranks */
 .ranks-color-drawer {
   margin-top: 14px;
@@ -1525,7 +1653,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 @media (max-width: 1120px) {
-  .exercise-grid, .food-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exercise-grid, .food-grid, .quick-meal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 800px) {
@@ -1534,7 +1662,8 @@ input:focus, textarea:focus, select:focus {
   .side { display: flex; overflow-x: auto; padding: 8px; gap: 4px; position: static; margin-bottom: 14px; }
   .side-group-label { display: none; }
   .side button { white-space: nowrap; width: auto; flex-shrink: 0; padding: 10px 12px; font-size: 14px; }
-  .statrow, .price-grid, .food-grid, .exercise-grid, .course-grid, .group-grid, .friend-layout, .deco-selector-grid, .palette-preset-grid, .color-pickers-row { grid-template-columns: 1fr; }
+  .statrow, .price-grid, .food-grid, .quick-meal-grid, .exercise-grid, .course-grid, .group-grid, .friend-layout, .deco-selector-grid, .palette-preset-grid, .color-pickers-row { grid-template-columns: 1fr; }
+  .weekly-days-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .wrap { padding: 12px; }
   .panel { padding: 18px; }
   .page h1 { font-size: 24px; }
@@ -1621,6 +1750,21 @@ input:focus, textarea:focus, select:focus {
             <div id="xpBarFill" class="xp-fill"></div>
           </div>
           <p id="rankSubHint" class="muted" style="margin-top:6px">Bronze: 15d · Silver: 30d · Gold: 50d · Diamond: 75d · STAY HARD: 90d + unbroken streak.</p>
+        </div>
+
+        <div class="weekly-summary-card">
+          <div class="weekly-top-row">
+            <div>
+              <b style="font-size:15px">7-Day Weekly Progress Summary</b>
+              <p id="weeklySummaryCaption" class="muted" style="margin-top:2px">Keep your weekly consistency high to build momentum toward 90 days.</p>
+            </div>
+            <div class="weekly-metrics-row">
+              <span id="weeklyRateBadge" class="weekly-pill">0% Weekly</span>
+              <span id="weeklyDaysBadge" class="weekly-pill">0/7 Days Active</span>
+              <button type="button" class="secondary" style="padding:7px 12px;font-size:12.5px;margin:0" onclick="completeAllHabitsToday()">Check All Today</button>
+            </div>
+          </div>
+          <div id="weeklyDaysGrid" class="weekly-days-grid"></div>
         </div>
 
         <div class="quote-box" id="dailyQuote">
@@ -1905,10 +2049,31 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="meal"></span></span>
           <h1>Meal Journal</h1>
         </div>
+        <p class="muted">Log meals fast with 1-tap presets or save your own frequent meals.</p>
 
         <div class="panel">
+          <div class="inline" style="justify-content:space-between">
+            <div>
+              <h3>Quick-Add Meals (1 Tap)</h3>
+              <p class="muted">Tap a preset to log it into today's Meal Journal immediately.</p>
+            </div>
+          </div>
+          <div id="quickMealGrid" class="quick-meal-grid"></div>
+
+          <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+            <b style="display:block;margin-bottom:6px">Save a New Quick Preset</b>
+            <div class="inline">
+              <input id="presetNameInput" maxlength="70" placeholder="Preset name (e.g. 200g Chicken + Rice)">
+              <input id="presetNoteInput" maxlength="120" placeholder="Calories / macro note (e.g. ~420 kcal · 45g protein)">
+              <button type="button" class="secondary" onclick="addMealPreset()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Add Preset</span></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Custom Meal Entry</h3>
           <input id="mealName" placeholder="Meal Name">
-          <textarea id="mealNote" placeholder="Notes"></textarea>
+          <textarea id="mealNote" placeholder="Notes (calories, protein, timing...)"></textarea>
           <button onclick="addMeal()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Meal</span></span></button>
           <div id="meals" style="margin-top:14px"></div>
         </div>
@@ -2315,6 +2480,12 @@ const LOCAL_IDEAS_KEY = "mg_improvement_ideas_v1";
 const LOCAL_REACTIONS_KEY = "mg_chat_reactions_v1";
 const LOCAL_COMMUNITY_MSGS_KEY = "mg_community_messages_v1";
 
+const DEFAULT_MEAL_PRESETS = [
+  { id: "preset_chicken", name: "Chicken Breast + Rice (200g)", note: "~430 kcal · Lean protein + carbs" },
+  { id: "preset_eggs", name: "3 Whole Eggs + Oats", note: "~360 kcal · Breakfast staple" },
+  { id: "preset_coffee", name: "Black Coffee + Water (500ml)", note: "~5 kcal · Pre-session focus & hydration" }
+];
+
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 
@@ -2322,6 +2493,12 @@ function dateOffsetKey(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
   return d.toISOString().slice(0, 10);
+}
+
+function shortWeekdayLabel(dateKey) {
+  const dt = parseDateKey(dateKey);
+  if (!dt) return dateKey;
+  return dt.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }).toUpperCase();
 }
 
 const today = () => dateOffsetKey(0);
@@ -2601,6 +2778,7 @@ let data = {
   habits: ["Drink Water", "Exercise", "Read for 10 Minutes"],
   done: {},
   meals: [],
+  meal_presets: DEFAULT_MEAL_PRESETS.slice(),
   name: "",
   bio: "",
   custom_status: "",
@@ -2772,6 +2950,132 @@ function computeGrindStats(doneMap) {
   }
 
   return { grindDays, currentStreak, streakBroken };
+}
+
+function renderWeeklySummary() {
+  const grid = $("weeklyDaysGrid");
+  if (!grid) return;
+
+  const habitCount = Array.isArray(data.habits) ? data.habits.length : 0;
+  const doneMap = data.done && typeof data.done === "object" ? data.done : {};
+  const todayKey = today();
+
+  let activeDaysCount = 0;
+  let totalRatioSum = 0;
+  const tiles = [];
+
+  for (let offset = -6; offset <= 0; offset++) {
+    const key = dateOffsetKey(offset);
+    const list = Array.isArray(doneMap[key]) ? doneMap[key] : [];
+    const doneCount = Math.min(habitCount, list.length);
+    const ratio = habitCount > 0 ? Math.min(1, doneCount / habitCount) : (doneCount > 0 ? 1 : 0);
+    if (doneCount > 0) activeDaysCount++;
+    totalRatioSum += ratio;
+
+    const tileClass = ratio >= 1 && habitCount > 0
+      ? "done-full"
+      : (doneCount > 0 ? "done-partial" : "");
+
+    tiles.push(`
+      <div class="week-day-tile ${tileClass} ${key === todayKey ? "is-today" : ""}">
+        <span class="week-day-label">${key === todayKey ? "TODAY" : shortWeekdayLabel(key)}</span>
+        <span class="week-day-ratio">${doneCount}/${habitCount}</span>
+        <div class="week-day-bar"><span style="width:${Math.round(ratio * 100)}%"></span></div>
+      </div>
+    `);
+  }
+
+  const weeklyRate = Math.round((totalRatioSum / 7) * 100);
+  grid.innerHTML = tiles.join("");
+
+  if ($("weeklyRateBadge")) $("weeklyRateBadge").textContent = `${weeklyRate}% Weekly`;
+  if ($("weeklyDaysBadge")) $("weeklyDaysBadge").textContent = `${activeDaysCount}/7 Days Active`;
+  if ($("weeklySummaryCaption")) {
+    $("weeklySummaryCaption").textContent = activeDaysCount >= 5
+      ? "Strong week. Keep your daily rhythm locked in."
+      : "Complete habits daily to boost your 7-day consistency score.";
+  }
+}
+
+async function completeAllHabitsToday() {
+  if (!Array.isArray(data.habits) || !data.habits.length) return;
+  data.done[today()] = data.habits.map((_, idx) => idx);
+  renderHabits();
+  await save();
+}
+
+function getMealPresetsList() {
+  if (Array.isArray(data.meal_presets) && data.meal_presets.length) {
+    return data.meal_presets;
+  }
+  return DEFAULT_MEAL_PRESETS;
+}
+
+function renderQuickMealPresets() {
+  const grid = $("quickMealGrid");
+  if (!grid) return;
+  const presets = getMealPresetsList();
+
+  grid.innerHTML = presets.map(p => `
+    <div class="quick-meal-card">
+      <div class="quick-meal-head">
+        <div>
+          <b>${esc(p.name)}</b>
+          ${p.note ? `<div class="muted" style="margin-top:3px">${esc(p.note)}</div>` : ""}
+        </div>
+      </div>
+      <div class="quick-meal-actions">
+        <button type="button" style="padding:7px 12px;font-size:12.5px;margin:0" onclick="quickLogMeal('${esc(p.id)}')">+ Log Now</button>
+        <button type="button" class="danger" style="padding:7px 10px;font-size:12px;margin:0" onclick="removeMealPreset('${esc(p.id)}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function quickLogMeal(presetId) {
+  const presets = getMealPresetsList();
+  const item = presets.find(p => p.id === presetId);
+  if (!item) return;
+
+  data.meals.unshift({
+    name: item.name,
+    note: item.note || "Quick-added preset",
+    created_at: new Date().toISOString()
+  });
+
+  await save();
+  renderMeals();
+}
+
+async function addMealPreset() {
+  const name = ($("presetNameInput")?.value || "").trim();
+  const note = ($("presetNoteInput")?.value || "").trim();
+  if (!name) {
+    alert("Please enter a preset meal name.");
+    return;
+  }
+
+  const next = [
+    {
+      id: "preset_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      name,
+      note: note || "Custom quick preset"
+    },
+    ...getMealPresetsList()
+  ];
+
+  data.meal_presets = next;
+  $("presetNameInput").value = "";
+  $("presetNoteInput").value = "";
+  await save();
+  renderQuickMealPresets();
+}
+
+async function removeMealPreset(presetId) {
+  const filtered = getMealPresetsList().filter(p => p.id !== presetId);
+  data.meal_presets = filtered.length ? filtered : DEFAULT_MEAL_PRESETS.slice();
+  await save();
+  renderQuickMealPresets();
 }
 
 function getRankByXp(xp, grindStats = null) {
@@ -4482,23 +4786,23 @@ async function loadLeaderboard() {
       <div class="rank-row ${isMe ? "is-me" : ""}" style="cursor:pointer" onclick="openMemberProfile('${esc(m.user_id)}')">
         ${rankCardMediaHtml(m.rank_card_media_url, m.rank_card_media_type)}
         <div class="rank-row-left">
-          <span class="rank-pos ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
+          <div class="rank-pos ${idx === 0 ? "top1" : ""}">${idx + 1}</div>
           ${decoratedAvatarHtml(m.avatar_url, m.avatar_deco, "md", isOnline)}
           <div class="rank-user-meta">
             <div class="rank-user-name-line">
-              <span class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted" style="font-size:12px">(You)</span>' : ""}</span>
-              <span class="rank-chip" style="padding:3px 9px;gap:5px">${crestHtml(m.rankInfo.crest)}<span>${esc(m.rankInfo.name)}</span></span>
-              ${m.custom_status ? `<span class="discord-tag-pill">${esc(m.custom_status)}</span>` : ""}
+              <div class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted" style="font-size:12px">(You)</span>' : ""}</div>
+              ${m.custom_status ? `<span class="discord-tag-pill">⚡ ${esc(m.custom_status)}</span>` : ""}
             </div>
-            <div class="muted" style="margin-top:3px">Grind: ${m.grindDays}/90d · ${streakLabel} · Today XP: +${formatXp(m.xp)}</div>
+            <div class="muted">${m.grindDays} / ${STAY_HARD_DAYS}d grind · ${esc(streakLabel)} · ${m.completedToday}/${m.totalHabits} today</div>
           </div>
         </div>
         <div class="rank-row-right">
-          <button type="button" class="secondary" style="padding:6px 11px;font-size:12px;margin:0" onclick="event.stopPropagation();openMemberProfile('${esc(m.user_id)}')">View Card</button>
+          <div class="rank-chip">${crestHtml(m.rankInfo.crest)}<span>${esc(m.rankInfo.name)}</span></div>
+          <div class="muted">${m.grindDays}d (${m.xp} XP)</div>
         </div>
       </div>
     `;
-  }).join("") || "<p class='muted'>No members found yet.</p>";
+  }).join("") || "<p class='muted'>No members on the leaderboard yet.</p>";
 }
 
 function setExerciseGroup(group) {
@@ -4510,218 +4814,180 @@ function setExerciseGroup(group) {
 }
 
 function renderExercises() {
-  const q = ($("exerciseSearch")?.value || "").trim().toLowerCase();
-  const list = EXERCISES.filter(ex => {
-    const matchGroup = currentExerciseGroup === "all" || ex.group === currentExerciseGroup;
-    const matchQuery = !q ||
-      ex.name.toLowerCase().includes(q) ||
-      ex.target.toLowerCase().includes(q) ||
-      ex.groupLabel.toLowerCase().includes(q);
-    return matchGroup && matchQuery;
+  const query = ($("exerciseSearch")?.value || "").trim().toLowerCase();
+  const listEl = $("exerciseList");
+  if (!listEl) return;
+
+  const filtered = EXERCISES.filter(ex => {
+    const matchesGroup = currentExerciseGroup === "all" || ex.group === currentExerciseGroup;
+    const matchesQuery =
+      !query ||
+      ex.name.toLowerCase().includes(query) ||
+      ex.target.toLowerCase().includes(query) ||
+      ex.groupLabel.toLowerCase().includes(query) ||
+      ex.steps.some(s => s.toLowerCase().includes(query)) ||
+      ex.mistake.toLowerCase().includes(query);
+    return matchesGroup && matchesQuery;
   });
 
-  $("exerciseList").innerHTML = list.map(ex => `
+  if (!filtered.length) {
+    listEl.innerHTML = `<p class="muted">No exercises match "${esc(query)}".</p>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(ex => `
     <article class="exercise-card">
       <div class="exercise-top">
         <div>
-          <b>${esc(ex.name)}</b>
-          <div class="exercise-meta">${esc(ex.groupLabel)} · Target: ${esc(ex.target)}</div>
+          <h3 style="font-size:18px">${esc(ex.name)}</h3>
+          <div class="exercise-meta"><b>Target:</b> ${esc(ex.target)}</div>
         </div>
-        <span class="pro-pill">FORM GUIDE</span>
+        <span class="pro-pill">${esc(ex.groupLabel)}</span>
       </div>
-
-      <div class="exercise-illus" aria-hidden="true">
-        ${EXERCISE_DIAGRAMS[ex.diagram] || EXERCISE_DIAGRAMS.push}
-      </div>
-
-      <ol class="exercise-steps">
-        ${ex.steps.map(step => `<li>${esc(step)}</li>`).join("")}
-      </ol>
-
-      <div class="exercise-note">
-        <b>Form Check:</b> ${esc(ex.mistake)}
-      </div>
+      <div class="exercise-illus" aria-label="${esc(ex.name)} animated movement diagram">${EXERCISE_DIAGRAMS[ex.diagram] || EXERCISE_DIAGRAMS.push}</div>
+      <ol class="exercise-steps">${ex.steps.map(step => `<li>${esc(step)}</li>`).join("")}</ol>
+      <div class="exercise-note"><b>Common mistake:</b> ${esc(ex.mistake)}</div>
     </article>
-  `).join("") || "<p class='muted'>No matching exercise guides found.</p>";
+  `).join("");
+}
+
+function authMsg(t) { $("authMsg").textContent = t; }
+
+async function signUp() {
+  const { error } = await db.auth.signUp({ email: $("email").value, password: $("password").value });
+  authMsg(error ? error.message : "Account created. Check email if confirmation is enabled.");
 }
 
 async function signIn() {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  if (!email || !password) {
-    $("authMsg").textContent = "Please enter your email and password.";
-    return;
-  }
-  $("authMsg").textContent = "Signing in...";
-  const { error } = await db.auth.signInWithPassword({ email, password });
-  $("authMsg").textContent = error?.message || "";
-}
-
-async function signUp() {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  if (!email || !password) {
-    $("authMsg").textContent = "Please enter your email and password.";
-    return;
-  }
-  if (password.length < 6) {
-    $("authMsg").textContent = "Password must be at least 6 characters.";
-    return;
-  }
-  $("authMsg").textContent = "Creating your account...";
-  const { data: result, error } = await db.auth.signUp({ email, password });
-  if (error) {
-    $("authMsg").textContent = error.message;
-    return;
-  }
-  if (!result.session) {
-    $("authMsg").textContent = "Account created. Please check your email to confirm your account before logging in.";
-  }
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
+  if (error) authMsg(error.message);
 }
 
 async function resetPass() {
-  const email = $("email").value.trim();
-  if (!email) {
-    $("authMsg").textContent = "Please enter your email address first.";
-    return;
-  }
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: location.origin + location.pathname
-  });
-  $("authMsg").textContent = error?.message || "Password reset email requested.";
+  const { error } = await db.auth.resetPasswordForEmail($("email").value);
+  authMsg(error ? error.message : "Reset email sent.");
 }
 
 async function signOut() {
-  const { error } = await db.auth.signOut();
-  if (error) alert("Log out failed: " + error.message);
+  if (dmRealtimeChannel) { db.removeChannel(dmRealtimeChannel); dmRealtimeChannel = null; }
+  if (groupRealtimeChannel) { db.removeChannel(groupRealtimeChannel); groupRealtimeChannel = null; }
+  if (typingChannel) { db.removeChannel(typingChannel); typingChannel = null; }
+  await db.auth.signOut();
 }
 
-async function loadData() {
-  const { data: result, error } = await db
-    .from("user_data")
-    .select("data")
-    .eq("user_id", user.id)
-    .maybeSingle();
+db.auth.onAuthStateChange(async (_e, session) => {
+  user = session?.user || null;
+  $("auth").classList.toggle("hidden", !!user);
+  $("app").classList.toggle("hidden", !user);
 
-  if (error) {
-    alert("Could not load your data: " + error.message);
-    return;
+  if (user) {
+    await loadData();
+    await refreshSubscriptionStatus();
+    await refreshFriendsAndChat();
+    await loadGroups();
+    await loadGymCourses();
+    renderImprovementIdeas();
+    render();
+    page("home");
+  } else {
+    mySubscription = null;
+    syncProVisibility();
   }
+});
 
-  if (result?.data) data = { ...data, ...result.data };
-  if (!data.email && user?.email) data.email = user.email;
-
+async function loadData() {
+  const { data: row } = await db.from("user_data").select("data").eq("user_id", user.id).maybeSingle();
+  if (row?.data) data = { ...data, ...row.data };
+  if (!data.habits || !data.habits.length) data.habits = ["Drink Water", "Exercise", "Read for 10 Minutes"];
+  if (!data.done) data.done = {};
+  if (!data.meals) data.meals = [];
+  if (!Array.isArray(data.meal_presets) || !data.meal_presets.length) {
+    data.meal_presets = DEFAULT_MEAL_PRESETS.slice();
+  }
   applyTheme(data.theme || "obsidian", false);
   setChatBoxColor(data.chat_color || "default", false);
-  await save();
-  await refreshSubscriptionStatus();
-  renderAll();
-  setupLiveFriendSubscriptions();
 }
 
 async function save() {
   if (!user) return;
   const payload = { ...data, email: user.email || data.email || "" };
-  const { error } = await db
-    .from("user_data")
-    .upsert({
-      user_id: user.id,
-      data: payload,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "user_id" });
-
-  if (error) alert("Save failed: " + error.message);
+  await db.from("user_data").upsert({ user_id: user.id, data: payload, updated_at: new Date().toISOString() });
+  render();
 }
 
-function renderAll() {
-  renderHabits();
-  renderMeals();
-  renderProfile();
-  renderExercises();
-  renderFoodAdvice();
-  renderMySubscription();
-  renderImprovementIdeas();
+function render() {
+  const name = data.name || user.email.split("@")[0];
+  $("homeName").textContent = name;
 
-  $("homeName").textContent = data.name || "G";
-  $("dailyQuoteText").textContent = quotes[Math.floor(Math.random() * quotes.length)];
+  const doneToday = data.done[today()] || [];
+  const xp = computeXp(doneToday.length);
+  const grindStats = computeGrindStats(data.done);
+  const r = getRankByXp(xp, grindStats);
+
+  $("xpStatValue").textContent = `${grindStats.grindDays}d (${grindStats.currentStreak}d streak)`;
+  $("doneCount").textContent = doneToday.length;
+  $("rank").textContent = r.name;
+  $("rankBadge").innerHTML = `${crestHtml(r.crest, "lg")}<span>RANK: ${esc(r.name)}</span>`;
+
+  const pct = Math.min(100, Math.round((grindStats.grindDays / STAY_HARD_DAYS) * 100));
+  if ($("xpLabel")) $("xpLabel").textContent = `${grindStats.grindDays} / ${STAY_HARD_DAYS} Days · ${xp} XP Today`;
+  if ($("xpBarFill")) $("xpBarFill").style.width = `${pct}%`;
+  if ($("rankSubHint")) {
+    $("rankSubHint").textContent = grindStats.streakBroken
+      ? "Streak was broken — STAY HARD requires 90 days with zero broken days."
+      : `Current streak: ${grindStats.currentStreak}d · ${Math.max(0, STAY_HARD_DAYS - grindStats.grindDays)} grind days left for STAY HARD.`;
+  }
+
+  $("dailyQuoteText").textContent = quotes[new Date().getDate() % quotes.length];
+  renderWeeklySummary();
+  renderHabits();
+  renderQuickMealPresets();
+  renderProfilePreview();
 }
 
 function renderHabits() {
-  const completed = data.done[today()] || [];
-  const xp = computeXp(completed.length);
-  const grindStats = computeGrindStats(data.done);
-  const rankInfo = getRankByXp(xp, grindStats);
-  const progressPct = Math.min(100, Math.round((grindStats.grindDays / STAY_HARD_DAYS) * 100));
-
-  $("habitList").innerHTML = data.habits.map((habit, index) => `
+  const d = data.done[today()] || [];
+  $("habitList").innerHTML = data.habits.map((h, i) => `
     <div class="habit">
-      <span class="habit-label">
-        <span class="habit-dot"></span>
-        <span>${esc(habit)}</span>
-        <span class="habit-xp-pill">+${XP_PER_HABIT} XP</span>
-      </span>
-      <input
-        class="habit-check"
-        type="checkbox"
-        ${completed.includes(index) ? "checked" : ""}
-        onchange="toggleHabit(${index}, this.checked)"
-      >
-    </div>
-  `).join("") || "<p class='muted'>No habits yet.</p>";
-
-  $("habitManage").innerHTML = data.habits.map((habit, index) => `
-    <div class="habit">
-      <span class="habit-label"><span class="habit-dot"></span><span>${esc(habit)}</span></span>
-      <button class="danger" onclick="removeHabit(${index})"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>
+      <label class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+0.1 XP</span></label>
+      <input class="habit-check" type="checkbox" ${d.includes(i) ? "checked" : ""} onchange="toggleHabit(${i})">
     </div>
   `).join("");
 
-  $("doneCount").textContent = completed.length;
-  $("xpStatValue").textContent = `${grindStats.grindDays}d (${grindStats.currentStreak}d streak)`;
-  $("xpLabel").textContent = `${grindStats.grindDays} / ${STAY_HARD_DAYS} Days · +${formatXp(xp)} XP`;
-  if ($("xpBarFill")) $("xpBarFill").style.width = `${progressPct}%`;
-  if ($("rankSubHint")) {
-    $("rankSubHint").textContent = grindStats.streakBroken
-      ? "Streak was broken — STAY HARD requires 90 days with zero missed days."
-      : `Current streak: ${grindStats.currentStreak}d · Bronze: 15d · Silver: 30d · Gold: 50d · Diamond: 75d · STAY HARD: 90d.`;
-  }
-  $("rank").textContent = rankInfo.name;
-  $("rankBadge").innerHTML = `${crestHtml(rankInfo.crest, "lg")}<span>RANK: ${esc(rankInfo.name)}</span>`;
+  $("habitManage").innerHTML = data.habits.map((h, i) => `
+    <div class="habit">
+      <span class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span></span>
+      <button class="danger" onclick="delHabit(${i})"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>
+    </div>
+  `).join("");
+  hydrateIcons($("habitManage"));
 }
 
-async function toggleHabit(index, checked) {
-  let completed = data.done[today()] || [];
-  data.done[today()] = checked
-    ? [...new Set([...completed, index])]
-    : completed.filter(item => item !== index);
-
-  renderHabits();
+async function toggleHabit(i) {
+  const k = today();
+  const s = new Set(data.done[k] || []);
+  s.has(i) ? s.delete(i) : s.add(i);
+  data.done[k] = [...s];
   await save();
 }
 
 async function addHabit() {
-  const value = $("newHabit").value.trim();
-  if (!value) return;
-  data.habits.push(value);
+  const v = $("newHabit").value.trim();
+  if (!v) return;
+  data.habits.push(v);
   $("newHabit").value = "";
-  renderHabits();
   await save();
 }
 
-async function removeHabit(index) {
-  data.habits.splice(index, 1);
-  renderHabits();
+async function delHabit(i) {
+  data.habits.splice(i, 1);
   await save();
 }
 
 async function addMeal() {
   const name = $("mealName").value.trim();
   if (!name) return;
-  data.meals.unshift({
-    name,
-    note: $("mealNote").value,
-    created_at: new Date().toISOString()
-  });
+  data.meals.unshift({ name, note: $("mealNote").value.trim(), created_at: new Date().toISOString() });
   $("mealName").value = "";
   $("mealNote").value = "";
   await save();
@@ -4729,53 +4995,39 @@ async function addMeal() {
 }
 
 function renderMeals() {
-  $("meals").innerHTML = (data.meals || []).map(meal => `
-    <div class="habit">
-      <span class="habit-label" style="align-items:flex-start">
-        <span class="habit-dot" style="margin-top:8px"></span>
-        <span>
-          <b>${esc(meal.name)}</b><br>
-          <small class="muted">${esc(meal.note)}</small>
-        </span>
-      </span>
+  renderQuickMealPresets();
+  $("meals").innerHTML = data.meals.map((m, i) => `
+    <div class="panel" style="margin-bottom:12px">
+      <div class="inline" style="justify-content:space-between">
+        <b>${esc(m.name)}</b>
+        <button class="danger" onclick="delMeal(${i})"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>
+      </div>
+      <p style="margin-top:6px">${esc(m.note || "")}</p>
+      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
     </div>
-  `).join("") || "<p class='muted'>No meals yet.</p>";
+  `).join("") || "<p class='muted'>No meals logged yet.</p>";
+  hydrateIcons($("meals"));
+}
+
+async function delMeal(i) {
+  data.meals.splice(i, 1);
+  await save();
+  renderMeals();
 }
 
 function renderProfile() {
-  if ($("displayName")) $("displayName").value = data.name || "";
+  $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
-  if ($("bio")) $("bio").value = data.bio || "";
+  $("bio").value = data.bio || "";
   if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme || "obsidian";
-
-  const activeDeco = data.avatar_deco || "none";
-  document.querySelectorAll("#decoSelectorGrid .deco-option-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-deco-opt") === activeDeco);
-  });
-
+  setAvatarDeco(data.avatar_deco || "none");
   syncColorInputsUI();
   syncPaletteActiveButtons(data.theme || "obsidian");
-
-  if ($("avatarFile")) {
-    $("avatarFile").value = "";
-    syncFileName("avatarFile", "avatarFileName");
-  }
-  if ($("bannerFile")) {
-    $("bannerFile").value = "";
-    syncFileName("bannerFile", "bannerFileName");
-  }
-  if ($("rankCardMediaFile")) {
-    $("rankCardMediaFile").value = "";
-    syncFileName("rankCardMediaFile", "rankCardMediaName");
-  }
-  if ($("profileEmail")) {
-    $("profileEmail").textContent = user?.email ? `Signed in as ${user.email}` : "";
-  }
-
+  $("profileEmail").textContent = "Logged in as: " + user.email;
   renderProfilePreview();
 }
 
-function readFileAsDataUrl(file) {
+function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
@@ -4784,80 +5036,49 @@ function readFileAsDataUrl(file) {
   });
 }
 
-async function uploadMedia(file) {
-  if (!file) return { url: null, type: null, usedLocalFallback: false };
-  const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
-  const maxMb = isVideo ? 50 : 8;
-  if (file.size > maxMb * 1024 * 1024) {
-    throw new Error(`File must be under ${maxMb} MB.`);
-  }
-
-  const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${fileExt(file)}`;
-  const { error } = await db.storage.from("chat-media").upload(path, file);
-
-  if (error) {
-    const msg = String(error.message || "").toLowerCase();
-    if (msg.includes("bucket not found") || msg.includes("not found")) {
-      const dataUrl = await readFileAsDataUrl(file);
-      return {
-        url: dataUrl,
-        type: isVideo ? "video" : "image",
-        usedLocalFallback: true
-      };
-    }
-    throw error;
-  }
-
-  const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
-  return {
-    url: pub.publicUrl,
-    type: isVideo ? "video" : "image",
-    usedLocalFallback: false
-  };
-}
-
 async function saveProfile() {
   const btn = $("saveProfileBtn");
   btn.disabled = true;
 
   try {
     data.name = $("displayName").value.trim();
-    data.custom_status = ($("customStatusInput")?.value || "").trim();
+    if ($("customStatusInput")) data.custom_status = $("customStatusInput").value.trim();
     data.bio = $("bio").value.trim();
-    if ($("profileCardThemeSelect")) data.card_theme = $("profileCardThemeSelect").value || "obsidian";
+    if ($("profileCardThemeSelect")) data.card_theme = $("profileCardThemeSelect").value;
+    if ($("customBgColorInput")) data.custom_bg_color = $("customBgColorInput").value;
+    if ($("customAccentColorInput")) data.custom_accent_color = $("customAccentColorInput").value;
 
-    const avatarFile = $("avatarFile").files[0];
-    const bannerFile = $("bannerFile")?.files?.[0];
-    const rankCardMediaFile = $("rankCardMediaFile")?.files?.[0];
-
-    let usedFallback = false;
-
-    if (avatarFile) {
-      const uploadedAvatar = await uploadMedia(avatarFile);
-      data.avatar_url = uploadedAvatar.url;
-      if (uploadedAvatar.usedLocalFallback) usedFallback = true;
+    const avFile = $("avatarFile").files[0];
+    if (avFile) {
+      const uploadedAv = await uploadMedia(avFile);
+      if (uploadedAv.url) data.avatar_url = uploadedAv.url;
     }
 
-    if (bannerFile) {
-      const uploadedBanner = await uploadMedia(bannerFile);
-      data.banner_url = uploadedBanner.url;
-      data.banner_type = uploadedBanner.type;
-      if (uploadedBanner.usedLocalFallback) usedFallback = true;
+    const banFile = $("bannerFile")?.files?.[0];
+    if (banFile) {
+      const uploadedBan = await uploadMedia(banFile);
+      if (uploadedBan.url) {
+        data.banner_url = uploadedBan.url;
+        data.banner_type = uploadedBan.type;
+      }
     }
 
-    if (rankCardMediaFile) {
-      const uploadedRankMedia = await uploadMedia(rankCardMediaFile);
-      data.rank_card_media_url = uploadedRankMedia.url;
-      data.rank_card_media_type = uploadedRankMedia.type;
-      if (uploadedRankMedia.usedLocalFallback) usedFallback = true;
+    const rankFile = $("rankCardMediaFile")?.files?.[0];
+    if (rankFile) {
+      const uploadedRank = await uploadMedia(rankFile);
+      if (uploadedRank.url) {
+        data.rank_card_media_url = uploadedRank.url;
+        data.rank_card_media_type = uploadedRank.type;
+      }
     }
 
     await save();
-    renderAll();
-    alert(usedFallback
-      ? "Profile saved! (Media saved locally; create a public 'chat-media' bucket in Supabase Storage for cloud links.)"
-      : "Profile saved."
-    );
+    await loadMembersDirectory();
+    if ($("avatarFile")) { $("avatarFile").value = ""; syncFileName("avatarFile", "avatarFileName"); }
+    if ($("bannerFile")) { $("bannerFile").value = ""; syncFileName("bannerFile", "bannerFileName"); }
+    if ($("rankCardMediaFile")) { $("rankCardMediaFile").value = ""; syncFileName("rankCardMediaFile", "rankCardMediaName"); }
+    renderProfile();
+    alert("Profile saved!");
   } catch (err) {
     alert("Profile save failed: " + err.message);
   } finally {
@@ -4865,72 +5086,73 @@ async function saveProfile() {
   }
 }
 
-function renderMediaAttachment(m) {
-  const url = m.media_url || m.image_url || "";
-  if (!url) return "";
-  const isVideo = m.media_type === "video" || /^data:video\//i.test(url) || /\.(mp4|webm|mov)(\?|$)/i.test(url);
-  if (isVideo) return `<video class="media" src="${esc(url)}" controls playsinline preload="metadata"></video>`;
-  return `<img class="media" src="${esc(url)}" alt="Shared media">`;
+async function uploadMedia(file) {
+  if (!file) return { url: null, type: null, usedLocalFallback: false };
+  const isVideo = file.type.startsWith("video/");
+  const maxBytes = isVideo ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    throw new Error(isVideo ? "Video must be 50 MB or smaller." : "Image must be 15 MB or smaller.");
+  }
+
+  const path = `${user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${fileExt(file)}`;
+  const { error } = await db.storage.from("chat-media").upload(path, file, { upsert: false });
+
+  if (error) {
+    if (file.size > 4 * 1024 * 1024) {
+      throw new Error("Storage bucket unavailable and file exceeds 4 MB for local fallback (" + error.message + ").");
+    }
+    const localUrl = await fileToDataUrl(file);
+    return { url: localUrl, type: isVideo ? "video" : "image", usedLocalFallback: true };
+  }
+
+  const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
+  return { url: pub.publicUrl, type: isVideo ? "video" : "image", usedLocalFallback: false };
 }
 
 function renderCommunityMessagesList(rows) {
+  const el = $("messages");
+  if (!el) return;
   const list = Array.isArray(rows) ? rows : [];
-  $("messages").innerHTML = list.map(m => `
-    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
-      <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
-      <div>${esc(m.content || "")}</div>
-      ${renderMediaAttachment(m)}
-      ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
-      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-    </div>
-  `).join("") || "<p class='muted'>No messages yet.</p>";
-  $("messages").scrollTop = $("messages").scrollHeight;
-}
+  el.innerHTML = list.map(m => {
+    const mediaUrl = m.media_url || m.image_url || "";
+    const isVideo = m.media_type === "video" || /^data:video\//i.test(mediaUrl) || /\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl);
+    const mediaHtml = mediaUrl
+      ? (isVideo
+          ? `<video class="media" src="${esc(mediaUrl)}" controls playsinline preload="metadata"></video>`
+          : `<img class="media" src="${esc(mediaUrl)}" alt="Attachment">`)
+      : "";
 
-async function loadMessages() {
-  if (!hasActivePro()) {
-    page("premium");
-    return;
-  }
-  $("chatStatus").textContent = "Loading...";
-  const { data: rows, error } = await db
-    .from("messages")
-    .select("*")
-    .order("created_at", { ascending: true })
-    .limit(100);
-
-  if (error) {
-    $("chatStatus").textContent = "";
-    const mergedFallback = [...localCommunityMessages].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    cachedCommunityRows = mergedFallback;
-    renderCommunityMessagesList(cachedCommunityRows);
-    return;
-  }
-
-  $("chatStatus").textContent = "";
-  const byId = new Map();
-  localCommunityMessages.forEach(m => byId.set(m.id, m));
-  (rows || []).forEach(r => byId.set(r.id, r));
-  cachedCommunityRows = Array.from(byId.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-  renderCommunityMessagesList(cachedCommunityRows);
+    return `
+      <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+        <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
+        <div>${esc(m.content || "")}</div>
+        ${mediaHtml}
+        ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
+        <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+      </div>
+    `;
+  }).join("") || "<p class='muted'>No messages yet.</p>";
+  el.scrollTop = el.scrollHeight;
 }
 
 async function sendMessage() {
   if (!hasActivePro()) {
+    alert("Community Chat requires PRO.");
     page("premium");
     return;
   }
+
   const text = $("messageText").value.trim();
   const file = $("chatMedia").files[0];
   if (!text && !file) return;
 
-  const btn = $("sendCommunityMsgBtn");
-  if (btn) btn.disabled = true;
+  const sendBtn = $("sendCommunityMsgBtn");
+  if (sendBtn) sendBtn.disabled = true;
 
   try {
     const media = await uploadMedia(file);
     const fallbackText = text || (media.type === "video" ? "[Video]" : media.url ? "[Photo]" : "");
-    const msgItem = {
+    const payload = {
       id: "cmsg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       user_id: user.id,
       display_name: data.name || user.email.split("@")[0],
@@ -4940,9 +5162,9 @@ async function sendMessage() {
       created_at: new Date().toISOString()
     };
 
-    const { error } = await db.from("messages").insert(msgItem);
+    const { error } = await db.from("messages").insert(payload);
     if (error) {
-      localCommunityMessages = [...localCommunityMessages, msgItem];
+      localCommunityMessages = [...localCommunityMessages, payload];
       writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
     }
 
@@ -4951,34 +5173,44 @@ async function sendMessage() {
     syncFileName("chatMedia", "chatMediaName");
     await loadMessages();
   } catch (err) {
-    alert("Upload failed: " + err.message);
+    alert("Could not send message: " + err.message);
   } finally {
-    if (btn) btn.disabled = false;
+    if (sendBtn) sendBtn.disabled = false;
   }
 }
 
-db.auth.onAuthStateChange(async (_event, session) => {
-  user = session?.user || null;
-  if (user) {
-    $("auth").classList.add("hidden");
-    $("app").classList.remove("hidden");
-    await loadData();
-    page("home");
-  } else {
-    mySubscription = null;
-    syncProVisibility();
-    $("app").classList.add("hidden");
-    $("auth").classList.remove("hidden");
+async function loadMessages() {
+  if (!hasActivePro()) {
+    if ($("messages")) $("messages").innerHTML = `<p class="muted">Upgrade to PRO to view and post in Community Chat.</p>`;
+    return;
   }
-});
 
-hydrateIcons();
-applyTheme(data.theme || "obsidian", false);
-setChatBoxColor(data.chat_color || "default", false);
-renderExercises();
+  const { data: rows, error } = await db
+    .from("messages")
+    .select("*")
+    .order("created_at", { ascending: true })
+    .limit(100);
+
+  if (error) {
+    cachedCommunityRows = localCommunityMessages;
+  } else {
+    const byId = new Map();
+    localCommunityMessages.forEach(m => byId.set(m.id, m));
+    (rows || []).forEach(r => byId.set(r.id, r));
+    cachedCommunityRows = Array.from(byId.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  }
+
+  renderCommunityMessagesList(cachedCommunityRows);
+  $("chatStatus").textContent = "Live";
+}
+
+hydrateIcons(document);
 renderFoodAdvice();
+renderExercises();
 renderImprovementIdeas();
-renderProfilePreview();
+renderWeeklySummary();
+renderQuickMealPresets();
 </script>
+
 </body>
 </html>
