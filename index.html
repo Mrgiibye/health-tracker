@@ -723,49 +723,6 @@ body {
   flex-wrap: wrap;
 }
 
-.admin-badge {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(248, 113, 113, 0.55);
-  color: #fca5a5;
-  margin-left: 6px;
-}
-
-.admin-msg-card {
-  border-color: rgba(248, 113, 113, 0.45) !important;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.11), rgba(255, 255, 255, 0.04)) !important;
-}
-
-.owner-control-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--line);
-  margin-bottom: 12px;
-}
-
-.admin-toggle-btn.active {
-  background: #dc2626;
-  border-color: #f87171;
-  color: #ffffff;
-}
-
-.admin-toggle-btn.active:hover {
-  background: #b91c1c;
-  color: #ffffff;
-}
-
 .auth {
   position: relative;
   z-index: 1;
@@ -1883,7 +1840,7 @@ input:focus, textarea:focus, select:focus {
           <h1>Suggestions &amp; Fun Upgrades</h1>
           <span class="free-pill">COMMUNITY VOTE</span>
         </div>
-        <p class="muted">Suggest improvements or fun additions for the web app. Ideas are approved automatically when they pass the like threshold based on dislikes.</p>
+        <p class="muted">Suggest improvements or fun additions for the web app. Posts automatically disappear after 3 days.</p>
 
         <div class="advice-note-card">
           <b>Approval Rules</b>
@@ -1892,6 +1849,7 @@ input:focus, textarea:focus, select:focus {
             <li><b>10–20 Dislikes:</b> Needs <b>200 likes</b> to be approved.</li>
             <li><b>30–50 Dislikes:</b> Needs <b>500 likes</b> to be approved.</li>
             <li><b>100+ Dislikes:</b> Needs <b>1,000 likes</b> to be approved.</li>
+            <li><b>3-Day Lifespan:</b> Each post stays live for <b>3 days (72 hours)</b> from creation.</li>
           </ul>
         </div>
 
@@ -1949,7 +1907,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="profile"></span></span>
           <h1>Profile &amp; Theme Studio</h1>
         </div>
-        <p class="muted">Customize your Discord-style rank card (photo/video banner, avatar ring, status tag), upload photos/videos, and mix web colors.</p>
+        <p class="muted">Customize your rank card (photo/video banner, avatar ring, status tag), upload photos/videos, and mix web colors.</p>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between;margin-bottom:10px">
@@ -2034,7 +1992,7 @@ input:focus, textarea:focus, select:focus {
             </button>
             <button type="button" class="palette-preset-btn" data-palette-opt="violet" onclick="applyColorPalettePreset('violet', true)">
               <span class="palette-dots"><span style="background:#120a24"></span><span style="background:#c084fc"></span></span>
-              <span>Discord Violet</span>
+              <span>Violet</span>
             </button>
             <button type="button" class="palette-preset-btn" data-palette-opt="slate" onclick="applyColorPalettePreset('slate', true)">
               <span class="palette-dots"><span style="background:#081224"></span><span style="background:#60a5fa"></span></span>
@@ -2208,26 +2166,13 @@ input:focus, textarea:focus, select:focus {
       <section id="community" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="chat"></span></span>
-          <h1>Community &amp; Admin Chat</h1>
+          <h1>Community Chat</h1>
           <span class="pro-pill">PREMIUM</span>
         </div>
-        <p class="muted">Switch between Community Chat and the dedicated Admin Zone, with like and dislike reactions on every message.</p>
+        <p class="muted">Chat with PRO members and react with Like or Dislike on any message.</p>
 
         <div class="panel">
-          <div class="owner-control-bar">
-            <div>
-              <span class="muted">Owner:</span>
-              <b id="ownerValueText" style="margin-left:4px">thanhxuan1963ct@gmail.com</b>
-              <span id="adminModeStatusBadge" class="admin-badge hidden">ADMIN ACTIVE</span>
-            </div>
-            <button type="button" id="ownerAdminBtn" class="secondary admin-toggle-btn" onclick="toggleAdminMode()">Admin</button>
-          </div>
-
           <div class="chat-toolbar">
-            <div class="inline" style="gap:6px">
-              <button type="button" id="tabChannelGeneral" class="chip active" onclick="switchCommunityChannel('general')">Community Chat</button>
-              <button type="button" id="tabChannelAdmin" class="chip" onclick="switchCommunityChannel('admin')">Admin Zone</button>
-            </div>
             <button class="secondary" onclick="loadMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Messages</span></span></button>
             <div class="color-swatches" id="chatColorSwatches" aria-label="Chat box color">
               <span class="muted" style="margin-right:4px">Chat Box Color:</span>
@@ -2254,7 +2199,6 @@ input:focus, textarea:focus, select:focus {
 
             <button id="sendCommunityMsgBtn" onclick="sendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
           </div>
-          <p id="adminOnlyComposerNote" class="muted hidden">Only admins can post in the Admin Zone. Members can still read and react with Like or Dislike.</p>
         </div>
       </section>
 
@@ -2346,13 +2290,12 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 
 const OWNER_NOTIFY_EMAIL = "thanhxuan1963ct@gmail.com";
-const OWNER_VALUE = OWNER_NOTIFY_EMAIL;
-const ADMIN_EMAILS = ["thanhxuan1963ct@gmail.com"];
 const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
 const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
 const XP_PER_HABIT = 0.1;
 const STAY_HARD_DAYS = 90;
+const IDEA_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 
 const LOCAL_GROUPS_KEY = "mg_training_groups_v1";
 const LOCAL_GROUP_MSGS_KEY = "mg_group_messages_v1";
@@ -2417,36 +2360,6 @@ function normalizeGroupTag(rawTag) {
   const cleaned = String(rawTag || "").trim().replace(/\s+/g, "");
   if (!cleaned) return "";
   return cleaned.startsWith("#") ? cleaned : "#" + cleaned;
-}
-
-function hasAdminPrivilege() {
-  const email = (user?.email || data?.email || "").trim().toLowerCase();
-  const listedAdmin = Boolean(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
-  return Boolean(listedAdmin || data?.admin_mode_enabled);
-}
-
-function isCurrentUserAdmin() {
-  return hasAdminPrivilege();
-}
-
-function toggleAdminMode() {
-  data.admin_mode_enabled = !data.admin_mode_enabled;
-  syncAdminControlsUI();
-  syncCommunityChannelUI();
-  renderImprovementIdeas();
-  if (user) save();
-}
-
-function syncAdminControlsUI() {
-  const active = hasAdminPrivilege();
-  if ($("ownerValueText")) $("ownerValueText").textContent = OWNER_VALUE;
-  if ($("adminModeStatusBadge")) $("adminModeStatusBadge").classList.toggle("hidden", !active);
-
-  const ownerAdminBtn = $("ownerAdminBtn");
-  if (ownerAdminBtn) {
-    ownerAdminBtn.classList.toggle("active", active);
-    ownerAdminBtn.textContent = active ? "Admin (ON)" : "Admin";
-  }
 }
 
 const FALLBACK_AVATAR =
@@ -2658,7 +2571,6 @@ let groupMessagesMap = readStorageJson(LOCAL_GROUP_MSGS_KEY, {});
 let improvementIdeas = readStorageJson(LOCAL_IDEAS_KEY, DEFAULT_IDEAS);
 let chatReactionsMap = readStorageJson(LOCAL_REACTIONS_KEY, {});
 let localCommunityMessages = readStorageJson(LOCAL_COMMUNITY_MSGS_KEY, []);
-let activeCommunityChannel = "general";
 let cachedCommunityRows = [];
 let cachedDirectRows = [];
 let localCourses = [];
@@ -2690,8 +2602,7 @@ let data = {
   theme: "obsidian",
   custom_bg_color: "#080808",
   custom_accent_color: "#f4f4f4",
-  chat_color: "default",
-  admin_mode_enabled: false
+  chat_color: "default"
 };
 
 const quotes = [
@@ -3093,28 +3004,38 @@ function isIdeaApproved(idea) {
   return likes > 100 && likes >= req;
 }
 
+function isIdeaExpired(idea, nowMs = Date.now()) {
+  if (!idea) return false;
+  const raw = idea.created_at || idea.createdAt || idea.timestamp;
+  if (!raw) return false;
+  const createdMs = typeof raw === "number" ? raw : Date.parse(raw);
+  if (!Number.isFinite(createdMs)) return false;
+  return nowMs - createdMs >= IDEA_TTL_MS;
+}
+
+function getIdeaRemainingLabel(idea, nowMs = Date.now()) {
+  const raw = idea?.created_at || idea?.createdAt || idea?.timestamp;
+  if (!raw) return "Expires in 3d";
+  const createdMs = typeof raw === "number" ? raw : Date.parse(raw);
+  if (!Number.isFinite(createdMs)) return "Expires in 3d";
+  const leftMs = Math.max(0, IDEA_TTL_MS - (nowMs - createdMs));
+  const totalHours = Math.ceil(leftMs / (60 * 60 * 1000));
+  if (totalHours <= 1) return "Expires in <1h";
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return days > 0 ? `Expires in ${days}d ${hours}h` : `Expires in ${hours}h`;
+}
+
 function persistIdeas() {
   writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
 }
 
-function canDeleteIdea(idea) {
-  if (!user || !idea) return false;
-  if (isCurrentUserAdmin()) return true;
-  return Boolean(idea.author_id && idea.author_id === user.id);
-}
-
-function deleteImprovementIdea(ideaId) {
-  if (!user || !ideaId) return;
-  const target = improvementIdeas.find(item => item.id === ideaId);
-  if (!target || !canDeleteIdea(target)) {
-    alert("You can only delete your own post unless Admin mode is enabled.");
-    return;
+function purgeExpiredIdeas() {
+  const before = (improvementIdeas || []).length;
+  improvementIdeas = (improvementIdeas || []).filter(item => !isIdeaExpired(item));
+  if (improvementIdeas.length !== before) {
+    persistIdeas();
   }
-  if (!confirm("Delete this post?")) return;
-
-  improvementIdeas = improvementIdeas.filter(item => item.id !== ideaId);
-  persistIdeas();
-  renderImprovementIdeas();
 }
 
 function createImprovementIdea() {
@@ -3151,6 +3072,7 @@ function createImprovementIdea() {
 
 function voteImprovementIdea(ideaId, voteType) {
   if (!user) return;
+  purgeExpiredIdeas();
   const idea = improvementIdeas.find(item => item.id === ideaId);
   if (!idea) return;
 
@@ -3173,6 +3095,7 @@ function voteImprovementIdea(ideaId, voteType) {
 }
 
 function renderImprovementIdeas() {
+  purgeExpiredIdeas();
   const listEl = $("ideaList");
   if (!listEl) return;
 
@@ -3187,7 +3110,7 @@ function renderImprovementIdeas() {
     const approved = isIdeaApproved(idea);
     const myVote = user && idea.votes ? idea.votes[user.id] : null;
     const remaining = Math.max(0, needed - likes);
-    const allowDelete = canDeleteIdea(idea);
+    const expiryLabel = getIdeaRemainingLabel(idea);
 
     return `
       <article class="idea-card ${approved ? "approved" : ""}">
@@ -3198,7 +3121,7 @@ function renderImprovementIdeas() {
           </div>
           <div class="inline" style="gap:6px">
             <span class="${approved ? "status-approved" : "status-pending"}">${approved ? "APPROVED" : "NEEDS MORE LIKES"}</span>
-            ${allowDelete ? `<button type="button" class="danger" style="padding:5px 10px;font-size:11.5px;margin:0" onclick="deleteImprovementIdea('${esc(idea.id)}')">Delete Post</button>` : ""}
+            <span class="muted" style="font-size:11.5px">${esc(expiryLabel)}</span>
           </div>
         </div>
 
@@ -3218,7 +3141,7 @@ function renderImprovementIdeas() {
         <small class="muted">Suggested by ${idea.author_id ? `<a class="member-link" style="color:inherit;font-weight:700" onclick="openMemberProfile('${esc(idea.author_id)}')">${esc(idea.author_name || "Member")}</a>` : esc(idea.author_name || "Member")}</small>
       </article>
     `;
-  }).join("") || "<p class='muted'>No suggestions yet. Add the first one above!</p>";
+  }).join("") || "<p class='muted'>No active suggestions yet. Add the first one above!</p>";
 }
 
 function applyTheme(themeName, shouldSave = false) {
@@ -4418,8 +4341,6 @@ async function page(pageName) {
     renderMySubscription();
   }
   if (pageName === "community") {
-    syncAdminControlsUI();
-    syncCommunityChannelUI();
     loadMessages();
   }
   if (pageName === "stats") renderHabits();
@@ -4708,8 +4629,6 @@ function renderAll() {
   renderFoodAdvice();
   renderMySubscription();
   renderImprovementIdeas();
-  syncAdminControlsUI();
-  syncCommunityChannelUI();
 
   $("homeName").textContent = data.name || "G";
   $("dailyQuoteText").textContent = quotes[Math.floor(Math.random() * quotes.length)];
@@ -4915,87 +4834,77 @@ async function saveProfile() {
     }
 
     data.name = $("displayName").value.trim();
-    data.custom_status = ($("customStatusInput")?.value || "").trim();
+    data.custom_status = $("customStatusInput").value.trim();
     data.bio = $("bio").value.trim();
     data.card_theme = $("profileCardThemeSelect")?.value || data.card_theme || "obsidian";
 
     await save();
     renderAll();
     if (usedLocalFallback) {
-      alert("Profile saved (media stored directly in your profile because Supabase bucket 'chat-media' was not found).");
+      alert("Profile saved (media stored locally; create 'chat-media' bucket in Supabase Storage to sync files across all devices).");
     } else {
       alert("Profile saved.");
     }
   } catch (err) {
-    alert("Could not save profile: " + err.message);
+    alert("Upload failed: " + err.message);
   } finally {
     if (saveBtn) saveBtn.disabled = false;
   }
 }
 
-function switchCommunityChannel(channel) {
-  activeCommunityChannel = channel === "admin" ? "admin" : "general";
-  syncCommunityChannelUI();
-  renderCommunityMessagesList(cachedCommunityRows);
-}
-
-function syncCommunityChannelUI() {
-  const isAdminZone = activeCommunityChannel === "admin";
-  const canPost = !isAdminZone || hasActivePro() || isCurrentUserAdmin();
-
-  if ($("tabChannelGeneral")) $("tabChannelGeneral").classList.toggle("active", !isAdminZone);
-  if ($("tabChannelAdmin")) $("tabChannelAdmin").classList.toggle("active", isAdminZone);
-  if ($("communityComposerWrap")) $("communityComposerWrap").classList.toggle("hidden", !canPost);
-  if ($("adminOnlyComposerNote")) $("adminOnlyComposerNote").classList.toggle("hidden", canPost);
-}
-
-function isAdminAnnouncementRow(m) {
-  if (!m) return false;
-  if (m.is_admin_post || m.channel === "admin") return true;
-  const senderEmail = String(m.author_email || m.email || "").trim().toLowerCase();
-  return Boolean(senderEmail && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(senderEmail));
-}
-
-function persistLocalCommunityMessages() {
-  writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
+function renderMessageMedia(m) {
+  const url = m.media_url || m.image_url || "";
+  if (!url) return "";
+  const isVideo = m.media_type === "video" || /^data:video\//i.test(url) || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  if (isVideo) return `<video class="media" src="${esc(url)}" controls playsinline preload="metadata"></video>`;
+  return `<img class="media" src="${esc(url)}" alt="Shared media">`;
 }
 
 function renderCommunityMessagesList(rows) {
-  const allMsgs = Array.isArray(rows) ? rows : [];
-  const filtered = allMsgs.filter(m => {
-    const isAdminPost = isAdminAnnouncementRow(m);
-    if (activeCommunityChannel === "admin") return isAdminPost || m.channel === "admin";
-    return m.channel !== "admin";
-  });
-
-  $("messages").innerHTML = filtered.map(m => {
-    const adminPost = isAdminAnnouncementRow(m);
-    return `
-      <div class="msg ${m.user_id === user.id ? "mine" : ""} ${adminPost ? "admin-msg-card" : ""}">
-        <div>
-          <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
-          ${adminPost ? '<span class="admin-badge">ADMIN</span>' : ""}
-        </div>
-        <div>${esc(m.content || "")}</div>
-        ${m.media_type === "image" && m.media_url ? `<img class="media" src="${esc(m.media_url)}" alt="Shared image">` : ""}
-        ${m.media_type === "video" && m.media_url ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video>` : ""}
-        ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
-        <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-      </div>
-    `;
-  }).join("") || "<p class='muted'>No messages in this channel yet.</p>";
+  const list = Array.isArray(rows) ? rows : [];
+  $("messages").innerHTML = list.map(m => `
+    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+      <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
+      <div>${esc(m.content || "")}</div>
+      ${renderMessageMedia(m)}
+      ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
+      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+    </div>
+  `).join("") || "<p class='muted'>No messages yet.</p>";
+  $("messages").scrollTop = $("messages").scrollHeight;
 }
 
-async function sendMessage() {
+async function loadMessages() {
   if (!hasActivePro()) {
-    alert("Community Chat requires a PRO subscription.");
     page("premium");
     return;
   }
 
-  const isAdminZone = activeCommunityChannel === "admin";
-  if (isAdminZone && !hasActivePro() && !isCurrentUserAdmin()) {
-    alert("Only admins can post in the Admin Zone.");
+  const { data: rows, error } = await db
+    .from("messages")
+    .select("*")
+    .order("created_at", { ascending: true })
+    .limit(100);
+
+  if (error) {
+    cachedCommunityRows = localCommunityMessages;
+    renderCommunityMessagesList(cachedCommunityRows);
+    $("chatStatus").textContent = "Local mode";
+    return;
+  }
+
+  const byId = new Map();
+  localCommunityMessages.forEach(m => byId.set(m.id, m));
+  (rows || []).forEach(r => byId.set(r.id, r));
+  cachedCommunityRows = Array.from(byId.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  renderCommunityMessagesList(cachedCommunityRows);
+  $("chatStatus").textContent = "";
+}
+
+async function sendMessage() {
+  if (!hasActivePro()) {
+    alert("Community Chat requires PRO.");
+    page("premium");
     return;
   }
 
@@ -5008,34 +4917,21 @@ async function sendMessage() {
 
   try {
     const media = await uploadMedia(file);
-    const adminPostFlag = isAdminZone || isCurrentUserAdmin();
     const fallbackText = text || (media.type === "video" ? "[Video]" : media.url ? "[Photo]" : "");
-
     const payload = {
       id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       user_id: user.id,
       display_name: data.name || user.email.split("@")[0],
-      author_email: user.email || "",
-      channel: isAdminZone ? "admin" : "general",
-      is_admin_post: adminPostFlag,
       content: fallbackText,
       media_url: media.url,
       media_type: media.type,
       created_at: new Date().toISOString()
     };
 
-    const { error } = await db.from("messages").insert({
-      user_id: payload.user_id,
-      display_name: payload.display_name,
-      content: payload.content,
-      media_url: payload.media_url,
-      media_type: payload.media_type,
-      created_at: payload.created_at
-    });
-
+    const { error } = await db.from("messages").insert(payload);
     if (error) {
-      localCommunityMessages = [payload, ...localCommunityMessages];
-      persistLocalCommunityMessages();
+      localCommunityMessages.push(payload);
+      writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
     }
 
     $("messageText").value = "";
@@ -5043,47 +4939,16 @@ async function sendMessage() {
     syncFileName("chatMedia", "chatMediaName");
     await loadMessages();
   } catch (err) {
-    alert("Could not send message: " + err.message);
+    alert("Send failed: " + err.message);
   } finally {
     if (sendBtn) sendBtn.disabled = false;
   }
 }
 
-async function loadMessages() {
-  if (!hasActivePro()) {
-    page("premium");
-    return;
-  }
-
-  $("chatStatus").textContent = "Loading...";
-  const { data: rows, error } = await db
-    .from("messages")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(50);
-
-  if (error) {
-    $("chatStatus").textContent = "";
-    cachedCommunityRows = [...localCommunityMessages];
-    renderCommunityMessagesList(cachedCommunityRows);
-    return;
-  }
-
-  $("chatStatus").textContent = "";
-  const dbRows = rows || [];
-  const byId = new Map();
-  localCommunityMessages.forEach(m => byId.set(m.id, m));
-  dbRows.forEach(r => byId.set(r.id, r));
-  cachedCommunityRows = Array.from(byId.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-  renderCommunityMessagesList(cachedCommunityRows);
-}
-
 hydrateIcons();
-renderExercises();
 renderFoodAdvice();
+renderExercises();
 renderImprovementIdeas();
-syncAdminControlsUI();
-syncCommunityChannelUI();
 applyTheme(data.theme || "obsidian", false);
 
 db.auth.onAuthStateChange(async (_event, session) => {
@@ -5107,7 +4972,6 @@ db.auth.onAuthStateChange(async (_event, session) => {
     }
     closeMemberProfile();
     syncProVisibility();
-    syncAdminControlsUI();
     $("auth").classList.remove("hidden");
     $("app").classList.add("hidden");
     return;
@@ -5116,8 +4980,9 @@ db.auth.onAuthStateChange(async (_event, session) => {
   $("auth").classList.add("hidden");
   $("app").classList.remove("hidden");
   await loadData();
-  await page("home");
+  page("home");
 });
 </script>
+
 </body>
 </html>
