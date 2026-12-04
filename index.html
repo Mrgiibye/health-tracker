@@ -1448,10 +1448,7 @@ input:focus, textarea:focus, select:focus {
       <div class="header-logo mg-wordmark">MG</div>
       <b>MR.GIIBYE FITNESS</b>
     </div>
-    <div class="inline" style="gap:8px">
-      <button id="headerAdminBtn" type="button" class="secondary admin-toggle-btn hidden" onclick="toggleAdminMode()">Admin</button>
-      <button class="secondary" onclick="signOut()"><span class="btn-content"><span class="ico ico-sm" data-icon="logout"></span><span>Log Out</span></span></button>
-    </div>
+    <button class="secondary" onclick="signOut()"><span class="btn-content"><span class="ico ico-sm" data-icon="logout"></span><span>Log Out</span></span></button>
   </header>
 
   <div class="layout">
@@ -2162,11 +2159,6 @@ function fileExt(file) {
     .replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
-function isOwnerAccount() {
-  const email = (user?.email || data?.email || "").trim().toLowerCase();
-  return Boolean(email && email === OWNER_VALUE.toLowerCase());
-}
-
 function hasAdminPrivilege() {
   const email = (user?.email || data?.email || "").trim().toLowerCase();
   const listedAdmin = Boolean(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
@@ -2193,14 +2185,6 @@ function syncAdminControlsUI() {
   if (ownerAdminBtn) {
     ownerAdminBtn.classList.toggle("active", active);
     ownerAdminBtn.textContent = active ? "Admin (ON)" : "Admin";
-  }
-
-  const headerAdminBtn = $("headerAdminBtn");
-  if (headerAdminBtn) {
-    const showHeaderBtn = Boolean(user) && (isOwnerAccount() || active);
-    headerAdminBtn.classList.toggle("hidden", !showHeaderBtn);
-    headerAdminBtn.classList.toggle("active", active);
-    headerAdminBtn.textContent = active ? "Admin (ON)" : "Admin";
   }
 }
 
