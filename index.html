@@ -145,12 +145,12 @@ body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes nitroSpin {
+@keyframes ringSpin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 
-@keyframes nitroPulseGlow {
+@keyframes ringPulseGlow {
   0%, 100% { opacity: 0.72; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.05); }
 }
@@ -193,8 +193,8 @@ body {
 
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
 
-/* Discord Nitro-Style Profile Card & Avatar Decorations */
-.nitro-card {
+/* Custom Profile Card & Avatar Decorations */
+.profile-showcase-card {
   position: relative;
   border-radius: 18px;
   overflow: hidden;
@@ -204,91 +204,91 @@ body {
   transition: border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
 }
 
-.nitro-card[data-nitro-theme="midnight"] {
+.profile-showcase-card[data-card-theme="midnight"] {
   background: linear-gradient(160deg, #0d1b36 0%, #070d1a 100%);
   border-color: rgba(96, 165, 250, 0.55);
   box-shadow: 0 18px 50px rgba(37, 99, 235, 0.24);
 }
 
-.nitro-card[data-nitro-theme="gold"] {
+.profile-showcase-card[data-card-theme="gold"] {
   background: linear-gradient(160deg, #271d08 0%, #110d05 100%);
   border-color: rgba(250, 204, 21, 0.6);
   box-shadow: 0 18px 50px rgba(234, 179, 8, 0.22);
 }
 
-.nitro-card[data-nitro-theme="crimson"] {
+.profile-showcase-card[data-card-theme="crimson"] {
   background: linear-gradient(160deg, #2b0b12 0%, #120609 100%);
   border-color: rgba(248, 113, 113, 0.58);
   box-shadow: 0 18px 50px rgba(220, 38, 38, 0.24);
 }
 
-.nitro-card[data-nitro-theme="emerald"] {
+.profile-showcase-card[data-card-theme="emerald"] {
   background: linear-gradient(160deg, #08261b 0%, #05120d 100%);
   border-color: rgba(52, 211, 153, 0.55);
   box-shadow: 0 18px 50px rgba(16, 185, 129, 0.22);
 }
 
-.nitro-card[data-nitro-theme="amethyst"] {
+.profile-showcase-card[data-card-theme="amethyst"] {
   background: linear-gradient(160deg, #211038 0%, #0e0717 100%);
   border-color: rgba(192, 132, 252, 0.6);
   box-shadow: 0 18px 50px rgba(147, 51, 234, 0.26);
 }
 
-.nitro-banner {
+.profile-banner-box {
   position: relative;
-  height: 122px;
+  height: 185px;
   width: 100%;
   background: linear-gradient(125deg, #262626, #141414 55%, #303030);
   overflow: hidden;
 }
 
-.nitro-card[data-nitro-theme="midnight"] .nitro-banner {
+.profile-showcase-card[data-card-theme="midnight"] .profile-banner-box {
   background: linear-gradient(125deg, #1d4ed8, #0f172a 60%, #38bdf8);
 }
 
-.nitro-card[data-nitro-theme="gold"] .nitro-banner {
+.profile-showcase-card[data-card-theme="gold"] .profile-banner-box {
   background: linear-gradient(125deg, #b45309, #1c1917 60%, #facc15);
 }
 
-.nitro-card[data-nitro-theme="crimson"] .nitro-banner {
+.profile-showcase-card[data-card-theme="crimson"] .profile-banner-box {
   background: linear-gradient(125deg, #991b1b, #18181b 60%, #f43f5e);
 }
 
-.nitro-card[data-nitro-theme="emerald"] .nitro-banner {
+.profile-showcase-card[data-card-theme="emerald"] .profile-banner-box {
   background: linear-gradient(125deg, #047857, #090d0b 60%, #34d399);
 }
 
-.nitro-card[data-nitro-theme="amethyst"] .nitro-banner {
+.profile-showcase-card[data-card-theme="amethyst"] .profile-banner-box {
   background: linear-gradient(125deg, #6d28d9, #110b1d 60%, #e879f9);
 }
 
-.nitro-banner img,
-.nitro-banner video {
+.profile-banner-box img,
+.profile-banner-box video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.nitro-banner::after {
+.profile-banner-box::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.55) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.52) 100%);
   pointer-events: none;
 }
 
-.nitro-body {
+.profile-card-body {
   position: relative;
   padding: 0 18px 18px;
 }
 
-.nitro-top-row {
+.profile-card-top-row {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
-  margin-top: -44px;
+  margin-top: -46px;
   margin-bottom: 10px;
   position: relative;
   z-index: 2;
@@ -321,7 +321,7 @@ body {
   background: conic-gradient(from 0deg, #fef08a, #f59e0b, #b45309, #fde047, #fef08a);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
-  animation: nitroSpin 5s linear infinite;
+  animation: ringSpin 5s linear infinite;
   box-shadow: 0 0 16px rgba(250, 204, 21, 0.65);
 }
 
@@ -329,7 +329,7 @@ body {
   background: conic-gradient(from 0deg, #38bdf8, #818cf8, #e879f9, #22d3ee, #38bdf8);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
-  animation: nitroSpin 4s linear infinite;
+  animation: ringSpin 4s linear infinite;
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
 }
 
@@ -337,7 +337,7 @@ body {
   background: conic-gradient(from 0deg, #fecaca, #ef4444, #991b1b, #fb7185, #fecaca);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
-  animation: nitroSpin 4.5s linear infinite;
+  animation: ringSpin 4.5s linear infinite;
   box-shadow: 0 0 16px rgba(239, 68, 68, 0.7);
 }
 
@@ -345,7 +345,7 @@ body {
   background: conic-gradient(from 0deg, #a7f3d0, #10b981, #065f46, #34d399, #a7f3d0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
-  animation: nitroSpin 5.5s linear infinite;
+  animation: ringSpin 5.5s linear infinite;
   box-shadow: 0 0 16px rgba(16, 185, 129, 0.65);
 }
 
@@ -353,11 +353,11 @@ body {
   background: conic-gradient(from 0deg, #ffffff, #bae6fd, #38bdf8, #e0f2fe, #ffffff);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
-  animation: nitroSpin 3.6s linear infinite, nitroPulseGlow 2s ease-in-out infinite;
+  animation: ringSpin 3.6s linear infinite, ringPulseGlow 2s ease-in-out infinite;
   box-shadow: 0 0 20px rgba(186, 230, 253, 0.8);
 }
 
-.nitro-status-pill {
+.profile-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -369,17 +369,6 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: #f4f4f4;
   max-width: 100%;
-}
-
-.nitro-tag {
-  font-size: 10px;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  font-weight: 900;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #a855f7, #ec4899, #f59e0b);
-  color: #ffffff;
 }
 
 .deco-selector-grid {
@@ -628,8 +617,8 @@ body {
 }
 
 .vote-btn {
-  padding: 7px 12px;
-  font-size: 12.5px;
+  padding: 6px 11px;
+  font-size: 12px;
   margin: 0;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.05);
@@ -652,6 +641,57 @@ body {
   background: rgba(239, 68, 68, 0.22);
   border-color: rgba(248, 113, 113, 0.7);
   color: #fecaca;
+}
+
+.msg-reactions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+  margin-left: 6px;
+}
+
+.admin-msg-card {
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.11), rgba(255, 255, 255, 0.04)) !important;
+}
+
+.owner-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.admin-toggle-btn.active {
+  background: #dc2626;
+  border-color: #f87171;
+  color: #ffffff;
+}
+
+.admin-toggle-btn.active:hover {
+  background: #b91c1c;
+  color: #ffffff;
 }
 
 .auth {
@@ -961,7 +1001,7 @@ input:focus, textarea:focus, select:focus {
 
 .modal-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   background: #121212;
   border: 1px solid var(--line-strong);
   border-radius: 20px;
@@ -1372,6 +1412,7 @@ input:focus, textarea:focus, select:focus {
   .side button { white-space: nowrap; width: auto; flex-shrink: 0; }
   .statrow, .price-grid, .food-grid, .exercise-grid, .course-grid, .group-grid, .friend-layout, .deco-selector-grid { grid-template-columns: 1fr; }
   .wrap { padding: 12px; }
+  .profile-banner-box { height: 155px; }
 }
 </style>
 </head>
@@ -1407,7 +1448,10 @@ input:focus, textarea:focus, select:focus {
       <div class="header-logo mg-wordmark">MG</div>
       <b>MR.GIIBYE FITNESS</b>
     </div>
-    <button class="secondary" onclick="signOut()"><span class="btn-content"><span class="ico ico-sm" data-icon="logout"></span><span>Log Out</span></span></button>
+    <div class="inline" style="gap:8px">
+      <button id="headerAdminBtn" type="button" class="secondary admin-toggle-btn hidden" onclick="toggleAdminMode()">Admin</button>
+      <button class="secondary" onclick="signOut()"><span class="btn-content"><span class="ico ico-sm" data-icon="logout"></span><span>Log Out</span></span></button>
+    </div>
   </header>
 
   <div class="layout">
@@ -1421,7 +1465,7 @@ input:focus, textarea:focus, select:focus {
       <button data-nav="ideas" onclick="page('ideas')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Suggestions</span></span><span class="free-pill">VOTE</span></button>
       <button data-nav="stats" onclick="page('stats')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></span></button>
-      <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span><span class="nitro-tag">NITRO</span></button>
+      <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span></button>
 
       <div class="side-group-label">Premium</div>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
@@ -1513,7 +1557,7 @@ input:focus, textarea:focus, select:focus {
           <h1>Friend Chat</h1>
           <span class="free-pill">LIVE</span>
         </div>
-        <p class="muted">Instant 1-on-1 chat with live delivery, video &amp; photo uploads, typing indicator, and Nitro member profiles.</p>
+        <p class="muted">Instant 1-on-1 chat with live delivery, video &amp; photo uploads, typing indicator, like/dislike reactions, and member profiles.</p>
 
         <div class="panel">
           <h3 style="margin-bottom:8px">Add a Friend</h3>
@@ -1633,7 +1677,7 @@ input:focus, textarea:focus, select:focus {
         <p class="muted">Suggest improvements or fun additions for the web app. Ideas are approved automatically when they pass the like threshold based on dislikes.</p>
 
         <div class="advice-note-card">
-          <b>Approval Rules (No Impossible Thresholds)</b>
+          <b>Approval Rules</b>
           <ul class="advice-note-list">
             <li><b>Base Rule:</b> Must have <b>more than 100 likes</b> (101+ likes) to qualify.</li>
             <li><b>10–20 Dislikes:</b> Needs <b>200 likes</b> to be approved.</li>
@@ -1694,12 +1738,10 @@ input:focus, textarea:focus, select:focus {
       <section id="profile" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="profile"></span></span>
-          <h1>Profile &amp; Nitro Customization</h1>
-          <span class="nitro-tag">NITRO STYLE</span>
+          <h1>Profile Customization</h1>
         </div>
-        <p class="muted">Customize your profile banner, animated avatar decoration ring, profile card theme, and custom status.</p>
+        <p class="muted">Customize your large profile banner, animated avatar decoration ring, profile card theme, and custom status.</p>
 
-        <!-- Live Nitro Profile Preview -->
         <div class="panel">
           <div class="inline" style="justify-content:space-between;margin-bottom:10px">
             <b>Live Profile Card Preview</b>
@@ -1754,14 +1796,14 @@ input:focus, textarea:focus, select:focus {
             </button>
           </div>
 
-          <label class="muted" style="display:block;margin-top:8px">Profile Card Theme (Nitro Colors)</label>
+          <label class="muted" style="display:block;margin-top:8px">Profile Card Theme</label>
           <select id="profileCardThemeSelect" onchange="setProfileCardTheme(this.value)">
             <option value="obsidian">Obsidian Noir</option>
             <option value="midnight">Midnight Neon Blue</option>
             <option value="gold">Gold Empire</option>
             <option value="crimson">Crimson Fury</option>
             <option value="emerald">Emerald Cyber</option>
-            <option value="amethyst">Amethyst Nitro</option>
+            <option value="amethyst">Amethyst Glow</option>
           </select>
 
           <label class="muted" style="display:block;margin-top:8px">App Background Theme</label>
@@ -1777,7 +1819,7 @@ input:focus, textarea:focus, select:focus {
           <input id="customStatusInput" maxlength="60" placeholder="Custom Status (e.g. Grinding 90-Day Streak · No Excuses)" oninput="renderProfilePreview()">
           <textarea id="bio" maxlength="160" placeholder="About me / Short bio" oninput="renderProfilePreview()"></textarea>
 
-          <button id="saveProfileBtn" style="width:100%;margin-top:8px" onclick="saveProfile()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Nitro Profile</span></span></button>
+          <button id="saveProfileBtn" style="width:100%;margin-top:8px" onclick="saveProfile()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Profile</span></span></button>
           <p id="profileEmail" class="muted" style="margin-top:12px"></p>
         </div>
       </section>
@@ -1850,7 +1892,7 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Daily habits (+0.1 XP), ranks, groups, friend chat &amp; Nitro profile</span>
+              <span>Daily habits (+0.1 XP), ranks, groups, friend chat &amp; custom profile</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
@@ -1915,13 +1957,26 @@ input:focus, textarea:focus, select:focus {
       <section id="community" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="chat"></span></span>
-          <h1>Community Chat</h1>
+          <h1>Community &amp; Admin Chat</h1>
           <span class="pro-pill">PREMIUM</span>
         </div>
-        <p class="muted">Spacious chat room with custom chat frame colors, photos, and video uploads.</p>
+        <p class="muted">Switch between Community Chat and the dedicated Admin Zone, with like and dislike reactions on every message.</p>
 
         <div class="panel">
+          <div class="owner-control-bar">
+            <div>
+              <span class="muted">Owner:</span>
+              <b id="ownerValueText" style="margin-left:4px">thanhxuan1963ct@gmail.com</b>
+              <span id="adminModeStatusBadge" class="admin-badge hidden">ADMIN ACTIVE</span>
+            </div>
+            <button type="button" id="ownerAdminBtn" class="secondary admin-toggle-btn" onclick="toggleAdminMode()">Admin</button>
+          </div>
+
           <div class="chat-toolbar">
+            <div class="inline" style="gap:6px">
+              <button type="button" id="tabChannelGeneral" class="chip active" onclick="switchCommunityChannel('general')">Community Chat</button>
+              <button type="button" id="tabChannelAdmin" class="chip" onclick="switchCommunityChannel('admin')">Admin Zone</button>
+            </div>
             <button class="secondary" onclick="loadMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh Messages</span></span></button>
             <div class="color-swatches" id="chatColorSwatches" aria-label="Chat box color">
               <span class="muted" style="margin-right:4px">Chat Box Color:</span>
@@ -1936,16 +1991,19 @@ input:focus, textarea:focus, select:focus {
 
           <div id="messages" class="chat"></div>
 
-          <textarea id="messageText" rows="3" maxlength="1500" placeholder="Write a message or post..."></textarea>
+          <div id="communityComposerWrap">
+            <textarea id="messageText" rows="3" maxlength="1500" placeholder="Write a message or post..."></textarea>
 
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a photo or video (optional)</span></label>
-          <input id="chatMedia" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('chatMedia', 'chatMediaName')">
-          <div class="file-picker">
-            <label for="chatMedia" class="file-choose-btn">Choose Media</label>
-            <span id="chatMediaName" class="file-name-text">No file chosen</span>
+            <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a photo or video (optional)</span></label>
+            <input id="chatMedia" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('chatMedia', 'chatMediaName')">
+            <div class="file-picker">
+              <label for="chatMedia" class="file-choose-btn">Choose Media</label>
+              <span id="chatMediaName" class="file-name-text">No file chosen</span>
+            </div>
+
+            <button id="sendCommunityMsgBtn" onclick="sendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
           </div>
-
-          <button onclick="sendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
+          <p id="adminOnlyComposerNote" class="muted hidden">Only admins can post in the Admin Zone. Members can still read and react with Like or Dislike.</p>
         </div>
       </section>
 
@@ -2019,13 +2077,12 @@ input:focus, textarea:focus, select:focus {
   </div>
 </div>
 
-<!-- Nitro Member Profile Modal -->
+<!-- Member Profile Modal -->
 <div id="memberProfileModal" class="modal-backdrop hidden" onclick="closeMemberProfileOnBackdrop(event)">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalMemberName">
     <div class="modal-head">
       <div class="inline" style="gap:6px">
         <b>Member Profile</b>
-        <span class="nitro-tag">NITRO</span>
       </div>
       <button type="button" class="secondary" style="padding:5px 11px;font-size:12px;margin:0" onclick="closeMemberProfile()">Close</button>
     </div>
@@ -2038,6 +2095,8 @@ const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
 
 const OWNER_NOTIFY_EMAIL = "thanhxuan1963ct@gmail.com";
+const OWNER_VALUE = OWNER_NOTIFY_EMAIL;
+const ADMIN_EMAILS = ["thanhxuan1963ct@gmail.com"];
 const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
 const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
@@ -2047,6 +2106,8 @@ const STAY_HARD_DAYS = 90;
 const LOCAL_GROUPS_KEY = "mg_training_groups_v1";
 const LOCAL_GROUP_MSGS_KEY = "mg_group_messages_v1";
 const LOCAL_IDEAS_KEY = "mg_improvement_ideas_v1";
+const LOCAL_REACTIONS_KEY = "mg_chat_reactions_v1";
+const LOCAL_COMMUNITY_MSGS_KEY = "mg_community_messages_v1";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -2101,6 +2162,48 @@ function fileExt(file) {
     .replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
+function isOwnerAccount() {
+  const email = (user?.email || data?.email || "").trim().toLowerCase();
+  return Boolean(email && email === OWNER_VALUE.toLowerCase());
+}
+
+function hasAdminPrivilege() {
+  const email = (user?.email || data?.email || "").trim().toLowerCase();
+  const listedAdmin = Boolean(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
+  return Boolean(listedAdmin || data?.admin_mode_enabled);
+}
+
+function isCurrentUserAdmin() {
+  return hasAdminPrivilege();
+}
+
+function toggleAdminMode() {
+  data.admin_mode_enabled = !data.admin_mode_enabled;
+  syncAdminControlsUI();
+  syncCommunityChannelUI();
+  if (user) save();
+}
+
+function syncAdminControlsUI() {
+  const active = hasAdminPrivilege();
+  if ($("ownerValueText")) $("ownerValueText").textContent = OWNER_VALUE;
+  if ($("adminModeStatusBadge")) $("adminModeStatusBadge").classList.toggle("hidden", !active);
+
+  const ownerAdminBtn = $("ownerAdminBtn");
+  if (ownerAdminBtn) {
+    ownerAdminBtn.classList.toggle("active", active);
+    ownerAdminBtn.textContent = active ? "Admin (ON)" : "Admin";
+  }
+
+  const headerAdminBtn = $("headerAdminBtn");
+  if (headerAdminBtn) {
+    const showHeaderBtn = Boolean(user) && (isOwnerAccount() || active);
+    headerAdminBtn.classList.toggle("hidden", !showHeaderBtn);
+    headerAdminBtn.classList.toggle("active", active);
+    headerAdminBtn.textContent = active ? "Admin (ON)" : "Admin";
+  }
+}
+
 const FALLBACK_AVATAR =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23242424'/%3E%3Ctext x='50%25' y='56%25' fill='%23f4f4f4' text-anchor='middle' font-size='26'%3EMG%3C/text%3E%3C/svg%3E";
 
@@ -2140,7 +2243,7 @@ const DEFAULT_IDEAS = [
     author_name: "MR.GIIBYE",
     title: "Quick Rest Timer & Workout Tips Popup",
     category: "Advice / Tip",
-    description: "Give a quick 60s/90s rest timer and practical advice when bro feels the web is getting boring.",
+    description: "Give a quick 60s/90s rest timer and practical advice when the app feels boring.",
     likes: 42,
     dislikes: 15,
     votes: {},
@@ -2156,6 +2259,11 @@ let localGroups = readStorageJson(LOCAL_GROUPS_KEY, []);
 let selectedGroupId = localGroups[0]?.id || null;
 let groupMessagesMap = readStorageJson(LOCAL_GROUP_MSGS_KEY, {});
 let improvementIdeas = readStorageJson(LOCAL_IDEAS_KEY, DEFAULT_IDEAS);
+let chatReactionsMap = readStorageJson(LOCAL_REACTIONS_KEY, {});
+let localCommunityMessages = readStorageJson(LOCAL_COMMUNITY_MSGS_KEY, []);
+let activeCommunityChannel = "general";
+let cachedCommunityRows = [];
+let cachedDirectRows = [];
 let localCourses = [];
 let knownMembers = [];
 let friendRequests = [];
@@ -2181,7 +2289,8 @@ let data = {
   avatar_deco: "none",
   card_theme: "obsidian",
   theme: "obsidian",
-  chat_color: "default"
+  chat_color: "default",
+  admin_mode_enabled: false
 };
 
 const quotes = [
@@ -2360,7 +2469,61 @@ function getRankByXp(xp, grindStats = null) {
   return { name: "STARTER", crest: "starter" };
 }
 
-/* Nitro Avatar + Card Renderer */
+/* Message Like / Dislike Reactions */
+function getMessageReactionState(msgId, fallbackLikes = 0, fallbackDislikes = 0) {
+  const entry = chatReactionsMap[msgId] || { votes: {} };
+  const votes = entry.votes || {};
+  let extraLikes = 0;
+  let extraDislikes = 0;
+  Object.values(votes).forEach(v => {
+    if (v === "like") extraLikes++;
+    if (v === "dislike") extraDislikes++;
+  });
+  const myVote = user ? (votes[user.id] || null) : null;
+  return {
+    likes: Math.max(0, (Number(fallbackLikes) || 0) + extraLikes),
+    dislikes: Math.max(0, (Number(fallbackDislikes) || 0) + extraDislikes),
+    myVote
+  };
+}
+
+function toggleMessageReaction(scope, msgId, voteType) {
+  if (!user || !msgId) return;
+  if (!chatReactionsMap[msgId]) {
+    chatReactionsMap[msgId] = { votes: {} };
+  }
+  const votes = chatReactionsMap[msgId].votes || {};
+  const prev = votes[user.id] || null;
+
+  if (prev === voteType) {
+    delete votes[user.id];
+  } else {
+    votes[user.id] = voteType;
+  }
+
+  chatReactionsMap[msgId].votes = votes;
+  writeStorageJson(LOCAL_REACTIONS_KEY, chatReactionsMap);
+
+  if (scope === "community") {
+    renderCommunityMessagesList(cachedCommunityRows);
+  } else if (scope === "friend") {
+    renderDirectMessagesList(cachedDirectRows);
+  } else if (scope === "group" && selectedGroupId) {
+    renderGroupMessagesList(groupMessagesMap[selectedGroupId] || []);
+  }
+}
+
+function renderReactionButtonsHtml(scope, msgId, fallbackLikes = 0, fallbackDislikes = 0) {
+  const st = getMessageReactionState(msgId, fallbackLikes, fallbackDislikes);
+  return `
+    <div class="msg-reactions-row">
+      <button type="button" class="vote-btn ${st.myVote === "like" ? "active-like" : ""}" onclick="toggleMessageReaction('${esc(scope)}', '${esc(msgId)}', 'like')">Like (${st.likes})</button>
+      <button type="button" class="vote-btn ${st.myVote === "dislike" ? "active-dislike" : ""}" onclick="toggleMessageReaction('${esc(scope)}', '${esc(msgId)}', 'dislike')">Dislike (${st.dislikes})</button>
+    </div>
+  `;
+}
+
+/* Avatar + Profile Card Renderer */
 function decoratedAvatarHtml(avatarUrl, decoKey, sizeClass = "md") {
   const validDeco = ["none", "gold", "neon", "crimson", "emerald", "diamond"].includes(decoKey) ? decoKey : "none";
   const imgClass = sizeClass === "lg" ? "avatar big" : sizeClass === "sm" ? "avatar sm" : "avatar";
@@ -2372,7 +2535,7 @@ function decoratedAvatarHtml(avatarUrl, decoKey, sizeClass = "md") {
   `;
 }
 
-function nitroBannerMediaHtml(bannerUrl, bannerType) {
+function profileBannerMediaHtml(bannerUrl, bannerType) {
   if (!bannerUrl) return "";
   const isVideo = bannerType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(bannerUrl);
   if (isVideo) {
@@ -2381,7 +2544,7 @@ function nitroBannerMediaHtml(bannerUrl, bannerType) {
   return `<img src="${esc(bannerUrl)}" alt="Profile banner">`;
 }
 
-function buildNitroProfileCardHtml(profileObj, options = {}) {
+function buildProfileCardHtml(profileObj, options = {}) {
   const validCardTheme = ["obsidian", "midnight", "gold", "crimson", "emerald", "amethyst"].includes(profileObj.card_theme)
     ? profileObj.card_theme
     : "obsidian";
@@ -2395,14 +2558,14 @@ function buildNitroProfileCardHtml(profileObj, options = {}) {
   const isMe = Boolean(options.isMe);
 
   return `
-    <div class="nitro-card" data-nitro-theme="${esc(validCardTheme)}">
-      <div class="nitro-banner">
-        ${nitroBannerMediaHtml(profileObj.banner_url, profileObj.banner_type)}
+    <div class="profile-showcase-card" data-card-theme="${esc(validCardTheme)}">
+      <div class="profile-banner-box">
+        ${profileBannerMediaHtml(profileObj.banner_url, profileObj.banner_type)}
       </div>
-      <div class="nitro-body">
-        <div class="nitro-top-row">
+      <div class="profile-card-body">
+        <div class="profile-card-top-row">
           ${decoratedAvatarHtml(profileObj.avatar_url, profileObj.avatar_deco, "lg")}
-          <span class="nitro-tag">NITRO PROFILE</span>
+          <span class="pro-pill">CUSTOM PROFILE</span>
         </div>
 
         <div class="inline" style="justify-content:space-between;align-items:flex-start">
@@ -2414,7 +2577,7 @@ function buildNitroProfileCardHtml(profileObj, options = {}) {
 
         ${profileObj.custom_status ? `
           <div style="margin-top:10px">
-            <span class="nitro-status-pill"><span>⚡</span><span>${esc(profileObj.custom_status)}</span></span>
+            <span class="profile-status-pill"><span>⚡</span><span>${esc(profileObj.custom_status)}</span></span>
           </div>
         ` : ""}
 
@@ -2471,7 +2634,7 @@ function renderProfilePreview() {
   const completed = data.done[today()] || [];
   const grindStats = computeGrindStats(data.done);
 
-  previewBox.innerHTML = buildNitroProfileCardHtml({
+  previewBox.innerHTML = buildProfileCardHtml({
     name: ($("displayName")?.value ?? data.name) || "Member",
     bio: $("bio")?.value ?? data.bio ?? "",
     custom_status: $("customStatusInput")?.value ?? data.custom_status ?? "",
@@ -2906,7 +3069,7 @@ async function loadMembersDirectory() {
   });
 }
 
-/* Nitro Member Profile Modal */
+/* Member Profile Modal */
 async function openMemberProfile(targetUserId) {
   if (!targetUserId) return;
   const modal = $("memberProfileModal");
@@ -2914,7 +3077,7 @@ async function openMemberProfile(targetUserId) {
   if (!modal || !body) return;
 
   modal.classList.remove("hidden");
-  body.innerHTML = `<p class="muted" style="padding:12px">Loading Nitro profile...</p>`;
+  body.innerHTML = `<p class="muted" style="padding:12px">Loading profile...</p>`;
 
   let member = knownMembers.find(m => m.user_id === targetUserId);
   if (!member) {
@@ -2959,14 +3122,14 @@ async function openMemberProfile(targetUserId) {
 
   let actionHtml = "";
   if (isMe) {
-    actionHtml = `<button type="button" style="width:100%" onclick="closeMemberProfile();page('profile')">Customize Your Nitro Profile</button>`;
+    actionHtml = `<button type="button" style="width:100%" onclick="closeMemberProfile();page('profile')">Customize Your Profile</button>`;
   } else if (isFriend) {
     actionHtml = `<button type="button" style="width:100%" onclick="closeMemberProfile();page('friendchat');selectFriend('${esc(member.user_id)}')">Message Friend</button>`;
   } else {
     actionHtml = `<button type="button" style="width:100%" onclick="sendFriendRequestById('${esc(member.user_id)}', '${esc(member.name)}')">Add Friend</button>`;
   }
 
-  body.innerHTML = buildNitroProfileCardHtml(member, { isMe, actionHtml });
+  body.innerHTML = buildProfileCardHtml(member, { isMe, actionHtml });
 }
 
 function openSelectedFriendProfile() {
@@ -3262,6 +3425,22 @@ function renderFriendMediaAttachment(m) {
   return `<img class="media" src="${esc(url)}" alt="Shared media">`;
 }
 
+function renderDirectMessagesList(pairMsgs) {
+  const el = $("friendMessages");
+  if (!el) return;
+  const list = Array.isArray(pairMsgs) ? pairMsgs : [];
+  el.innerHTML = list.map(m => `
+    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
+      <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Friend")}</b>
+      <div>${esc(m.content || "")}</div>
+      ${renderFriendMediaAttachment(m)}
+      ${renderReactionButtonsHtml("friend", m.id, m.likes || 0, m.dislikes || 0)}
+      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+    </div>
+  `).join("") || "<p class='muted'>No messages yet. Say hello!</p>";
+  el.scrollTop = el.scrollHeight;
+}
+
 async function loadDirectMessages() {
   if (!user || !selectedFriendId) {
     if ($("friendMessages")) $("friendMessages").innerHTML = `<p class="muted">Select a friend to view messages.</p>`;
@@ -3279,22 +3458,12 @@ async function loadDirectMessages() {
     return;
   }
 
-  const pairMsgs = (rows || []).filter(m =>
+  cachedDirectRows = (rows || []).filter(m =>
     (m.user_id === user.id && m.to_user_id === selectedFriendId) ||
     (m.user_id === selectedFriendId && m.to_user_id === user.id)
   );
 
-  const el = $("friendMessages");
-  if (!el) return;
-  el.innerHTML = pairMsgs.map(m => `
-    <div class="msg ${m.user_id === user.id ? "mine" : ""}">
-      <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Friend")}</b>
-      <div>${esc(m.content || "")}</div>
-      ${renderFriendMediaAttachment(m)}
-      <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-    </div>
-  `).join("") || "<p class='muted'>No messages yet. Say hello!</p>";
-  el.scrollTop = el.scrollHeight;
+  renderDirectMessagesList(cachedDirectRows);
 }
 
 async function sendFriendMessage() {
@@ -3625,6 +3794,7 @@ function renderGroupMessagesList(list) {
       <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
       <div>${esc(m.content || "")}</div>
       ${renderGroupMediaAttachment(m)}
+      ${renderReactionButtonsHtml("group", m.id, m.likes || 0, m.dislikes || 0)}
       <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
     </div>
   `).join("") || "<p class='muted'>No group messages yet. Start the conversation!</p>";
@@ -3773,7 +3943,11 @@ async function page(pageName) {
     await refreshSubscriptionStatus();
     renderMySubscription();
   }
-  if (pageName === "community") loadMessages();
+  if (pageName === "community") {
+    syncAdminControlsUI();
+    syncCommunityChannelUI();
+    loadMessages();
+  }
   if (pageName === "stats") renderHabits();
   if (pageName === "meal") renderMeals();
   if (pageName === "profile") renderProfile();
@@ -4052,6 +4226,8 @@ function renderAll() {
   renderFoodAdvice();
   renderMySubscription();
   renderImprovementIdeas();
+  syncAdminControlsUI();
+  syncCommunityChannelUI();
 
   $("homeName").textContent = data.name || "G";
   $("dailyQuoteText").textContent = quotes[Math.floor(Math.random() * quotes.length)];
@@ -4219,7 +4395,7 @@ async function saveProfile() {
     await loadMembersDirectory();
     renderProfile();
     $("homeName").textContent = data.name || "G";
-    alert("Nitro profile saved.");
+    alert("Profile saved.");
   } catch (error) {
     alert("Could not save profile: " + error.message);
   } finally {
@@ -4249,21 +4425,105 @@ function renderMediaAttachment(m) {
   return `<img class="media" src="${esc(m.image_url)}" alt="Shared media">`;
 }
 
+function switchCommunityChannel(channelName) {
+  activeCommunityChannel = channelName === "admin" ? "admin" : "general";
+  syncCommunityChannelUI();
+  renderCommunityMessagesList(cachedCommunityRows);
+}
+
+function syncCommunityChannelUI() {
+  const isAdminZone = activeCommunityChannel === "admin";
+  if ($("tabChannelGeneral")) $("tabChannelGeneral").classList.toggle("active", !isAdminZone);
+  if ($("tabChannelAdmin")) $("tabChannelAdmin").classList.toggle("active", isAdminZone);
+
+  const canPost = !isAdminZone || isCurrentUserAdmin();
+  if ($("communityComposerWrap")) $("communityComposerWrap").classList.toggle("hidden", !canPost);
+  if ($("adminOnlyComposerNote")) $("adminOnlyComposerNote").classList.toggle("hidden", canPost);
+  if ($("messageText")) {
+    $("messageText").placeholder = isAdminZone
+      ? "Post an official admin announcement..."
+      : "Write a message or post...";
+  }
+}
+
+function isAdminMessage(m) {
+  const rawText = String(m.content ?? m.message ?? "");
+  return Boolean(m.is_admin || m.channel === "admin" || rawText.startsWith("[ADMIN] "));
+}
+
+function cleanMessageBody(m) {
+  const rawText = String(m.content ?? m.message ?? "");
+  return rawText.startsWith("[ADMIN] ") ? rawText.slice(8) : rawText;
+}
+
+function renderCommunityMessagesList(rows) {
+  const el = $("messages");
+  if (!el) return;
+
+  const filtered = (rows || []).filter(m => {
+    const adminMsg = isAdminMessage(m);
+    return activeCommunityChannel === "admin" ? adminMsg : !adminMsg;
+  });
+
+  el.innerHTML = filtered.map(m => {
+    const bodyText = cleanMessageBody(m);
+    const adminMsg = isAdminMessage(m);
+    return `
+      <div class="msg ${m.user_id === user.id ? "mine" : ""} ${adminMsg ? "admin-msg-card" : ""}">
+        <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
+        ${adminMsg ? '<span class="admin-badge">ADMIN</span>' : ""}
+        <div>${esc(bodyText)}</div>
+        ${renderMediaAttachment(m)}
+        ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
+        <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
+        ${m.user_id === user.id
+          ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
+          : ""}
+      </div>
+    `;
+  }).join("") || (activeCommunityChannel === "admin" ? "<p class='muted'>No admin announcements yet.</p>" : "<p class='muted'>No messages yet.</p>");
+
+  el.scrollTop = el.scrollHeight;
+}
+
 async function sendMessage() {
   try {
+    const isAdminZone = activeCommunityChannel === "admin";
+    if (isAdminZone && !isCurrentUserAdmin()) {
+      alert("Only admin accounts can post in the Admin Zone.");
+      return;
+    }
+
     const text = $("messageText").value.trim();
     const file = $("chatMedia").files[0];
     if (!text && !file) return;
     const media = await uploadMedia(file);
-    const fallbackText = text || (media.type === "video" ? "[Video]" : media.url ? "[Image]" : "");
-    const { error } = await db.from("community_messages").insert({
+    const baseText = text || (media.type === "video" ? "[Video]" : media.url ? "[Image]" : "");
+    const storedText = isAdminZone ? `[ADMIN] ${baseText}` : baseText;
+
+    const localItem = {
+      id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       user_id: user.id,
       display_name: data.name || user.email.split("@")[0],
-      content: fallbackText,
-      message: fallbackText,
+      content: storedText,
+      message: storedText,
+      image_url: media.url,
+      created_at: new Date().toISOString()
+    };
+
+    const { error } = await db.from("community_messages").insert({
+      user_id: user.id,
+      display_name: localItem.display_name,
+      content: storedText,
+      message: storedText,
       image_url: media.url
     });
-    if (error) throw error;
+
+    if (error) {
+      localCommunityMessages = [...localCommunityMessages, localItem];
+      writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
+    }
+
     $("messageText").value = "";
     $("chatMedia").value = "";
     syncFileName("chatMedia", "chatMediaName");
@@ -4282,38 +4542,32 @@ async function loadMessages() {
     .limit(100);
 
   if (error) {
-    $("chatStatus").textContent = error.message;
+    $("chatStatus").textContent = "";
+    cachedCommunityRows = localCommunityMessages;
+    renderCommunityMessagesList(cachedCommunityRows);
     return;
   }
   $("chatStatus").textContent = "";
 
-  $("messages").innerHTML = (rows || []).map(m => {
-    const bodyText = m.content ?? m.message ?? "";
-    return `
-      <div class="msg ${m.user_id === user.id ? "mine" : ""}">
-        <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
-        <div>${esc(bodyText)}</div>
-        ${renderMediaAttachment(m)}
-        <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-        ${m.user_id === user.id
-          ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
-          : ""}
-      </div>
-    `;
-  }).join("") || "No messages yet.";
-
-  $("messages").scrollTop = $("messages").scrollHeight;
+  const merged = new Map();
+  (localCommunityMessages || []).forEach(m => merged.set(m.id, m));
+  (rows || []).forEach(r => merged.set(r.id, r));
+  cachedCommunityRows = Array.from(merged.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  renderCommunityMessagesList(cachedCommunityRows);
 }
 
 async function deleteMessage(id) {
   if (!confirm("Delete this message?")) return;
+  localCommunityMessages = (localCommunityMessages || []).filter(m => m.id !== id);
+  writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
   const { error } = await db.from("community_messages").delete().eq("id", id);
-  if (error) alert(error.message);
-  else await loadMessages();
+  if (error) console.warn(error.message);
+  await loadMessages();
 }
 
 hydrateIcons(document);
 syncProVisibility();
+syncAdminControlsUI();
 setActiveNav("home");
 renderExercises();
 renderFoodAdvice();
@@ -4329,6 +4583,7 @@ db.auth.onAuthStateChange(async (_, session) => {
 
   if (user) {
     data.email = user.email || data.email || "";
+    syncAdminControlsUI();
     setActiveNav("home");
     await loadData();
   } else {
@@ -4337,6 +4592,7 @@ db.auth.onAuthStateChange(async (_, session) => {
     if (typingChannel) { db.removeChannel(typingChannel); typingChannel = null; }
     mySubscription = null;
     syncProVisibility();
+    syncAdminControlsUI();
   }
 });
 </script>
