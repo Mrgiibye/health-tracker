@@ -17,6 +17,8 @@
   --line-strong: rgba(255, 255, 255, 0.28);
   --muted: #8e8e8e;
   --white: #f4f4f4;
+  --accent: #f4f4f4;
+  --accent-ink: #080808;
   --chat-bg: rgba(255, 255, 255, 0.03);
   --chat-bubble: rgba(255, 255, 255, 0.06);
   --chat-mine: rgba(255, 255, 255, 0.14);
@@ -29,6 +31,8 @@ body[data-theme="slate"] {
   --bg-grad-2: rgba(45, 85, 145, 0.12);
   --bg-grad-3: rgba(96, 148, 224, 0.11);
   --panel: rgba(13, 20, 32, 0.9);
+  --accent: #60a5fa;
+  --accent-ink: #061021;
 }
 
 body[data-theme="forest"] {
@@ -37,6 +41,8 @@ body[data-theme="forest"] {
   --bg-grad-2: rgba(28, 92, 66, 0.12);
   --bg-grad-3: rgba(68, 168, 122, 0.1);
   --panel: rgba(11, 22, 17, 0.9);
+  --accent: #34d399;
+  --accent-ink: #051b12;
 }
 
 body[data-theme="crimson"] {
@@ -45,6 +51,28 @@ body[data-theme="crimson"] {
   --bg-grad-2: rgba(110, 32, 42, 0.11);
   --bg-grad-3: rgba(196, 62, 78, 0.1);
   --panel: rgba(22, 12, 14, 0.9);
+  --accent: #fb7185;
+  --accent-ink: #22050b;
+}
+
+body[data-theme="violet"] {
+  --bg: #0a0712;
+  --bg-grad-1: rgba(147, 51, 234, 0.18);
+  --bg-grad-2: rgba(192, 132, 252, 0.12);
+  --bg-grad-3: rgba(126, 34, 206, 0.14);
+  --panel: rgba(18, 12, 28, 0.9);
+  --accent: #c084fc;
+  --accent-ink: #160726;
+}
+
+body[data-theme="amber"] {
+  --bg: #0d0a05;
+  --bg-grad-1: rgba(245, 158, 11, 0.16);
+  --bg-grad-2: rgba(217, 119, 6, 0.12);
+  --bg-grad-3: rgba(251, 191, 36, 0.1);
+  --panel: rgba(22, 17, 9, 0.9);
+  --accent: #fbbf24;
+  --accent-ink: #1c1303;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -395,8 +423,80 @@ body {
 
 .deco-option-btn.active {
   background: rgba(255, 255, 255, 0.13);
-  border-color: #f4f4f4;
+  border-color: var(--accent);
   color: #ffffff;
+}
+
+/* Color Scheme Palette Grid */
+.palette-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.palette-preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  margin: 0;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  color: #ececec;
+  font-size: 12px;
+  text-align: left;
+}
+
+.palette-preset-btn.active {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.palette-dots {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.palette-dots span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  margin-left: -4px;
+}
+
+.palette-dots span:first-child { margin-left: 0; }
+
+.color-pickers-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+.color-picker-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(10, 10, 10, 0.78);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.color-picker-box input[type="color"] {
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
 }
 
 .typing-indicator {
@@ -525,7 +625,7 @@ body {
 .friend-item:hover { border-color: var(--line-strong); }
 .friend-item.active {
   background: rgba(255, 255, 255, 0.12);
-  border-color: #f4f4f4;
+  border-color: var(--accent);
 }
 
 .req-card {
@@ -558,6 +658,19 @@ body {
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--line);
   color: #e8e8e8;
+}
+
+.group-tag-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: rgba(168, 85, 247, 0.18);
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  color: #e9d5ff;
 }
 
 .idea-list {
@@ -714,7 +827,7 @@ body {
   width: 78px;
   height: 64px;
   background: #050505;
-  color: #f4f4f4;
+  color: var(--accent);
   border: 1px solid var(--line-strong);
   border-radius: 14px;
   display: flex;
@@ -732,15 +845,15 @@ button {
   padding: 12px 16px;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: #f4f4f4;
-  color: #080808;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
   cursor: pointer;
   margin: 4px 0;
   transition: transform 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), opacity 0.22s var(--ease-smooth);
 }
 
-button:hover { background: #ffffff; transform: translateY(-1px); }
+button:hover { filter: brightness(1.06); transform: translateY(-1px); }
 button:active { transform: translateY(0) scale(0.985); }
 button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
@@ -758,14 +871,14 @@ button.secondary:hover {
 
 button.danger {
   background: transparent;
-  color: #9e9e9e;
-  border: 1px solid var(--line);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.35);
 }
 
 button.danger:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--line-strong);
-  color: #ffffff;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
 }
 
 input, textarea, select {
@@ -783,7 +896,7 @@ input, textarea, select {
 }
 
 input:focus, textarea:focus, select:focus {
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: var(--accent);
   background: rgba(16, 16, 16, 0.92);
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
 }
@@ -813,8 +926,8 @@ input:focus, textarea:focus, select:focus {
   gap: 6px;
   padding: 7px 12px;
   border-radius: 8px;
-  background: #f4f4f4;
-  color: #080808;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
@@ -858,7 +971,7 @@ input:focus, textarea:focus, select:focus {
   width: 46px;
   height: 38px;
   background: #050505;
-  color: #f4f4f4;
+  color: var(--accent);
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   display: flex;
@@ -911,7 +1024,7 @@ input:focus, textarea:focus, select:focus {
 
 .side button .nav-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
 .side button:hover { background: rgba(255, 255, 255, 0.06); color: #e6e6e6; transform: translateX(2px); }
-.side button.active { background: #f4f4f4; color: #080808; font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+.side button.active { background: var(--accent); color: var(--accent-ink); font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
 
 .pro-pill {
   font-size: 10px;
@@ -942,8 +1055,8 @@ input:focus, textarea:focus, select:focus {
 .side button.active .pro-pill,
 .side button.active .free-pill {
   border-color: rgba(8, 8, 8, 0.28);
-  background: rgba(8, 8, 8, 0.1);
-  color: #080808;
+  background: rgba(8, 8, 8, 0.12);
+  color: var(--accent-ink);
 }
 
 .panel {
@@ -969,7 +1082,7 @@ input:focus, textarea:focus, select:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #f4f4f4;
+  color: var(--accent);
 }
 
 .page h1 { font-size: 24px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.2px; }
@@ -1040,7 +1153,7 @@ input:focus, textarea:focus, select:focus {
 .advice-note-card {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--line);
-  border-left: 3px solid #f4f4f4;
+  border-left: 3px solid var(--accent);
   border-radius: 12px;
   padding: 14px 16px;
   margin-top: 12px;
@@ -1099,7 +1212,7 @@ input:focus, textarea:focus, select:focus {
   cursor: pointer;
 }
 
-.price-card.selected { background: rgba(255, 255, 255, 0.09); border-color: #f4f4f4; }
+.price-card.selected { background: rgba(255, 255, 255, 0.09); border-color: var(--accent); }
 .price-amount { font-size: 24px; font-weight: 900; margin: 6px 0 4px; }
 
 .sub-status-box {
@@ -1138,8 +1251,8 @@ input:focus, textarea:focus, select:focus {
   display: inline-block;
   padding: 4px 14px;
   border-radius: 999px;
-  background: #f4f4f4;
-  color: #080808;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 12px;
   font-weight: 800;
 }
@@ -1158,27 +1271,108 @@ input:focus, textarea:focus, select:focus {
 .pro-mark { display: inline-flex; align-items: center; justify-content: center; color: #f4f4f4; }
 .pro-mark.dash { color: #666; }
 .pro-subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-.rank-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.rank-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
 
+/* Discord-style Horizontal Member Rank Card */
 .rank-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(20, 20, 20, 0.82);
-  border: 1px solid var(--line);
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(105deg, rgba(22, 20, 28, 0.94) 0%, rgba(35, 16, 54, 0.88) 58%, rgba(126, 34, 206, 0.52) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+  transition: transform 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
 }
 
-.rank-row.is-me { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.34); }
+.rank-row:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.rank-row.is-me {
+  border-color: var(--accent);
+}
+
+.rank-row-bg-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rank-row-bg-media img,
+.rank-row-bg-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+  filter: saturate(1.15);
+}
+
+.rank-row-bg-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(14, 14, 18, 0.92) 0%, rgba(18, 16, 26, 0.68) 55%, rgba(14, 14, 18, 0.35) 100%);
+}
+
+.rank-row-left,
+.rank-row-right {
+  position: relative;
+  z-index: 1;
+}
+
 .rank-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+.discord-avatar-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.discord-presence-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2.5px solid #141418;
+  z-index: 4;
+}
+
+.discord-presence-dot.online {
+  background: #22c55e;
+}
+
+.discord-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(39, 39, 46, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f4f4f5;
+  white-space: nowrap;
+}
 
 .rank-pos {
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--line);
   display: inline-flex;
   align-items: center;
@@ -1188,10 +1382,16 @@ input:focus, textarea:focus, select:focus {
   flex-shrink: 0;
 }
 
-.rank-pos.top1 { background: #f4f4f4; color: #080808; border-color: #f4f4f4; }
+.rank-pos.top1 { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .rank-user-meta { min-width: 0; }
-.rank-user-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rank-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.rank-user-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rank-user-name { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
 
 .rank-chip {
   display: inline-flex;
@@ -1202,7 +1402,7 @@ input:focus, textarea:focus, select:focus {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.6px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(14, 14, 18, 0.78);
   border: 1px solid var(--line-strong);
   color: #f4f4f4;
 }
@@ -1276,8 +1476,8 @@ input:focus, textarea:focus, select:focus {
   color: #d4d4d4;
 }
 
-.habit-dot { width: 6px; height: 6px; border-radius: 50%; background: #d4d4d4; flex-shrink: 0; }
-.habit-check { width: 18px !important; height: 18px; margin: 0 !important; accent-color: #f4f4f4; cursor: pointer; }
+.habit-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.habit-check { width: 18px !important; height: 18px; margin: 0 !important; accent-color: var(--accent); cursor: pointer; }
 .chat-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .color-swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
@@ -1292,7 +1492,7 @@ input:focus, textarea:focus, select:focus {
   border: 1px solid var(--line);
 }
 
-.color-swatch.active { background: #f4f4f4; color: #080808; border-color: #f4f4f4; }
+.color-swatch.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 .chat {
   min-height: 360px;
@@ -1319,7 +1519,7 @@ input:focus, textarea:focus, select:focus {
 .mine { margin-left: auto; background: var(--chat-mine); border-color: rgba(255, 255, 255, 0.24); }
 .media { max-width: 100%; max-height: 380px; display: block; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); }
 .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #242424; border: 1px solid var(--line); flex-shrink: 0; position: relative; z-index: 1; }
-.avatar.sm { width: 32px; height: 32px; }
+.avatar.sm { width: 34px; height: 34px; }
 .avatar.big { width: 84px; height: 84px; border: 3px solid #121212; }
 .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .inline > * { min-width: 0; }
@@ -1337,7 +1537,7 @@ input:focus, textarea:focus, select:focus {
   margin: 0;
 }
 
-.chip.active { background: #f4f4f4; color: #080808; border-color: #f4f4f4; }
+.chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .exercise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 
 .exercise-card {
@@ -1401,7 +1601,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .group-card.selected {
-  border-color: #f4f4f4;
+  border-color: var(--accent);
   background: rgba(255, 255, 255, 0.07);
 }
 
@@ -1410,9 +1610,11 @@ input:focus, textarea:focus, select:focus {
   .side { display: flex; overflow-x: auto; padding: 8px; gap: 4px; position: static; margin-bottom: 14px; }
   .side-group-label { display: none; }
   .side button { white-space: nowrap; width: auto; flex-shrink: 0; }
-  .statrow, .price-grid, .food-grid, .exercise-grid, .course-grid, .group-grid, .friend-layout, .deco-selector-grid { grid-template-columns: 1fr; }
+  .statrow, .price-grid, .food-grid, .exercise-grid, .course-grid, .group-grid, .friend-layout, .deco-selector-grid, .palette-preset-grid, .color-pickers-row { grid-template-columns: 1fr; }
   .wrap { padding: 12px; }
   .profile-banner-box { height: 155px; }
+  .rank-row { flex-direction: column; align-items: flex-start; }
+  .rank-row-right { align-items: flex-start; width: 100%; }
 }
 </style>
 </head>
@@ -1610,11 +1812,12 @@ input:focus, textarea:focus, select:focus {
           <h1>Groups</h1>
           <span class="free-pill">GROUP CHAT</span>
         </div>
-        <p class="muted">Create training groups, invite friends into your group, and chat together in real time.</p>
+        <p class="muted">Create training groups with custom tags, invite friends into your group, and chat together in real time.</p>
 
         <div class="panel">
           <h3 style="margin-bottom:8px">Create a Group</h3>
           <input id="groupNameInput" maxlength="80" placeholder="Group Name (e.g. Morning Hypertrophy Crew)">
+          <input id="groupTagInput" maxlength="24" placeholder="Group Tag (e.g. #HYPERTROPHY, #CUT, #STREAK90)">
           <input id="groupGoalInput" maxlength="100" placeholder="Main Focus (e.g. Lean Bulk, Fat Loss, Calisthenics)">
           <textarea id="groupDescInput" rows="2" maxlength="300" placeholder="Group rules or schedule..."></textarea>
           <button onclick="createGroup()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Create Group</span></span></button>
@@ -1631,7 +1834,10 @@ input:focus, textarea:focus, select:focus {
         <div id="activeGroupWorkspace" class="panel hidden">
           <div class="chat-toolbar">
             <div>
-              <h3 id="activeGroupTitle">Selected Group</h3>
+              <div class="inline" style="gap:8px">
+                <h3 id="activeGroupTitle">Selected Group</h3>
+                <span id="activeGroupTagBadge" class="group-tag-badge hidden"></span>
+              </div>
               <p id="activeGroupMeta" class="muted"></p>
             </div>
             <button class="secondary" onclick="loadGroupMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Sync Group Chat</span></span></button>
@@ -1735,9 +1941,9 @@ input:focus, textarea:focus, select:focus {
       <section id="profile" class="page hidden">
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="profile"></span></span>
-          <h1>Profile Customization</h1>
+          <h1>Profile &amp; Theme Studio</h1>
         </div>
-        <p class="muted">Customize your large profile banner, animated avatar decoration ring, profile card theme, and custom status.</p>
+        <p class="muted">Customize your Discord-style rank card (photo/video banner, avatar ring, status tag), upload photos/videos, and mix web colors.</p>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between;margin-bottom:10px">
@@ -1748,7 +1954,7 @@ input:focus, textarea:focus, select:focus {
         </div>
 
         <div class="panel">
-          <h3 style="margin-bottom:10px">Avatar &amp; Profile Banner</h3>
+          <h3 style="margin-bottom:10px">Avatar, Banner &amp; Rank Card Media (Photo or Video)</h3>
 
           <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Profile Picture (JPG/PNG/WEBP/GIF)</span></label>
           <input id="avatarFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('avatarFile', 'avatarFileName')">
@@ -1763,7 +1969,18 @@ input:focus, textarea:focus, select:focus {
             <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
             <span id="bannerFileName" class="file-name-text">No file chosen</span>
           </div>
-          <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearProfileBanner()">Remove Custom Banner</button>
+
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Rank Card Background Media (Upload Photo or Video for Member Ranks)</span></label>
+          <input id="rankCardMediaFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('rankCardMediaFile', 'rankCardMediaName')">
+          <div class="file-picker">
+            <label for="rankCardMediaFile" class="file-choose-btn">Choose Rank Video/Photo</label>
+            <span id="rankCardMediaName" class="file-name-text">No file chosen</span>
+          </div>
+
+          <div class="inline" style="margin-top:6px">
+            <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearProfileBanner()">Remove Profile Banner</button>
+            <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearRankCardMedia()">Remove Rank Card Media</button>
+          </div>
 
           <h3 style="margin:16px 0 6px">Animated Avatar Decoration</h3>
           <div id="decoSelectorGrid" class="deco-selector-grid">
@@ -1803,17 +2020,48 @@ input:focus, textarea:focus, select:focus {
             <option value="amethyst">Amethyst Glow</option>
           </select>
 
-          <label class="muted" style="display:block;margin-top:8px">App Background Theme</label>
-          <select id="themeSelect" onchange="applyTheme(this.value, true)">
-            <option value="obsidian">Obsidian Dark</option>
-            <option value="slate">Midnight Slate</option>
-            <option value="forest">Deep Forest</option>
-            <option value="crimson">Crimson Void</option>
-          </select>
+          <h3 style="margin:16px 0 6px">Web Color Scheme &amp; Color Mixer</h3>
+          <div id="palettePresetGrid" class="palette-preset-grid">
+            <button type="button" class="palette-preset-btn active" data-palette-opt="obsidian" onclick="applyColorPalettePreset('obsidian', true)">
+              <span class="palette-dots"><span style="background:#080808"></span><span style="background:#f4f4f4"></span></span>
+              <span>Obsidian</span>
+            </button>
+            <button type="button" class="palette-preset-btn" data-palette-opt="violet" onclick="applyColorPalettePreset('violet', true)">
+              <span class="palette-dots"><span style="background:#120a24"></span><span style="background:#c084fc"></span></span>
+              <span>Discord Violet</span>
+            </button>
+            <button type="button" class="palette-preset-btn" data-palette-opt="slate" onclick="applyColorPalettePreset('slate', true)">
+              <span class="palette-dots"><span style="background:#081224"></span><span style="background:#60a5fa"></span></span>
+              <span>Neon Blue</span>
+            </button>
+            <button type="button" class="palette-preset-btn" data-palette-opt="forest" onclick="applyColorPalettePreset('forest', true)">
+              <span class="palette-dots"><span style="background:#071711"></span><span style="background:#34d399"></span></span>
+              <span>Emerald</span>
+            </button>
+            <button type="button" class="palette-preset-btn" data-palette-opt="crimson" onclick="applyColorPalettePreset('crimson', true)">
+              <span class="palette-dots"><span style="background:#17080b"></span><span style="background:#fb7185"></span></span>
+              <span>Crimson</span>
+            </button>
+            <button type="button" class="palette-preset-btn" data-palette-opt="amber" onclick="applyColorPalettePreset('amber', true)">
+              <span class="palette-dots"><span style="background:#171106"></span><span style="background:#fbbf24"></span></span>
+              <span>Gold Rush</span>
+            </button>
+          </div>
 
-          <h3 style="margin:16px 0 6px">Identity &amp; Custom Status</h3>
+          <div class="color-pickers-row">
+            <div class="color-picker-box">
+              <span>Background Color</span>
+              <input id="customBgColorInput" type="color" value="#080808" oninput="applyCustomColorMix(this.value, $('customAccentColorInput').value, true)">
+            </div>
+            <div class="color-picker-box">
+              <span>Accent &amp; Button Color</span>
+              <input id="customAccentColorInput" type="color" value="#f4f4f4" oninput="applyCustomColorMix($('customBgColorInput').value, this.value, true)">
+            </div>
+          </div>
+
+          <h3 style="margin:16px 0 6px">Identity, Tag &amp; Custom Status</h3>
           <input id="displayName" maxlength="40" placeholder="Display Name" oninput="renderProfilePreview()">
-          <input id="customStatusInput" maxlength="60" placeholder="Custom Status (e.g. Grinding 90-Day Streak · No Excuses)" oninput="renderProfilePreview()">
+          <input id="customStatusInput" maxlength="60" placeholder="Custom Status / Tag (e.g. 🤍 wlw · 90d Grind)" oninput="renderProfilePreview()">
           <textarea id="bio" maxlength="160" placeholder="About me / Short bio" oninput="renderProfilePreview()"></textarea>
 
           <button id="saveProfileBtn" style="width:100%;margin-top:8px" onclick="saveProfile()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Profile</span></span></button>
@@ -2159,6 +2407,12 @@ function fileExt(file) {
     .replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
+function normalizeGroupTag(rawTag) {
+  const cleaned = String(rawTag || "").trim().replace(/\s+/g, "");
+  if (!cleaned) return "";
+  return cleaned.startsWith("#") ? cleaned : "#" + cleaned;
+}
+
 function hasAdminPrivilege() {
   const email = (user?.email || data?.email || "").trim().toLowerCase();
   const listedAdmin = Boolean(email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(email));
@@ -2173,6 +2427,7 @@ function toggleAdminMode() {
   data.admin_mode_enabled = !data.admin_mode_enabled;
   syncAdminControlsUI();
   syncCommunityChannelUI();
+  renderImprovementIdeas();
   if (user) save();
 }
 
@@ -2198,6 +2453,82 @@ const CHAT_PALETTES = {
   amber: { box: "rgba(110, 74, 18, 0.24)", bubble: "rgba(138, 94, 24, 0.34)", mine: "rgba(194, 134, 34, 0.42)" },
   rose: { box: "rgba(108, 28, 46, 0.24)", bubble: "rgba(138, 36, 58, 0.34)", mine: "rgba(196, 54, 86, 0.42)" }
 };
+
+const COLOR_PALETTES = {
+  obsidian: { bg: "#080808", accent: "#f4f4f4", accentInk: "#080808", g1: "rgba(255,255,255,0.08)", g2: "rgba(210,210,210,0.055)", g3: "rgba(255,255,255,0.06)" },
+  violet: { bg: "#0a0712", accent: "#c084fc", accentInk: "#160726", g1: "rgba(147,51,234,0.18)", g2: "rgba(192,132,252,0.12)", g3: "rgba(126,34,206,0.14)" },
+  slate: { bg: "#070b12", accent: "#60a5fa", accentInk: "#061021", g1: "rgba(74,124,196,0.16)", g2: "rgba(45,85,145,0.12)", g3: "rgba(96,148,224,0.11)" },
+  forest: { bg: "#060d0a", accent: "#34d399", accentInk: "#051b12", g1: "rgba(46,138,98,0.16)", g2: "rgba(28,92,66,0.12)", g3: "rgba(68,168,122,0.1)" },
+  crimson: { bg: "#0d0708", accent: "#fb7185", accentInk: "#22050b", g1: "rgba(168,48,62,0.15)", g2: "rgba(110,32,42,0.11)", g3: "rgba(196,62,78,0.1)" },
+  amber: { bg: "#0d0a05", accent: "#fbbf24", accentInk: "#1c1303", g1: "rgba(245,158,11,0.16)", g2: "rgba(217,119,6,0.12)", g3: "rgba(251,191,36,0.1)" }
+};
+
+function hexToRgbTuple(hex) {
+  const clean = String(hex || "").replace("#", "").trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "244, 244, 244";
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+function getContrastingInk(hex) {
+  const clean = String(hex || "").replace("#", "").trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "#080808";
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.45 ? "#080808" : "#ffffff";
+}
+
+function syncPaletteActiveButtons(activeKey) {
+  document.querySelectorAll("#palettePresetGrid .palette-preset-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-palette-opt") === activeKey);
+  });
+}
+
+function applyColorPalettePreset(presetKey, shouldSave = false) {
+  const key = COLOR_PALETTES[presetKey] ? presetKey : "obsidian";
+  const p = COLOR_PALETTES[key];
+  document.body.setAttribute("data-theme", key);
+  document.documentElement.style.setProperty("--bg", p.bg);
+  document.documentElement.style.setProperty("--bg-grad-1", p.g1);
+  document.documentElement.style.setProperty("--bg-grad-2", p.g2);
+  document.documentElement.style.setProperty("--bg-grad-3", p.g3);
+  document.documentElement.style.setProperty("--accent", p.accent);
+  document.documentElement.style.setProperty("--accent-ink", p.accentInk);
+
+  data.theme = key;
+  data.custom_bg_color = p.bg;
+  data.custom_accent_color = p.accent;
+
+  if ($("customBgColorInput")) $("customBgColorInput").value = p.bg;
+  if ($("customAccentColorInput")) $("customAccentColorInput").value = p.accent;
+  syncPaletteActiveButtons(key);
+  if (shouldSave && user) save();
+}
+
+function applyCustomColorMix(bgHex, accentHex, shouldSave = false) {
+  const safeBg = /^#[0-9a-fA-F]{6}$/.test(String(bgHex || "")) ? bgHex : "#080808";
+  const safeAccent = /^#[0-9a-fA-F]{6}$/.test(String(accentHex || "")) ? accentHex : "#f4f4f4";
+  const rgb = hexToRgbTuple(safeAccent);
+  const ink = getContrastingInk(safeAccent);
+
+  document.body.setAttribute("data-theme", "custom");
+  document.documentElement.style.setProperty("--bg", safeBg);
+  document.documentElement.style.setProperty("--bg-grad-1", `rgba(${rgb}, 0.18)`);
+  document.documentElement.style.setProperty("--bg-grad-2", `rgba(${rgb}, 0.12)`);
+  document.documentElement.style.setProperty("--bg-grad-3", `rgba(${rgb}, 0.14)`);
+  document.documentElement.style.setProperty("--accent", safeAccent);
+  document.documentElement.style.setProperty("--accent-ink", ink);
+
+  data.theme = "custom";
+  data.custom_bg_color = safeBg;
+  data.custom_accent_color = safeAccent;
+  syncPaletteActiveButtons("custom");
+  if (shouldSave && user) save();
+}
 
 const RANK_CRESTS = {
   starter: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cStarter" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs><polygon points="24,5 41,34 7,34" fill="url(#cStarter)" stroke="#f8fafc" stroke-width="1.4"/><polygon points="24,13 32,29 16,29" fill="#0f172a" opacity="0.55"/></svg>`,
@@ -2270,9 +2601,13 @@ let data = {
   avatar_url: "",
   banner_url: "",
   banner_type: "",
+  rank_card_media_url: "",
+  rank_card_media_type: "",
   avatar_deco: "none",
   card_theme: "obsidian",
   theme: "obsidian",
+  custom_bg_color: "#080808",
+  custom_accent_color: "#f4f4f4",
   chat_color: "default",
   admin_mode_enabled: false
 };
@@ -2508,13 +2843,20 @@ function renderReactionButtonsHtml(scope, msgId, fallbackLikes = 0, fallbackDisl
 }
 
 /* Avatar + Profile Card Renderer */
-function decoratedAvatarHtml(avatarUrl, decoKey, sizeClass = "md") {
+function decoratedAvatarHtml(avatarUrl, decoKey, sizeClass = "md", presenceOnline = null) {
   const validDeco = ["none", "gold", "neon", "crimson", "emerald", "diamond"].includes(decoKey) ? decoKey : "none";
   const imgClass = sizeClass === "lg" ? "avatar big" : sizeClass === "sm" ? "avatar sm" : "avatar";
+  const dotHtml = presenceOnline === null
+    ? ""
+    : `<span class="discord-presence-dot ${presenceOnline ? "online" : ""}" aria-hidden="true"></span>`;
+
   return `
-    <span class="avatar-deco-wrap ${sizeClass}" data-deco="${esc(validDeco)}">
-      <img class="${imgClass}" src="${esc(avatarUrl || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
-      <span class="avatar-deco-ring" aria-hidden="true"></span>
+    <span class="discord-avatar-slot">
+      <span class="avatar-deco-wrap ${sizeClass}" data-deco="${esc(validDeco)}">
+        <img class="${imgClass}" src="${esc(avatarUrl || FALLBACK_AVATAR)}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
+        <span class="avatar-deco-ring" aria-hidden="true"></span>
+      </span>
+      ${dotHtml}
     </span>
   `;
 }
@@ -2526,6 +2868,15 @@ function profileBannerMediaHtml(bannerUrl, bannerType) {
     return `<video src="${esc(bannerUrl)}" autoplay loop muted playsinline></video>`;
   }
   return `<img src="${esc(bannerUrl)}" alt="Profile banner">`;
+}
+
+function rankCardMediaHtml(mediaUrl, mediaType) {
+  if (!mediaUrl) return "";
+  const isVideo = mediaType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl);
+  if (isVideo) {
+    return `<div class="rank-row-bg-media"><video src="${esc(mediaUrl)}" autoplay loop muted playsinline></video></div>`;
+  }
+  return `<div class="rank-row-bg-media"><img src="${esc(mediaUrl)}" alt=""></div>`;
 }
 
 function buildProfileCardHtml(profileObj, options = {}) {
@@ -2540,11 +2891,13 @@ function buildProfileCardHtml(profileObj, options = {}) {
 
   const actionHtml = options.actionHtml || "";
   const isMe = Boolean(options.isMe);
+  const bannerUrl = profileObj.banner_url || profileObj.rank_card_media_url || "";
+  const bannerType = profileObj.banner_url ? profileObj.banner_type : profileObj.rank_card_media_type;
 
   return `
     <div class="profile-showcase-card" data-card-theme="${esc(validCardTheme)}">
       <div class="profile-banner-box">
-        ${profileBannerMediaHtml(profileObj.banner_url, profileObj.banner_type)}
+        ${profileBannerMediaHtml(bannerUrl, bannerType)}
       </div>
       <div class="profile-card-body">
         <div class="profile-card-top-row">
@@ -2612,6 +2965,16 @@ function clearProfileBanner() {
   renderProfilePreview();
 }
 
+function clearRankCardMedia() {
+  data.rank_card_media_url = "";
+  data.rank_card_media_type = "";
+  if ($("rankCardMediaFile")) {
+    $("rankCardMediaFile").value = "";
+    syncFileName("rankCardMediaFile", "rankCardMediaName");
+  }
+  renderProfilePreview();
+}
+
 function renderProfilePreview() {
   const previewBox = $("profileLivePreviewCard");
   if (!previewBox) return;
@@ -2625,6 +2988,8 @@ function renderProfilePreview() {
     avatar_url: data.avatar_url || "",
     banner_url: data.banner_url || "",
     banner_type: data.banner_type || "",
+    rank_card_media_url: data.rank_card_media_url || "",
+    rank_card_media_type: data.rank_card_media_type || "",
     avatar_deco: data.avatar_deco || "none",
     card_theme: data.card_theme || "obsidian",
     xp: computeXp(completed.length),
@@ -2634,7 +2999,7 @@ function renderProfilePreview() {
   }, { isMe: true });
 }
 
-/* Improvement Ideas & Approval Rules */
+/* Improvement Ideas & Approval Rules + Delete Post */
 function requiredLikesForDislikes(dislikes) {
   const d = Math.max(0, Number(dislikes) || 0);
   if (d >= 100) return 1000;
@@ -2652,6 +3017,26 @@ function isIdeaApproved(idea) {
 
 function persistIdeas() {
   writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
+}
+
+function canDeleteIdea(idea) {
+  if (!user || !idea) return false;
+  if (isCurrentUserAdmin()) return true;
+  return Boolean(idea.author_id && idea.author_id === user.id);
+}
+
+function deleteImprovementIdea(ideaId) {
+  if (!user || !ideaId) return;
+  const target = improvementIdeas.find(item => item.id === ideaId);
+  if (!target || !canDeleteIdea(target)) {
+    alert("You can only delete your own post unless Admin mode is enabled.");
+    return;
+  }
+  if (!confirm("Delete this post?")) return;
+
+  improvementIdeas = improvementIdeas.filter(item => item.id !== ideaId);
+  persistIdeas();
+  renderImprovementIdeas();
 }
 
 function createImprovementIdea() {
@@ -2724,6 +3109,7 @@ function renderImprovementIdeas() {
     const approved = isIdeaApproved(idea);
     const myVote = user && idea.votes ? idea.votes[user.id] : null;
     const remaining = Math.max(0, needed - likes);
+    const allowDelete = canDeleteIdea(idea);
 
     return `
       <article class="idea-card ${approved ? "approved" : ""}">
@@ -2732,7 +3118,10 @@ function renderImprovementIdeas() {
             <b>${esc(idea.title)}</b>
             <span class="pro-pill" style="margin-left:6px">${esc(idea.category || "Improvement")}</span>
           </div>
-          <span class="${approved ? "status-approved" : "status-pending"}">${approved ? "APPROVED" : "NEEDS MORE LIKES"}</span>
+          <div class="inline" style="gap:6px">
+            <span class="${approved ? "status-approved" : "status-pending"}">${approved ? "APPROVED" : "NEEDS MORE LIKES"}</span>
+            ${allowDelete ? `<button type="button" class="danger" style="padding:5px 10px;font-size:11.5px;margin:0" onclick="deleteImprovementIdea('${esc(idea.id)}')">Delete Post</button>` : ""}
+          </div>
         </div>
 
         <p style="font-size:13.5px;color:#e2e2e2;white-space:pre-line">${esc(idea.description)}</p>
@@ -2755,11 +3144,11 @@ function renderImprovementIdeas() {
 }
 
 function applyTheme(themeName, shouldSave = false) {
-  const valid = ["obsidian", "slate", "forest", "crimson"].includes(themeName) ? themeName : "obsidian";
-  document.body.setAttribute("data-theme", valid);
-  if ($("themeSelect")) $("themeSelect").value = valid;
-  data.theme = valid;
-  if (shouldSave && user) save();
+  if (themeName === "custom") {
+    applyCustomColorMix(data.custom_bg_color || "#080808", data.custom_accent_color || "#f4f4f4", shouldSave);
+    return;
+  }
+  applyColorPalettePreset(themeName || "obsidian", shouldSave);
 }
 
 function setChatBoxColor(colorKey, shouldSave = false) {
@@ -3040,6 +3429,8 @@ async function loadMembersDirectory() {
       avatar_url: raw.avatar_url || "",
       banner_url: raw.banner_url || "",
       banner_type: raw.banner_type || "",
+      rank_card_media_url: raw.rank_card_media_url || raw.banner_url || "",
+      rank_card_media_type: raw.rank_card_media_type || raw.banner_type || "",
       avatar_deco: raw.avatar_deco || "none",
       card_theme: raw.card_theme || "obsidian",
       xp: computeXp(todayDone.length),
@@ -3084,6 +3475,8 @@ async function openMemberProfile(targetUserId) {
         avatar_url: raw.avatar_url || "",
         banner_url: raw.banner_url || "",
         banner_type: raw.banner_type || "",
+        rank_card_media_url: raw.rank_card_media_url || raw.banner_url || "",
+        rank_card_media_type: raw.rank_card_media_type || raw.banner_type || "",
         avatar_deco: raw.avatar_deco || "none",
         card_theme: raw.card_theme || "obsidian",
         xp: computeXp(todayDone.length),
@@ -3496,7 +3889,7 @@ async function sendFriendMessage() {
   }
 }
 
-/* Groups + Invite Friends + Group Chat */
+/* Groups + Group Tag + Invite Friends + Group Chat */
 function getMemberNameById(uid) {
   if (!uid) return "Member";
   if (user && uid === user.id) return data.name || user.email?.split("@")[0] || "You";
@@ -3541,6 +3934,7 @@ function setupGroupRealtimeChannel() {
 async function createGroup() {
   if (!user) return;
   const name = $("groupNameInput").value.trim();
+  const tag = normalizeGroupTag($("groupTagInput")?.value || "");
   const goal = $("groupGoalInput").value.trim() || "Consistency";
   const description = $("groupDescInput").value.trim();
   if (!name) {
@@ -3554,6 +3948,7 @@ async function createGroup() {
     owner_id: user.id,
     creator_name: creatorLabel,
     name,
+    tag,
     goal,
     description,
     members: [user.id],
@@ -3570,6 +3965,7 @@ async function createGroup() {
     owner_id: groupItem.owner_id,
     creator_name: groupItem.creator_name,
     name: groupItem.name,
+    tag: groupItem.tag,
     goal: groupItem.goal,
     description: groupItem.description,
     members: groupItem.members,
@@ -3581,6 +3977,7 @@ async function createGroup() {
   }
 
   $("groupNameInput").value = "";
+  if ($("groupTagInput")) $("groupTagInput").value = "";
   $("groupGoalInput").value = "";
   $("groupDescInput").value = "";
   renderGroups(localGroups);
@@ -3604,6 +4001,7 @@ async function loadGroups() {
       mergedMap.set(r.id, {
         ...localMatch,
         ...r,
+        tag: r.tag || localMatch?.tag || "",
         members: [...new Set([...dbMembers, ...extraMembers])],
         member_names: { ...(localMatch?.member_names || {}) }
       });
@@ -3673,6 +4071,15 @@ function renderActiveGroupDetails() {
   if (!grp) return;
 
   if ($("activeGroupTitle")) $("activeGroupTitle").textContent = grp.name;
+  const tagBadge = $("activeGroupTagBadge");
+  if (tagBadge) {
+    if (grp.tag) {
+      tagBadge.textContent = grp.tag;
+      tagBadge.classList.remove("hidden");
+    } else {
+      tagBadge.classList.add("hidden");
+    }
+  }
   if ($("activeGroupMeta")) {
     $("activeGroupMeta").textContent = `Focus: ${grp.goal || "Consistency"} · Created by ${grp.creator_name || "Member"}`;
   }
@@ -3872,7 +4279,10 @@ function renderGroups(list) {
     return `
       <article class="group-card ${isSelected ? "selected" : ""}" style="cursor:pointer" onclick="openGroupWorkspace('${esc(g.id)}')">
         <div class="verdict-head">
-          <b>${esc(g.name)}</b>
+          <div class="inline" style="gap:6px">
+            <b>${esc(g.name)}</b>
+            ${g.tag ? `<span class="group-tag-badge">${esc(g.tag)}</span>` : ""}
+          </div>
           <span class="pro-pill">${esc(g.goal || "GROUP")}</span>
         </div>
         <p class="muted">${esc(g.description || "Focused daily training group.")}</p>
@@ -4020,6 +4430,8 @@ async function loadLeaderboard() {
       avatar_url: row.avatar_url || dirMember?.avatar_url || "",
       avatar_deco: row.avatar_deco || dirMember?.avatar_deco || "none",
       custom_status: dirMember?.custom_status || "",
+      rank_card_media_url: dirMember?.rank_card_media_url || dirMember?.banner_url || "",
+      rank_card_media_type: dirMember?.rank_card_media_type || dirMember?.banner_type || "",
       xp,
       completedToday,
       totalHabits: habits.length,
@@ -4052,18 +4464,24 @@ async function loadLeaderboard() {
   listEl.innerHTML = ranked.map((m, idx) => {
     const isMe = user && m.user_id === user.id;
     const streakLabel = m.streakBroken ? "Streak Broken" : `${m.currentStreak}d Streak`;
+    const isOnline = !m.streakBroken && m.completedToday > 0;
     return `
       <div class="rank-row ${isMe ? "is-me" : ""}" style="cursor:pointer" onclick="openMemberProfile('${esc(m.user_id)}')">
+        ${rankCardMediaHtml(m.rank_card_media_url, m.rank_card_media_type)}
         <div class="rank-row-left">
           <span class="rank-pos ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
-          ${decoratedAvatarHtml(m.avatar_url, m.avatar_deco, "sm")}
+          ${decoratedAvatarHtml(m.avatar_url, m.avatar_deco, "md", isOnline)}
           <div class="rank-user-meta">
-            <div class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted">(You)</span>' : ""}</div>
-            <div class="muted">Grind: ${m.grindDays}/90d · ${streakLabel} · Today XP: +${formatXp(m.xp)}</div>
+            <div class="rank-user-name-line">
+              <span class="rank-user-name">${esc(m.name)} ${isMe ? '<span class="muted" style="font-size:12px">(You)</span>' : ""}</span>
+              <span class="rank-chip" style="padding:3px 9px;gap:5px">${crestHtml(m.rankInfo.crest)}<span>${esc(m.rankInfo.name)}</span></span>
+              ${m.custom_status ? `<span class="discord-tag-pill">${esc(m.custom_status)}</span>` : ""}
+            </div>
+            <div class="muted" style="margin-top:3px">Grind: ${m.grindDays}/90d · ${streakLabel} · Today XP: +${formatXp(m.xp)}</div>
           </div>
         </div>
         <div class="rank-row-right">
-          <span class="rank-chip">${crestHtml(m.rankInfo.crest)}<span>${esc(m.rankInfo.name)}</span></span>
+          <button type="button" class="secondary" style="padding:6px 11px;font-size:12px;margin:0" onclick="event.stopPropagation();openMemberProfile('${esc(m.user_id)}')">View Card</button>
         </div>
       </div>
     `;
@@ -4317,8 +4735,10 @@ function renderProfile() {
   if ($("displayName")) $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   if ($("bio")) $("bio").value = data.bio || "";
-  if ($("themeSelect")) $("themeSelect").value = data.theme || "obsidian";
   if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme || "obsidian";
+  if ($("customBgColorInput")) $("customBgColorInput").value = data.custom_bg_color || "#080808";
+  if ($("customAccentColorInput")) $("customAccentColorInput").value = data.custom_accent_color || "#f4f4f4";
+  syncPaletteActiveButtons(data.theme || "obsidian");
   setAvatarDeco(data.avatar_deco || "none");
   $("profileEmail").textContent = user?.email || "";
   renderProfilePreview();
@@ -4360,6 +4780,24 @@ async function saveProfile() {
       data.banner_type = bType;
     }
 
+    const rankCardFile = $("rankCardMediaFile")?.files?.[0];
+    if (rankCardFile) {
+      if (rankCardFile.size > 30 * 1024 * 1024) throw Error("Rank card media limit: 30 MB.");
+      const allowedMedia = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
+      if (!allowedMedia.includes(rankCardFile.type)) {
+        throw Error("Rank card media formats: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.");
+      }
+      const rType = rankCardFile.type.startsWith("video/") ? "video" : "image";
+      const rPath = user.id + "/rankcard-" + Date.now() + "." + fileExt(rankCardFile);
+      const { error: rErr } = await db.storage.from("community-media").upload(rPath, rankCardFile, {
+        upsert: true,
+        contentType: rankCardFile.type
+      });
+      if (rErr) throw rErr;
+      data.rank_card_media_url = db.storage.from("community-media").getPublicUrl(rPath).data.publicUrl;
+      data.rank_card_media_type = rType;
+    }
+
     if ($("avatarFile")) {
       $("avatarFile").value = "";
       syncFileName("avatarFile", "avatarFileName");
@@ -4368,20 +4806,22 @@ async function saveProfile() {
       $("bannerFile").value = "";
       syncFileName("bannerFile", "bannerFileName");
     }
+    if ($("rankCardMediaFile")) {
+      $("rankCardMediaFile").value = "";
+      syncFileName("rankCardMediaFile", "rankCardMediaName");
+    }
 
     data.name = $("displayName").value.trim();
-    data.custom_status = ($("customStatusInput")?.value || "").trim();
+    data.custom_status = $("customStatusInput").value.trim();
     data.bio = $("bio").value.trim();
     data.card_theme = $("profileCardThemeSelect")?.value || data.card_theme || "obsidian";
-    data.theme = $("themeSelect")?.value || data.theme || "obsidian";
-    applyTheme(data.theme, false);
+
     await save();
-    await loadMembersDirectory();
-    renderProfile();
     $("homeName").textContent = data.name || "G";
-    alert("Profile saved.");
-  } catch (error) {
-    alert("Could not save profile: " + error.message);
+    renderProfilePreview();
+    alert("Profile & colors saved.");
+  } catch (err) {
+    alert("Profile save failed: " + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -4389,30 +4829,36 @@ async function saveProfile() {
 
 async function uploadMedia(file) {
   if (!file) return { url: null, type: null };
-  if (file.size > 50 * 1024 * 1024) throw Error("Media size limit: 50 MB.");
-  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
-  if (!allowed.includes(file.type)) throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.");
+  if (file.size > 50 * 1024 * 1024) throw Error("File size limit: 50 MB.");
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "video/mp4",
+    "video/webm",
+    "video/quicktime"
+  ];
+  if (!allowed.includes(file.type)) {
+    throw Error("Supported formats: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV.");
+  }
+
   const type = file.type.startsWith("video/") ? "video" : "image";
-  const path = user.id + "/feed-" + Date.now() + "." + fileExt(file);
-  const { error } = await db.storage.from("community-media").upload(path, file, { contentType: file.type });
+  const path = user.id + "/" + Date.now() + "." + fileExt(file);
+  const { error } = await db.storage.from("community-media").upload(path, file, {
+    contentType: file.type
+  });
   if (error) throw error;
-  return {
-    url: db.storage.from("community-media").getPublicUrl(path).data.publicUrl,
-    type
-  };
+
+  const url = db.storage.from("community-media").getPublicUrl(path).data.publicUrl;
+  return { url, type };
 }
 
-function renderMediaAttachment(m) {
-  if (!m.image_url) return "";
-  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(m.image_url);
-  if (isVideo) return `<video class="media" src="${esc(m.image_url)}" controls playsinline preload="metadata"></video>`;
-  return `<img class="media" src="${esc(m.image_url)}" alt="Shared media">`;
-}
-
-function switchCommunityChannel(channelName) {
-  activeCommunityChannel = channelName === "admin" ? "admin" : "general";
+function switchCommunityChannel(channel) {
+  activeCommunityChannel = channel === "admin" ? "admin" : "general";
   syncCommunityChannelUI();
-  renderCommunityMessagesList(cachedCommunityRows);
+  loadMessages();
 }
 
 function syncCommunityChannelUI() {
@@ -4420,24 +4866,22 @@ function syncCommunityChannelUI() {
   if ($("tabChannelGeneral")) $("tabChannelGeneral").classList.toggle("active", !isAdminZone);
   if ($("tabChannelAdmin")) $("tabChannelAdmin").classList.toggle("active", isAdminZone);
 
-  const canPost = !isAdminZone || isCurrentUserAdmin();
-  if ($("communityComposerWrap")) $("communityComposerWrap").classList.toggle("hidden", !canPost);
-  if ($("adminOnlyComposerNote")) $("adminOnlyComposerNote").classList.toggle("hidden", canPost);
+  const canPostHere = !isAdminZone || isCurrentUserAdmin();
+  if ($("communityComposerWrap")) $("communityComposerWrap").classList.toggle("hidden", !canPostHere);
+  if ($("adminOnlyComposerNote")) $("adminOnlyComposerNote").classList.toggle("hidden", canPostHere);
   if ($("messageText")) {
     $("messageText").placeholder = isAdminZone
-      ? "Post an official admin announcement..."
+      ? "Post an official Admin announcement..."
       : "Write a message or post...";
   }
 }
 
-function isAdminMessage(m) {
-  const rawText = String(m.content ?? m.message ?? "");
-  return Boolean(m.is_admin || m.channel === "admin" || rawText.startsWith("[ADMIN] "));
-}
-
-function cleanMessageBody(m) {
-  const rawText = String(m.content ?? m.message ?? "");
-  return rawText.startsWith("[ADMIN] ") ? rawText.slice(8) : rawText;
+function renderCommunityMediaAttachment(m) {
+  const url = m.media_url || m.image_url || "";
+  if (!url) return "";
+  const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  if (isVideo) return `<video class="media" src="${esc(url)}" controls playsinline preload="metadata"></video>`;
+  return `<img class="media" src="${esc(url)}" alt="Shared media">`;
 }
 
 function renderCommunityMessagesList(rows) {
@@ -4445,141 +4889,138 @@ function renderCommunityMessagesList(rows) {
   if (!el) return;
 
   const filtered = (rows || []).filter(m => {
-    const adminMsg = isAdminMessage(m);
-    return activeCommunityChannel === "admin" ? adminMsg : !adminMsg;
+    const ch = m.channel === "admin" ? "admin" : "general";
+    return ch === activeCommunityChannel;
   });
 
   el.innerHTML = filtered.map(m => {
-    const bodyText = cleanMessageBody(m);
-    const adminMsg = isAdminMessage(m);
+    const isAdminPost = Boolean(m.is_admin || m.channel === "admin");
     return `
-      <div class="msg ${m.user_id === user.id ? "mine" : ""} ${adminMsg ? "admin-msg-card" : ""}">
-        <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
-        ${adminMsg ? '<span class="admin-badge">ADMIN</span>' : ""}
-        <div>${esc(bodyText)}</div>
-        ${renderMediaAttachment(m)}
+      <div class="msg ${m.user_id === user.id ? "mine" : ""} ${isAdminPost ? "admin-msg-card" : ""}">
+        <div>
+          <b class="member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.display_name || "Member")}</b>
+          ${isAdminPost ? `<span class="admin-badge">ADMIN</span>` : ""}
+        </div>
+        <div>${esc(m.content || "")}</div>
+        ${renderCommunityMediaAttachment(m)}
         ${renderReactionButtonsHtml("community", m.id, m.likes || 0, m.dislikes || 0)}
         <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
-        ${m.user_id === user.id
-          ? `<button class="danger" onclick="deleteMessage('${esc(m.id)}')"><span class="btn-content">${iconHtml("trash", "ico-sm")}<span>Delete</span></span></button>`
-          : ""}
       </div>
     `;
-  }).join("") || (activeCommunityChannel === "admin" ? "<p class='muted'>No admin announcements yet.</p>" : "<p class='muted'>No messages yet.</p>");
-
+  }).join("") || "<p class='muted'>No messages in this channel yet.</p>";
   el.scrollTop = el.scrollHeight;
 }
 
 async function sendMessage() {
+  if (!user) return;
+  if (activeCommunityChannel === "admin" && !isCurrentUserAdmin()) {
+    alert("Only admins can post in the Admin Zone.");
+    return;
+  }
+
+  const text = $("messageText").value.trim();
+  const file = $("chatMedia").files[0];
+  if (!text && !file) return;
+
+  const sendBtn = $("sendCommunityMsgBtn");
+  if (sendBtn) sendBtn.disabled = true;
+  $("chatStatus").textContent = file ? "Uploading media..." : "Sending...";
+
   try {
-    const isAdminZone = activeCommunityChannel === "admin";
-    if (isAdminZone && !isCurrentUserAdmin()) {
-      alert("Only admin accounts can post in the Admin Zone.");
-      return;
-    }
-
-    const text = $("messageText").value.trim();
-    const file = $("chatMedia").files[0];
-    if (!text && !file) return;
     const media = await uploadMedia(file);
-    const baseText = text || (media.type === "video" ? "[Video]" : media.url ? "[Image]" : "");
-    const storedText = isAdminZone ? `[ADMIN] ${baseText}` : baseText;
+    const fallbackText = text || (media.type === "video" ? "[Video]" : "[Photo]");
+    const isAdminPost = activeCommunityChannel === "admin" || isCurrentUserAdmin();
 
-    const localItem = {
-      id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    const msgPayload = {
+      id: "cmsg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       user_id: user.id,
       display_name: data.name || user.email.split("@")[0],
-      content: storedText,
-      message: storedText,
-      image_url: media.url,
+      content: fallbackText,
+      media_url: media.url,
+      media_type: media.type,
+      channel: activeCommunityChannel,
+      is_admin: isAdminPost,
       created_at: new Date().toISOString()
     };
 
-    const { error } = await db.from("community_messages").insert({
-      user_id: user.id,
-      display_name: localItem.display_name,
-      content: storedText,
-      message: storedText,
-      image_url: media.url
-    });
-
+    const { error } = await db.from("messages").insert(msgPayload);
     if (error) {
-      localCommunityMessages = [...localCommunityMessages, localItem];
+      localCommunityMessages.push(msgPayload);
       writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
     }
 
     $("messageText").value = "";
     $("chatMedia").value = "";
     syncFileName("chatMedia", "chatMediaName");
+    $("chatStatus").textContent = "";
     await loadMessages();
-  } catch (error) {
-    alert("Message failed: " + error.message);
+  } catch (err) {
+    $("chatStatus").textContent = "";
+    alert("Send failed: " + err.message);
+  } finally {
+    if (sendBtn) sendBtn.disabled = false;
   }
 }
 
 async function loadMessages() {
-  $("chatStatus").textContent = "Loading...";
+  if ($("chatStatus")) $("chatStatus").textContent = "Loading...";
   const { data: rows, error } = await db
-    .from("community_messages")
+    .from("messages")
     .select("*")
     .order("created_at", { ascending: true })
-    .limit(100);
+    .limit(120);
+
+  if ($("chatStatus")) $("chatStatus").textContent = "";
 
   if (error) {
-    $("chatStatus").textContent = "";
     cachedCommunityRows = localCommunityMessages;
     renderCommunityMessagesList(cachedCommunityRows);
     return;
   }
-  $("chatStatus").textContent = "";
 
-  const merged = new Map();
-  (localCommunityMessages || []).forEach(m => merged.set(m.id, m));
-  (rows || []).forEach(r => merged.set(r.id, r));
-  cachedCommunityRows = Array.from(merged.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const mergedMap = new Map();
+  localCommunityMessages.forEach(m => mergedMap.set(m.id, m));
+  (rows || []).forEach(r => mergedMap.set(r.id, r));
+  cachedCommunityRows = Array.from(mergedMap.values()).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   renderCommunityMessagesList(cachedCommunityRows);
 }
 
-async function deleteMessage(id) {
-  if (!confirm("Delete this message?")) return;
-  localCommunityMessages = (localCommunityMessages || []).filter(m => m.id !== id);
-  writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
-  const { error } = await db.from("community_messages").delete().eq("id", id);
-  if (error) console.warn(error.message);
-  await loadMessages();
-}
-
-hydrateIcons(document);
-syncProVisibility();
-syncAdminControlsUI();
-setActiveNav("home");
-renderExercises();
-renderFoodAdvice();
-renderGymCourses(localCourses);
-renderGroups(localGroups);
-renderImprovementIdeas();
-
-db.auth.onAuthStateChange(async (_, session) => {
+db.auth.onAuthStateChange(async (_event, session) => {
   user = session?.user || null;
-
-  $("auth").classList.toggle("hidden", !!user);
-  $("app").classList.toggle("hidden", !user);
-
   if (user) {
-    data.email = user.email || data.email || "";
-    syncAdminControlsUI();
-    setActiveNav("home");
+    $("auth").classList.add("hidden");
+    $("app").classList.remove("hidden");
     await loadData();
+    await page("home");
   } else {
-    if (dmRealtimeChannel) { db.removeChannel(dmRealtimeChannel); dmRealtimeChannel = null; }
-    if (groupRealtimeChannel) { db.removeChannel(groupRealtimeChannel); groupRealtimeChannel = null; }
-    if (typingChannel) { db.removeChannel(typingChannel); typingChannel = null; }
     mySubscription = null;
+    selectedFriendId = null;
+    if (dmRealtimeChannel) {
+      db.removeChannel(dmRealtimeChannel);
+      dmRealtimeChannel = null;
+    }
+    if (groupRealtimeChannel) {
+      db.removeChannel(groupRealtimeChannel);
+      groupRealtimeChannel = null;
+    }
+    if (typingChannel) {
+      db.removeChannel(typingChannel);
+      typingChannel = null;
+    }
+    applyTheme("obsidian", false);
+    setChatBoxColor("default", false);
     syncProVisibility();
-    syncAdminControlsUI();
+    $("app").classList.add("hidden");
+    $("auth").classList.remove("hidden");
   }
 });
-</script>
 
+hydrateIcons();
+renderExercises();
+renderFoodAdvice();
+renderImprovementIdeas();
+selectPlan("$1/month", 1);
+renderMySubscription();
+</script>
 </body>
 </html>
