@@ -2035,10 +2035,10 @@ input:focus, textarea:focus, select:focus {
       <button data-nav="ideas" onclick="page('ideas')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Suggestions</span></span><span class="free-pill">VOTE</span></button>
       <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span></button>
 
-      <div class="side-group-label">Premium</div>
+      <div class="side-group-label">Community &amp; Premium</div>
+      <button data-nav="community" onclick="page('community')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Community Chat</span></span><span class="free-pill">LIVE</span></button>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
       <button data-nav="courses" onclick="page('courses')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Digital Products</span></span><span class="pro-pill">$3</span></button>
-      <button class="pro-only-nav hidden" data-nav="community" onclick="page('community')"><span class="nav-left"><span class="ico" data-icon="chat"></span><span>Community Chat</span></span><span class="pro-pill">PRO</span></button>
       <button class="pro-only-nav hidden" data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">PRO</span></button>
       <button class="pro-only-nav hidden" data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
     </nav>
@@ -2637,9 +2637,9 @@ input:focus, textarea:focus, select:focus {
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="chat"></span></span>
           <h1>Community Chat</h1>
-          <span class="pro-pill">PREMIUM</span>
+          <span class="free-pill">LIVE</span>
         </div>
-        <p class="muted">Chat with PRO members, reply directly to messages, and report rule violations.</p>
+        <p class="muted">Live messages synced directly with <code>public.community_messages</code>.</p>
 
         <div class="community-rules-card">
           <div class="verdict-head" style="margin-bottom:4px">
@@ -2799,7 +2799,8 @@ input:focus, textarea:focus, select:focus {
 
 <script>
 const SUPABASE_URL = "https://jpusplueirbglxzjrldp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_lpnwEbHtHKu14He5smdI-Q_CLdPrmot";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpwdXNwbHVlaXJiZ2x4empybGRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NjU4ODksImV4cCI6MjExMTA0MTg4OX0.--UmJkSC4CHb8fCyT7vxNBLfEzuTnyCKsA_LICbnvpw";
+const COMMUNITY_TABLE = "community_messages";
 
 const OWNER_NOTIFY_EMAIL = "thanhxuan1963ct@gmail.com";
 const ADMIN_HANDLE = "mr giibye";
@@ -2861,6 +2862,14 @@ const esc = s => String(s || "").replace(/[&<>"']/g, c => ({
   '"': "&quot;",
   "'": "&#39;"
 }[c]));
+
+function getMsgText(m) {
+  return String(m?.message ?? m?.content ?? m?.text ?? m?.body ?? "").trim();
+}
+
+function getMsgAuthor(m) {
+  return String(m?.display_name ?? m?.author ?? m?.sender_name ?? "Member").trim() || "Member";
+}
 
 function readStorageJson(key, fallback) {
   try {
@@ -3312,7 +3321,6 @@ function wrap3dStage(uid, innerSvg) {
         </linearGradient>
       </defs>
 
-      <!-- 3D Isometric Gym Floor Plane -->
       <polygon points="140,86 266,118 140,148 14,118" fill="url(#floor_${uid})" stroke="rgba(148,163,184,0.32)" stroke-width="1.2"/>
       <line x1="77" y1="102" x2="203" y2="133" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>
       <line x1="203" y1="102" x2="77" y2="133" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>
@@ -3328,22 +3336,15 @@ const EXERCISE_DIAGRAMS = {
   push: wrap3dStage("push", `
     <ellipse cx="140" cy="122" rx="74" ry="11" fill="rgba(0,0,0,0.65)" class="anim3d-shadow"/>
     <g class="anim3d-push">
-      <!-- Far Arm -->
       <path d="M180 76 L186 108" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
-      <!-- Legs 3D Capsule -->
       <path d="M66 105 L124 88" stroke="url(#limb_push)" stroke-width="12" stroke-linecap="round"/>
-      <!-- Torso 3D Volume -->
       <path d="M122 88 L184 72" stroke="url(#torso_push)" stroke-width="18" stroke-linecap="round"/>
-      <!-- Near Arm -->
       <path d="M174 79 L168 96 L176 116" fill="none" stroke="url(#limb_push)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- 3D Sphere Head -->
       <circle cx="203" cy="64" r="11" fill="url(#head_push)" stroke="#e2e8f0" stroke-width="1"/>
-      <!-- 3D Motion Vector -->
       <path d="M226 58 L226 84 M220 77 L226 85 L232 77" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   `),
   decline: wrap3dStage("dec", `
-    <!-- 3D Isometric Plyo Box -->
     <polygon points="44,82 78,73 102,82 68,91" fill="url(#benchTop_dec)" stroke="#94a3b8" stroke-width="1"/>
     <polygon points="44,82 68,91 68,116 44,107" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
     <polygon points="68,91 102,82 102,107 68,116" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
@@ -3358,7 +3359,6 @@ const EXERCISE_DIAGRAMS = {
   `),
   diamond: wrap3dStage("dia", `
     <ellipse cx="140" cy="122" rx="72" ry="11" fill="rgba(0,0,0,0.65)" class="anim3d-shadow"/>
-    <!-- Diamond Hand Marker -->
     <polygon points="174,112 183,116 174,120 165,116" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
     <g class="anim3d-push">
       <path d="M68 105 L126 88" stroke="url(#limb_dia)" stroke-width="11" stroke-linecap="round"/>
@@ -3370,11 +3370,8 @@ const EXERCISE_DIAGRAMS = {
   pike: wrap3dStage("pike", `
     <ellipse cx="140" cy="122" rx="64" ry="10" fill="rgba(0,0,0,0.65)" class="anim3d-shadow"/>
     <g class="anim3d-pike">
-      <!-- Legs angled up to high hips -->
       <path d="M84 114 L124 54" stroke="url(#limb_pike)" stroke-width="11" stroke-linecap="round"/>
-      <!-- Torso angled down -->
       <path d="M124 54 L164 84" stroke="url(#torso_pike)" stroke-width="17" stroke-linecap="round"/>
-      <!-- Arms pressing -->
       <path d="M162 84 L178 115" stroke="url(#limb_pike)" stroke-width="9" stroke-linecap="round"/>
       <circle cx="174" cy="96" r="10" fill="url(#head_pike)"/>
       <path d="M198 78 L206 102 M199 98 L206 103 L210 95" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
@@ -3382,12 +3379,9 @@ const EXERCISE_DIAGRAMS = {
   `),
   row: wrap3dStage("row", `
     <ellipse cx="136" cy="122" rx="56" ry="10" fill="rgba(0,0,0,0.65)"/>
-    <!-- Legs -->
     <path d="M104 118 L112 82 L134 118" fill="none" stroke="url(#limb_row)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Hinged Torso -->
     <path d="M112 82 L168 62" stroke="url(#torso_row)" stroke-width="18" stroke-linecap="round"/>
     <circle cx="186" cy="54" r="10.5" fill="url(#head_row)"/>
-    <!-- Animated Pulling Arm + 3D Dumbbell -->
     <g class="anim3d-row">
       <path d="M162 66 L154 96" stroke="url(#limb_row)" stroke-width="9" stroke-linecap="round"/>
       <rect x="142" y="93" width="24" height="8" rx="4" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
@@ -3395,7 +3389,6 @@ const EXERCISE_DIAGRAMS = {
     </g>
   `),
   pullup: wrap3dStage("pull", `
-    <!-- 3D Pull-up Rig Frame -->
     <path d="M84 122 L84 22 L196 14 L196 114" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     <line x1="80" y1="22" x2="200" y2="14" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
     <ellipse cx="140" cy="122" rx="44" ry="8" fill="rgba(0,0,0,0.6)"/>
@@ -3419,16 +3412,12 @@ const EXERCISE_DIAGRAMS = {
   `),
   squat: wrap3dStage("sq", `
     <ellipse cx="138" cy="122" rx="48" ry="10" fill="rgba(0,0,0,0.65)" class="anim3d-shadow"/>
-    <!-- Fixed Feet -->
     <ellipse cx="126" cy="119" rx="10" ry="4" fill="#94a3b8"/>
     <ellipse cx="152" cy="121" rx="10" ry="4" fill="#cbd5e1"/>
     <g class="anim3d-squat">
-      <!-- Legs Hinged -->
       <path d="M126 118 L144 86 L116 68" fill="none" stroke="#64748b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M152 120 L168 88 L124 70" fill="none" stroke="url(#limb_sq)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- Upright Torso -->
       <path d="M120 70 L136 36" stroke="url(#torso_sq)" stroke-width="18" stroke-linecap="round"/>
-      <!-- Counterbalance Arms -->
       <path d="M134 42 L172 48" stroke="url(#limb_sq)" stroke-width="8.5" stroke-linecap="round"/>
       <circle cx="140" cy="21" r="10.5" fill="url(#head_sq)"/>
       <path d="M88 46 L88 74 M82 67 L88 75 L94 67" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
@@ -3437,18 +3426,14 @@ const EXERCISE_DIAGRAMS = {
   lunge: wrap3dStage("lng", `
     <ellipse cx="140" cy="122" rx="64" ry="10" fill="rgba(0,0,0,0.65)"/>
     <g class="anim3d-squat">
-      <!-- Rear Leg -->
       <path d="M84 116 L104 94 L132 74" fill="none" stroke="#64748b" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- Front Leg -->
       <path d="M132 74 L172 82 L174 119" fill="none" stroke="url(#limb_lng)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- Tall Torso -->
       <path d="M132 74 L134 36" stroke="url(#torso_lng)" stroke-width="18" stroke-linecap="round"/>
       <circle cx="135" cy="21" r="10.5" fill="url(#head_lng)"/>
     </g>
   `),
   bridge: wrap3dStage("brg", `
     <ellipse cx="140" cy="122" rx="76" ry="10" fill="rgba(0,0,0,0.65)"/>
-    <!-- Shoulders & Feet Anchor -->
     <circle cx="84" cy="108" r="10" fill="url(#head_brg)"/>
     <path d="M188 118 L172 86" stroke="url(#limb_brg)" stroke-width="11.5" stroke-linecap="round"/>
     <g class="anim3d-bridge">
@@ -3459,37 +3444,28 @@ const EXERCISE_DIAGRAMS = {
   plank: wrap3dStage("plk", `
     <ellipse cx="140" cy="122" rx="76" ry="11" fill="rgba(0,0,0,0.65)" class="anim3d-shadow"/>
     <g class="anim3d-core">
-      <!-- Legs -->
       <path d="M64 112 L124 94" stroke="url(#limb_plk)" stroke-width="11.5" stroke-linecap="round"/>
-      <!-- Straight Rigid Torso -->
       <path d="M124 94 L184 78" stroke="url(#torso_plk)" stroke-width="18" stroke-linecap="round"/>
-      <!-- Forearm Support on Floor -->
       <path d="M180 82 L176 112 L198 115" fill="none" stroke="url(#limb_plk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="204" cy="72" r="10.5" fill="url(#head_plk)"/>
-      <!-- Core Brace Ring -->
       <ellipse cx="152" cy="86" rx="14" ry="8" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
     </g>
   `),
   deadbug: wrap3dStage("dbg", `
     <ellipse cx="140" cy="122" rx="74" ry="10" fill="rgba(0,0,0,0.65)"/>
-    <!-- Supine Torso -->
     <path d="M96 110 L166 110" stroke="url(#torso_dbg)" stroke-width="18" stroke-linecap="round"/>
     <circle cx="80" cy="108" r="10" fill="url(#head_dbg)"/>
-    <!-- Static Opposite Limbs -->
     <path d="M108 106 L108 72" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
     <path d="M162 108 L162 82 L188 82" fill="none" stroke="#64748b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Animated Extending Leg -->
     <g class="anim3d-deadbug">
       <path d="M162 108 L206 96" stroke="url(#limb_dbg)" stroke-width="11" stroke-linecap="round"/>
     </g>
   `),
   ohp: wrap3dStage("ohp", `
     <ellipse cx="140" cy="122" rx="44" ry="9" fill="rgba(0,0,0,0.65)"/>
-    <!-- Standing Legs & Torso -->
     <path d="M132 119 L134 84 M148 119 L146 84" stroke="url(#limb_ohp)" stroke-width="11" stroke-linecap="round"/>
     <path d="M140 84 L140 46" stroke="url(#torso_ohp)" stroke-width="19" stroke-linecap="round"/>
     <circle cx="140" cy="31" r="10.5" fill="url(#head_ohp)"/>
-    <!-- Animated Barbell + Arms -->
     <g class="anim3d-press">
       <path d="M124 52 L114 34 M156 52 L166 34" stroke="url(#limb_ohp)" stroke-width="8.5" stroke-linecap="round"/>
       <line x1="94" y1="32" x2="186" y2="32" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
@@ -3516,9 +3492,7 @@ const EXERCISE_DIAGRAMS = {
     <path d="M130 119 L132 86 M144 119 L142 86" stroke="url(#limb_crl)" stroke-width="11" stroke-linecap="round"/>
     <path d="M136 86 L138 48" stroke="url(#torso_crl)" stroke-width="19" stroke-linecap="round"/>
     <circle cx="140" cy="32" r="10.5" fill="url(#head_crl)"/>
-    <!-- Fixed Upper Arm -->
     <path d="M134 54 L132 82" stroke="url(#limb_crl)" stroke-width="9" stroke-linecap="round"/>
-    <!-- Animated Curling Forearm + Dumbbell -->
     <g class="anim3d-curl">
       <path d="M132 82 L162 84" stroke="url(#limb_crl)" stroke-width="8.5" stroke-linecap="round"/>
       <circle cx="166" cy="84" r="6" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
@@ -3579,7 +3553,7 @@ const ICONS = {
   flag: `<svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`
 };
 
-const PRO_PAGES = ["community", "exercises", "advice"];
+const PRO_PAGES = ["exercises", "advice"];
 
 function hasActivePro() { return mySubscription?.status === "active"; }
 
@@ -3708,7 +3682,6 @@ async function pollActivityNotifications() {
   const sinceIso = localStorage.getItem(LOCAL_NOTIF_SYNC_TS_KEY) || fallbackSince;
   let newestIso = sinceIso;
 
-  // 1. Check incoming Direct Messages (especially from Admin)
   const { data: dmRows } = await db
     .from("direct_messages")
     .select("*")
@@ -3733,9 +3706,8 @@ async function pollActivityNotifications() {
     });
   });
 
-  // 2. Check Community Chat messages (alert everyone when Admin posts)
   const { data: commRows } = await db
-    .from("messages")
+    .from(COMMUNITY_TABLE)
     .select("*")
     .gt("created_at", sinceIso)
     .order("created_at", { ascending: true })
@@ -3743,25 +3715,23 @@ async function pollActivityNotifications() {
 
   (commRows || []).forEach(row => {
     if (row.created_at && row.created_at > newestIso) newestIso = row.created_at;
-    if (row.user_id === user.id) return;
+    if (row.user_id && row.user_id === user.id) return;
     const senderMember = knownMembers.find(m => m.user_id === row.user_id);
     const sEmail = row.author_email || senderMember?.email || "";
-    const sName = row.author || senderMember?.name || "";
-    if (isAdminIdentity(sEmail, sName) || hasActivePro()) {
-      pushAppNotification({
-        id: "comm_" + (row.id || row.created_at),
-        kind: "message",
-        title: `Community Chat · ${sName || "Member"}`,
-        body: row.content || (row.media_type === "video" ? "Shared a video" : "Shared media"),
-        targetPage: "community",
-        senderEmail: sEmail,
-        senderName: sName,
-        createdAt: row.created_at
-      });
-    }
+    const sName = getMsgAuthor(row);
+    const msgBody = getMsgText(row);
+    pushAppNotification({
+      id: "comm_" + (row.id || row.created_at),
+      kind: "message",
+      title: `Community Chat · ${sName}`,
+      body: msgBody || (row.media_type === "video" ? "Shared a video" : "Shared media"),
+      targetPage: "community",
+      senderEmail: sEmail,
+      senderName: sName,
+      createdAt: row.created_at
+    });
   });
 
-  // 3. Check Admin Broadcasts in admin_notifications
   const { data: adminRows } = await db
     .from("admin_notifications")
     .select("*")
@@ -4350,105 +4320,60 @@ function renderMessageReactionBar(msgId, scope, fallbackLikes = 0, fallbackDisli
 
   return `
     <div class="msg-reactions-row">
-      <button type="button" class="vote-btn ${st.myVote === "like" ? "active-like" : ""}" onclick="toggleMessageReaction('${esc(msgId)}', 'like', '${esc(scope)}')">
-        👍 ${st.likes}
-      </button>
-      <button type="button" class="vote-btn ${st.myVote === "dislike" ? "active-dislike" : ""}" onclick="toggleMessageReaction('${esc(msgId)}', 'dislike', '${esc(scope)}')">
-        👎 ${st.dislikes}
-      </button>
+      <button type="button" class="vote-btn ${st.myVote === "like" ? "active-like" : ""}" onclick="toggleMessageReaction('${esc(msgId)}', 'like', '${esc(scope)}')">👍 ${st.likes}</button>
+      <button type="button" class="vote-btn ${st.myVote === "dislike" ? "active-dislike" : ""}" onclick="toggleMessageReaction('${esc(msgId)}', 'dislike', '${esc(scope)}')">👎 ${st.dislikes}</button>
       ${replyBtnHtml}
       ${reportBtnHtml}
     </div>
   `;
 }
 
-function requiredLikesForDislikes(dislikes) {
-  const d = Number(dislikes) || 0;
-  if (d >= 100) return 1000;
-  if (d >= 30) return 500;
-  if (d >= 10) return 200;
-  return 101;
-}
-
-function getIdeaRemainingText(createdAt) {
-  const createdMs = new Date(createdAt || Date.now()).getTime();
-  const expiresMs = createdMs + IDEA_TTL_MS;
-  const leftMs = expiresMs - Date.now();
-  if (leftMs <= 0) return "Expired";
-  const hours = Math.ceil(leftMs / 3600000);
-  if (hours >= 24) {
-    const days = Math.floor(hours / 24);
-    const remH = hours % 24;
-    return `${days}d ${remH}h left`;
-  }
-  return `${hours}h left`;
-}
-
-function pruneExpiredIdeas() {
-  const now = Date.now();
-  const active = (Array.isArray(improvementIdeas) ? improvementIdeas : []).filter(item => {
-    const createdMs = new Date(item.created_at || now).getTime();
-    return now - createdMs < IDEA_TTL_MS;
+function getActiveIdeas() {
+  const cutoff = Date.now() - IDEA_TTL_MS;
+  const active = (Array.isArray(improvementIdeas) ? improvementIdeas : []).filter(idea => {
+    const ts = new Date(idea.created_at || 0).getTime();
+    return Number.isFinite(ts) && ts >= cutoff;
   });
-  if (active.length !== (improvementIdeas || []).length) {
+  if (active.length !== improvementIdeas.length) {
     improvementIdeas = active;
     writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
   }
+  return active;
 }
 
-function renderIdeas() {
-  const listEl = $("ideaList");
-  if (!listEl) return;
-  pruneExpiredIdeas();
+function getIdeaApprovalInfo(idea) {
+  const likes = Number(idea.likes) || 0;
+  const dislikes = Number(idea.dislikes) || 0;
 
-  const sorted = [...improvementIdeas].sort((a, b) => {
-    const aNet = (Number(a.likes) || 0) - (Number(a.dislikes) || 0);
-    const bNet = (Number(b.likes) || 0) - (Number(b.dislikes) || 0);
-    return bNet - aNet;
-  });
-
-  if ($("ideaCountLabel")) {
-    $("ideaCountLabel").textContent = `${sorted.length} active suggestion${sorted.length === 1 ? "" : "s"} (3-day window)`;
+  let requiredLikes = 101;
+  let tierLabel = "Base (101+ likes)";
+  if (dislikes >= 100) {
+    requiredLikes = 1000;
+    tierLabel = "100+ dislikes → 1,000 likes needed";
+  } else if (dislikes >= 30) {
+    requiredLikes = 500;
+    tierLabel = "30–50 dislikes → 500 likes needed";
+  } else if (dislikes >= 10) {
+    requiredLikes = 200;
+    tierLabel = "10–20 dislikes → 200 likes needed";
   }
 
-  listEl.innerHTML = sorted.map(idea => {
-    const likes = Number(idea.likes) || 0;
-    const dislikes = Number(idea.dislikes) || 0;
-    const needed = requiredLikesForDislikes(dislikes);
-    const isApproved = likes >= needed;
-    const myVote = user && idea.votes ? idea.votes[user.id] : null;
-    const authorHtml = idea.author_id
-      ? `<b class="member-link" onclick="openMemberProfile('${esc(idea.author_id)}')">${esc(idea.author_name || "Member")}</b>`
-      : `<b>${esc(idea.author_name || "Member")}</b>`;
+  return {
+    approved: likes >= requiredLikes,
+    likes,
+    dislikes,
+    requiredLikes,
+    tierLabel
+  };
+}
 
-    return `
-      <article class="idea-card ${isApproved ? "approved" : ""}">
-        <div class="verdict-head">
-          <div>
-            <b style="font-size:17px">${esc(idea.title)}</b>
-            <div class="exercise-meta">By ${authorHtml} · ${esc(idea.category || "Improvement")} · ${esc(getIdeaRemainingText(idea.created_at))}</div>
-          </div>
-          <span class="${isApproved ? "status-approved" : "status-pending"}">
-            ${isApproved ? "APPROVED FOR WEB" : `NEEDS ${needed} LIKES`}
-          </span>
-        </div>
-
-        <p style="font-size:14.5px;color:#e6e6e6">${esc(idea.description)}</p>
-
-        <div class="vote-bar">
-          <div class="inline" style="gap:8px">
-            <button type="button" class="vote-btn ${myVote === "like" ? "active-like" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'like')">
-              👍 Like (${likes})
-            </button>
-            <button type="button" class="vote-btn ${myVote === "dislike" ? "active-dislike" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'dislike')">
-              👎 Dislike (${dislikes})
-            </button>
-          </div>
-          <small class="muted">Threshold: ${likes} / ${needed} likes${dislikes >= 10 ? ` (${dislikes} dislikes penalty)` : ""}</small>
-        </div>
-      </article>
-    `;
-  }).join("") || `<p class="muted">No active suggestions right now. Post the first improvement or fun addition above.</p>`;
+function formatRemainingLifespan(createdAt) {
+  const createdMs = new Date(createdAt || Date.now()).getTime();
+  const remainingMs = Math.max(0, (createdMs + IDEA_TTL_MS) - Date.now());
+  const totalHours = Math.floor(remainingMs / 3600000);
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return days > 0 ? `${days}d ${hours}h left` : `${hours}h left`;
 }
 
 function createImprovementIdea() {
@@ -4458,14 +4383,15 @@ function createImprovementIdea() {
   const description = ($("ideaDescInput")?.value || "").trim();
 
   if (!title || !description) {
-    alert("Please enter both a title and description for your suggestion.");
+    alert("Please enter both a title and a description for your suggestion.");
     return;
   }
 
+  const authorName = data.name || user.email.split("@")[0];
   const newIdea = {
-    id: "idea_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    id: "idea_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
     author_id: user.id,
-    author_name: data.name || user.email.split("@")[0],
+    author_name: authorName,
     title,
     category,
     description,
@@ -4475,77 +4401,141 @@ function createImprovementIdea() {
     created_at: new Date().toISOString()
   };
 
-  improvementIdeas = [newIdea, ...improvementIdeas];
+  improvementIdeas = [newIdea, ...getActiveIdeas()];
   writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
 
   $("ideaTitleInput").value = "";
   $("ideaDescInput").value = "";
-  renderIdeas();
+  renderImprovementIdeas();
 }
 
 function voteImprovementIdea(ideaId, kind) {
   if (!user) return;
-  const idx = improvementIdeas.findIndex(x => x.id === ideaId);
+  const list = getActiveIdeas();
+  const idx = list.findIndex(item => item.id === ideaId);
   if (idx === -1) return;
 
-  const item = { ...improvementIdeas[idx] };
+  const item = { ...list[idx] };
   const votes = { ...(item.votes || {}) };
   const prev = votes[user.id] || null;
 
-  let likes = Number(item.likes) || 0;
-  let dislikes = Number(item.dislikes) || 0;
-
-  if (prev === "like") likes = Math.max(0, likes - 1);
-  if (prev === "dislike") dislikes = Math.max(0, dislikes - 1);
+  if (prev === "like") item.likes = Math.max(0, (Number(item.likes) || 0) - 1);
+  if (prev === "dislike") item.dislikes = Math.max(0, (Number(item.dislikes) || 0) - 1);
 
   if (prev === kind) {
     delete votes[user.id];
   } else {
     votes[user.id] = kind;
-    if (kind === "like") likes++;
-    if (kind === "dislike") dislikes++;
+    if (kind === "like") item.likes = (Number(item.likes) || 0) + 1;
+    if (kind === "dislike") item.dislikes = (Number(item.dislikes) || 0) + 1;
   }
 
-  item.likes = likes;
-  item.dislikes = dislikes;
   item.votes = votes;
-  improvementIdeas[idx] = item;
-
+  list[idx] = item;
+  improvementIdeas = list;
   writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
-  renderIdeas();
+  renderImprovementIdeas();
 }
 
-function renderAvatarWithDeco(avatarUrl, decoKey, sizeClass = "sm") {
-  const safeUrl = esc(avatarUrl || FALLBACK_AVATAR);
-  const safeDeco = esc(decoKey || "none");
-  const imgClass = sizeClass === "lg" ? "avatar big" : (sizeClass === "md" ? "avatar" : "avatar sm");
-  return `
-    <span class="avatar-deco-wrap ${sizeClass}" data-deco="${safeDeco}">
-      <img class="${imgClass}" src="${safeUrl}" onerror="this.src='${FALLBACK_AVATAR}'" alt="">
-      <span class="avatar-deco-ring"></span>
-    </span>
-  `;
+function deleteImprovementIdea(ideaId) {
+  if (!user) return;
+  improvementIdeas = getActiveIdeas().filter(item => !(item.id === ideaId && item.author_id === user.id));
+  writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
+  renderImprovementIdeas();
 }
 
-function renderBannerMediaTag(bannerUrl, bannerType) {
-  if (!bannerUrl) return "";
-  const isVideo = bannerType === "video" || /^data:video\//i.test(bannerUrl) || /\.(mp4|webm|mov)(\?|$)/i.test(bannerUrl);
-  if (isVideo) {
-    return `<video src="${esc(bannerUrl)}" autoplay loop muted playsinline></video>`;
+function renderImprovementIdeas() {
+  const listEl = $("ideaList");
+  if (!listEl) return;
+
+  const activeList = getActiveIdeas();
+  if ($("ideaCountLabel")) {
+    $("ideaCountLabel").textContent = `${activeList.length} active (expires after 3 days)`;
   }
-  return `<img src="${esc(bannerUrl)}" alt="Profile banner">`;
+
+  if (!activeList.length) {
+    listEl.innerHTML = `<p class="muted">No active suggestions yet. Post an improvement or fun feature idea above.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = activeList.map(idea => {
+    const info = getIdeaApprovalInfo(idea);
+    const myVote = user && idea.votes ? idea.votes[user.id] : null;
+    const canDelete = user && idea.author_id && idea.author_id === user.id;
+
+    return `
+      <article class="idea-card ${info.approved ? "approved" : ""}">
+        <div class="verdict-head">
+          <div class="inline" style="gap:8px">
+            <span class="pro-pill">${esc(idea.category || "Idea")}</span>
+            <b style="font-size:17px">${esc(idea.title)}</b>
+          </div>
+          <span class="${info.approved ? "status-approved" : "status-pending"}">${info.approved ? "APPROVED" : `NEEDS ${info.requiredLikes} LIKES`}</span>
+        </div>
+
+        <p style="font-size:14px;color:#e4e4e4">${esc(idea.description)}</p>
+
+        <div class="muted" style="font-size:12.5px">
+          By <b>${esc(idea.author_name || "Member")}</b> · ${esc(formatRemainingLifespan(idea.created_at))} · Rule: ${esc(info.tierLabel)}
+        </div>
+
+        <div class="vote-bar">
+          <div class="inline" style="gap:8px">
+            <button type="button" class="vote-btn ${myVote === "like" ? "active-like" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'like')">👍 Like (${info.likes})</button>
+            <button type="button" class="vote-btn ${myVote === "dislike" ? "active-dislike" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'dislike')">👎 Dislike (${info.dislikes})</button>
+          </div>
+          ${canDelete ? `<button type="button" class="danger" style="padding:6px 10px;font-size:12px;margin:0" onclick="deleteImprovementIdea('${esc(idea.id)}')">Delete</button>` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function hydrateIcons() {
+  document.querySelectorAll("[data-icon]").forEach(el => {
+    const name = el.getAttribute("data-icon");
+    if (ICONS[name]) el.innerHTML = ICONS[name];
+  });
+  document.querySelectorAll(".mg-crest").forEach(el => {
+    if (!el.innerHTML.trim()) el.innerHTML = RANK_CRESTS.starter;
+  });
+}
+
+function syncFileName(inputId, labelId) {
+  const input = $(inputId);
+  const label = $(labelId);
+  if (!input || !label) return;
+  const file = input.files && input.files[0];
+  label.textContent = file ? `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)` : "No file chosen";
+}
+
+function setChatBoxColor(colorKey, shouldSave = false) {
+  const palette = CHAT_PALETTES[colorKey] ? colorKey : "default";
+  const colors = CHAT_PALETTES[palette];
+  document.documentElement.style.setProperty("--chat-bg", colors.box);
+  document.documentElement.style.setProperty("--chat-bubble", colors.bubble);
+  document.documentElement.style.setProperty("--chat-mine", colors.mine);
+  data.chat_color = palette;
+
+  document.querySelectorAll("#chatColorSwatches .color-swatch").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-chat-color") === palette);
+  });
+
+  if (shouldSave && user) save();
 }
 
 function setAvatarDeco(decoKey) {
-  data.avatar_deco = decoKey || "none";
-  document.querySelectorAll(".deco-option-btn").forEach(btn => {
+  const valid = ["none", "gold", "neon", "crimson", "emerald", "diamond"];
+  data.avatar_deco = valid.includes(decoKey) ? decoKey : "none";
+  document.querySelectorAll("#decoSelectorGrid .deco-option-btn").forEach(btn => {
     btn.classList.toggle("active", btn.getAttribute("data-deco-opt") === data.avatar_deco);
   });
   renderProfilePreview();
 }
 
 function setProfileCardTheme(themeKey) {
-  data.card_theme = themeKey || "obsidian";
+  const valid = ["obsidian", "midnight", "gold", "crimson", "emerald", "amethyst"];
+  data.card_theme = valid.includes(themeKey) ? themeKey : "obsidian";
   if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme;
   renderProfilePreview();
 }
@@ -4563,321 +4553,196 @@ function clearRankCardMedia() {
   data.rank_card_media_type = "";
   if ($("rankCardMediaFile")) $("rankCardMediaFile").value = "";
   syncFileName("rankCardMediaFile", "rankCardMediaName");
-  alert("Rank card background media cleared. Click Save Profile to apply.");
+  renderProfilePreview();
+}
+
+function renderDecoratedAvatar(url, deco = "none", sizeClass = "md", alt = "Avatar", extraClass = "", isOnline = null) {
+  const safeDeco = ["none", "gold", "neon", "crimson", "emerald", "diamond"].includes(deco) ? deco : "none";
+  const imgClass = extraClass ? `avatar ${extraClass}` : "avatar";
+  const presenceHtml = typeof isOnline === "boolean"
+    ? `<span class="discord-presence-dot ${isOnline ? "online" : ""}" title="${isOnline ? "Online" : "Offline"}"></span>`
+    : "";
+
+  return `
+    <span class="discord-avatar-slot">
+      <span class="avatar-deco-wrap ${sizeClass}" data-deco="${esc(safeDeco)}">
+        <img class="${imgClass}" src="${esc(url || FALLBACK_AVATAR)}" alt="${esc(alt)}" onerror="this.onerror=null;this.src='${FALLBACK_AVATAR}';">
+        <span class="avatar-deco-ring"></span>
+      </span>
+      ${presenceHtml}
+    </span>
+  `;
+}
+
+function renderBannerMedia(url, mediaType, alt = "Banner") {
+  if (!url) return "";
+  const isVideo = mediaType === "video" || /^data:video\//i.test(url) || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  if (isVideo) {
+    return `<video src="${esc(url)}" autoplay loop muted playsinline></video>`;
+  }
+  return `<img src="${esc(url)}" alt="${esc(alt)}" onerror="this.style.display='none';">`;
+}
+
+function buildProfileCardHtml(profileObj, isPreview = false) {
+  const name = profileObj.name || "Member";
+  const statusTag = profileObj.custom_status || "Focused on consistency";
+  const bioText = profileObj.bio || "No bio yet.";
+  const cardTheme = profileObj.card_theme || "obsidian";
+  const deco = profileObj.avatar_deco || "none";
+  const xpVal = formatXp(profileObj.xp);
+  const grindDays = Number(profileObj.grind_days) || 0;
+  const streakDays = Number(profileObj.current_streak) || 0;
+  const rankInfo = getRankByXp(xpVal, {
+    grindDays,
+    currentStreak: streakDays,
+    streakBroken: Boolean(profileObj.streak_broken)
+  });
+  const subLabel = profileObj.sub_plan
+    ? `PRO (${profileObj.sub_plan})`
+    : "FREE MEMBER";
+  const isAdminUser = isAdminIdentity(profileObj.email, name);
+
+  return `
+    <div class="profile-showcase-card" data-card-theme="${esc(cardTheme)}">
+      <div class="profile-banner-box">
+        ${renderBannerMedia(profileObj.banner_url, profileObj.banner_type, `${name} banner`)}
+      </div>
+      <div class="profile-card-body">
+        <div class="profile-card-top-row">
+          ${renderDecoratedAvatar(profileObj.avatar_url, deco, "lg", name, "big")}
+          <div class="profile-status-pill">
+            <span>✦</span>
+            <span>${esc(statusTag)}</span>
+          </div>
+        </div>
+
+        <div class="verdict-head" style="margin-bottom:4px">
+          <div>
+            <div class="inline" style="gap:8px">
+              <h2 style="font-size:24px;font-weight:800;margin:0">${esc(name)}</h2>
+              ${isAdminUser ? `<span class="admin-badge-pill">ADMIN · ${esc(ADMIN_HANDLE.toUpperCase())}</span>` : ""}
+            </div>
+            <div class="muted" style="font-size:13px">${esc(subLabel)} · ${grindDays}/${STAY_HARD_DAYS}d grind · ${streakDays}d streak</div>
+          </div>
+          <span class="rank-chip" style="margin:0"><span class="mg-crest">${RANK_CRESTS[rankInfo.crest] || RANK_CRESTS.starter}</span><span>${esc(rankInfo.name)}</span></span>
+        </div>
+
+        <div class="profile-modal-bio">${esc(bioText)}</div>
+
+        <div class="profile-modal-stats">
+          <div class="stat-card" style="margin:0;padding:14px">
+            <div class="label">Total XP</div>
+            <div class="value" style="font-size:22px">${xpVal} XP</div>
+          </div>
+          <div class="stat-card" style="margin:0;padding:14px">
+            <div class="label">Grind &amp; Streak</div>
+            <div class="value" style="font-size:20px">${grindDays}d / ${streakDays}d</div>
+          </div>
+        </div>
+
+        ${!isPreview && profileObj.user_id && user && profileObj.user_id !== user.id ? `
+          <div class="inline" style="justify-content:flex-end;margin-top:6px">
+            <button type="button" class="danger" style="padding:7px 12px;font-size:12px;margin:0" onclick="closeMemberProfile();openReportUserModal('${esc(profileObj.user_id)}', '${esc(name)}', 'Member Profile')">⚑ Report User</button>
+          </div>
+        ` : ""}
+      </div>
+    </div>
+  `;
 }
 
 function renderProfilePreview() {
-  const box = $("profileLivePreviewCard");
-  if (!box || !user) return;
+  const previewEl = $("profileLivePreviewCard");
+  if (!previewEl) return;
 
-  const totalCompleted = Object.values(data.done).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
-  const xp = computeXp(totalCompleted);
-  const grindStats = computeGrindStats(data.done);
-  const rankObj = getRankByXp(xp, grindStats);
-
-  const previewName = ($("displayName")?.value || data.name || user.email.split("@")[0]).trim();
-  const previewStatus = ($("customStatusInput")?.value || data.custom_status || "").trim();
-  const previewBio = ($("bio")?.value || data.bio || "No bio added yet.").trim();
-  const cardTheme = data.card_theme || "obsidian";
-  const deco = data.avatar_deco || "none";
-  const adminBadge = isAdminIdentity(user.email, previewName) ? `<span class="admin-badge-pill">ADMIN</span>` : "";
-
-  box.innerHTML = `
-    <div class="profile-showcase-card" data-card-theme="${esc(cardTheme)}">
-      <div class="profile-banner-box">
-        ${renderBannerMediaTag(data.banner_url, data.banner_type)}
-      </div>
-      <div class="profile-card-body">
-        <div class="profile-card-top-row">
-          ${renderAvatarWithDeco(data.avatar_url || FALLBACK_AVATAR, deco, "lg")}
-          <div class="rank-chip" style="margin-bottom:6px">
-            <span class="mg-crest">${RANK_CRESTS[rankObj.crest] || RANK_CRESTS.starter}</span>
-            <span>${esc(rankObj.name)}</span>
-          </div>
-        </div>
-        <div class="inline" style="gap:8px;margin-bottom:4px">
-          <h3 style="font-size:22px;font-weight:800">${esc(previewName)}</h3>
-          ${adminBadge}
-          ${previewStatus ? `<span class="profile-status-pill">${esc(previewStatus)}</span>` : ""}
-        </div>
-        <div class="muted" style="font-size:13px">${grindStats.grindDays} / 90 Grind Days · ${grindStats.currentStreak}d Streak · ${xp} XP</div>
-        <div class="profile-modal-bio" style="margin-bottom:0">${esc(previewBio)}</div>
-      </div>
-    </div>
-  `;
-}
-
-function hydrateIcons() {
-  document.querySelectorAll("[data-icon]").forEach(el => {
-    const key = el.getAttribute("data-icon");
-    if (ICONS[key]) el.innerHTML = ICONS[key];
-  });
-}
-
-function setChatBoxColor(colorKey, shouldSave = false) {
-  const key = CHAT_PALETTES[colorKey] ? colorKey : "default";
-  const p = CHAT_PALETTES[key];
-  document.documentElement.style.setProperty("--chat-bg", p.box);
-  document.documentElement.style.setProperty("--chat-bubble", p.bubble);
-  document.documentElement.style.setProperty("--chat-mine", p.mine);
-  data.chat_color = key;
-
-  document.querySelectorAll("#chatColorSwatches .color-swatch").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-chat-color") === key);
-  });
-
-  if (shouldSave && user) save();
-}
-
-function syncFileName(inputId, labelId) {
-  const file = $(inputId)?.files?.[0];
-  const label = $(labelId);
-  if (label) label.textContent = file ? file.name : "No file chosen";
-}
-
-function updateProVisibility() {
-  const isPro = hasActivePro();
-  const isCreator = isThreeDollarPro();
-
-  document.querySelectorAll(".pro-only-nav").forEach(btn => btn.classList.toggle("hidden", !isPro));
-  if ($("unlockedProBox")) $("unlockedProBox").classList.toggle("hidden", !isPro);
-  if ($("courseCreatorPanel")) $("courseCreatorPanel").classList.toggle("hidden", !isCreator);
-}
-
-function renderFoodAdvice() {
-  const renderPart = (items, containerId) => {
-    const box = $(containerId);
-    if (!box) return;
-    box.innerHTML = items.map(item => `
-      <article class="food-item-card">
-        <div class="food-illus-box">
-          <img src="${item.img}" alt="${esc(item.name)}" loading="lazy">
-        </div>
-        <div class="food-item-top">
-          <b>${esc(item.name)}</b>
-          <span class="kcal-tag">${esc(item.kcal)}</span>
-        </div>
-        <p class="muted">${esc(item.note)}</p>
-      </article>
-    `).join("");
-  };
-
-  renderPart(FOOD_FRUITS, "foodPart1");
-  renderPart(FOOD_MEATS, "foodPart2");
-  renderPart(FOOD_DRINKS, "foodPart3");
-}
-
-function setExerciseGroup(group) {
-  currentExerciseGroup = group;
-  document.querySelectorAll("#exerciseFilters .chip").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-group") === group);
-  });
-  renderExercises();
-}
-
-function renderExercises() {
-  const listEl = $("exerciseList");
-  if (!listEl) return;
-
-  const q = ($("exerciseSearch")?.value || "").trim().toLowerCase();
-  const filtered = EXERCISES.filter(ex => {
-    const matchesGroup = currentExerciseGroup === "all" || ex.group === currentExerciseGroup;
-    const matchesQuery = !q ||
-      ex.name.toLowerCase().includes(q) ||
-      ex.target.toLowerCase().includes(q) ||
-      ex.groupLabel.toLowerCase().includes(q);
-    return matchesGroup && matchesQuery;
-  });
-
-  listEl.innerHTML = filtered.map(ex => `
-    <article class="exercise-card">
-      <div class="exercise-top">
-        <div>
-          <b>${esc(ex.name)}</b>
-          <div class="exercise-meta">${esc(ex.target)}</div>
-        </div>
-        <span class="pro-pill">${esc(ex.groupLabel)}</span>
-      </div>
-      <div class="exercise-illus">
-        <span class="exercise-3d-badge">3D FORM</span>
-        ${EXERCISE_DIAGRAMS[ex.diagram] || EXERCISE_DIAGRAMS.push}
-      </div>
-      <ol class="exercise-steps">
-        ${ex.steps.map(step => `<li>${esc(step)}</li>`).join("")}
-      </ol>
-      <div class="exercise-note"><b>Common mistake:</b> ${esc(ex.mistake)}</div>
-    </article>
-  `).join("") || `<p class="muted">No exercises match your filter.</p>`;
-}
-
-function renderMemberProfileModal(member) {
-  const body = $("memberProfileBody");
-  if (!body) return;
-
-  const avatar = member.avatar_url || FALLBACK_AVATAR;
-  const totalCompleted = Number(member.completed_count || 0);
-  const xp = member.xp !== undefined ? formatXp(member.xp) : computeXp(totalCompleted);
-  const grindStats = member.grind_stats || { grindDays: Number(member.grind_days) || 0, currentStreak: Number(member.current_streak) || 0, streakBroken: false };
-  const rankObj = getRankByXp(xp, grindStats);
-  const isMe = user && member.user_id === user.id;
-  const isFriend = acceptedFriends.some(f => f.user_id === member.user_id);
-  const hasPending = friendRequests.some(r =>
-    r.status === "pending" &&
-    ((r.requester_id === user?.id && r.recipient_id === member.user_id) ||
-      (r.recipient_id === user?.id && r.requester_id === member.user_id))
+  const completedCount = Object.values(data.done || {}).reduce(
+    (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+    0
   );
+  const grindStats = computeGrindStats(data.done);
 
-  const cardTheme = member.card_theme || "obsidian";
-  const deco = member.avatar_deco || "none";
-  const statusTag = (member.custom_status || "").trim();
-  const adminBadge = isAdminIdentity(member.email, member.name) ? `<span class="admin-badge-pill">ADMIN</span>` : "";
-
-  let actionBtnHtml = "";
-  if (isMe) {
-    actionBtnHtml = `<button style="width:100%" onclick="closeMemberProfile();page('profile')">Edit My Profile</button>`;
-  } else if (isFriend) {
-    actionBtnHtml = `
-      <div class="inline" style="gap:8px">
-        <button style="flex:1" onclick="closeMemberProfile();page('friendchat');selectFriend('${esc(member.user_id)}')">Message Friend</button>
-        <button type="button" class="danger" onclick="closeMemberProfile();openReportUserModal('${esc(member.user_id)}', '${esc(member.name || "Member")}', 'Member Profile')">Report User</button>
-      </div>
-    `;
-  } else if (hasPending) {
-    actionBtnHtml = `
-      <div class="inline" style="gap:8px">
-        <button class="secondary" style="flex:1" disabled>Friend Request Pending</button>
-        <button type="button" class="danger" onclick="closeMemberProfile();openReportUserModal('${esc(member.user_id)}', '${esc(member.name || "Member")}', 'Member Profile')">Report User</button>
-      </div>
-    `;
-  } else if (member.user_id) {
-    actionBtnHtml = `
-      <div class="inline" style="gap:8px">
-        <button style="flex:1" onclick="sendFriendRequestToUser('${esc(member.user_id)}')">Add Friend</button>
-        <button type="button" class="danger" onclick="closeMemberProfile();openReportUserModal('${esc(member.user_id)}', '${esc(member.name || "Member")}', 'Member Profile')">Report User</button>
-      </div>
-    `;
-  }
-
-  body.innerHTML = `
-    <div class="profile-showcase-card" data-card-theme="${esc(cardTheme)}">
-      <div class="profile-banner-box">
-        ${renderBannerMediaTag(member.banner_url, member.banner_type)}
-      </div>
-      <div class="profile-card-body">
-        <div class="profile-card-top-row">
-          ${renderAvatarWithDeco(avatar, deco, "lg")}
-          <div class="rank-chip" style="margin-bottom:6px">
-            <span class="mg-crest">${RANK_CRESTS[rankObj.crest] || RANK_CRESTS.starter}</span>
-            <span>${esc(rankObj.name)}</span>
-          </div>
-        </div>
-
-        <div class="inline" style="gap:8px;margin-bottom:4px">
-          <h3 id="modalMemberName" style="font-size:22px;font-weight:800">${esc(member.name || "Member")}</h3>
-          ${adminBadge}
-          ${statusTag ? `<span class="profile-status-pill">${esc(statusTag)}</span>` : ""}
-        </div>
-
-        <div class="profile-modal-bio">${esc(member.bio || "No bio added yet.")}</div>
-
-        <div class="profile-modal-stats">
-          <div class="stat-card" style="padding:14px">
-            <div class="label">90-Day Grind / Streak</div>
-            <div class="value" style="font-size:20px">${grindStats.grindDays}/90d · ${grindStats.currentStreak}d</div>
-          </div>
-          <div class="stat-card" style="padding:14px">
-            <div class="label">Total XP / Habits</div>
-            <div class="value" style="font-size:20px">${xp} XP (${totalCompleted})</div>
-          </div>
-        </div>
-
-        ${actionBtnHtml}
-      </div>
-    </div>
-  `;
-
-  $("memberProfileModal").classList.remove("hidden");
+  previewEl.innerHTML = buildProfileCardHtml({
+    user_id: user?.id || "",
+    name: ($("displayName")?.value ?? data.name) || (user?.email ? user.email.split("@")[0] : "Member"),
+    email: user?.email || "",
+    custom_status: ($("customStatusInput")?.value ?? data.custom_status) || "Focused on consistency",
+    bio: ($("bio")?.value ?? data.bio) || "No bio yet.",
+    avatar_url: data.avatar_url || "",
+    banner_url: data.banner_url || "",
+    banner_type: data.banner_type || "",
+    avatar_deco: data.avatar_deco || "none",
+    card_theme: data.card_theme || "obsidian",
+    xp: computeXp(completedCount),
+    grind_days: grindStats.grindDays,
+    current_streak: grindStats.currentStreak,
+    streak_broken: grindStats.streakBroken,
+    sub_plan: hasActivePro() ? (mySubscription.plan_price || mySubscription.plan || "PRO") : ""
+  }, true);
 }
 
-async function openMemberProfile(targetUserId, fallbackName = "Member", fallbackAvatar = "") {
-  if (!targetUserId) {
-    renderMemberProfileModal({
-      user_id: "",
-      name: fallbackName,
-      avatar_url: fallbackAvatar || FALLBACK_AVATAR,
-      bio: "No profile details available.",
-      completed_count: 0,
-      xp: 0
-    });
-    return;
-  }
+function openMemberProfileByUserId(targetUserId, fallbackName = "Member") {
+  if (!targetUserId) return;
 
   if (user && targetUserId === user.id) {
-    const totalCompleted = Object.values(data.done).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+    const completedCount = Object.values(data.done || {}).reduce(
+      (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+      0
+    );
     const grindStats = computeGrindStats(data.done);
-    renderMemberProfileModal({
+    openMemberProfileModal({
       user_id: user.id,
-      email: user.email,
       name: data.name || user.email.split("@")[0],
-      bio: data.bio || "",
-      custom_status: data.custom_status || "",
+      email: user.email || "",
+      custom_status: data.custom_status || "Focused on consistency",
+      bio: data.bio || "No bio yet.",
       avatar_url: data.avatar_url || "",
       banner_url: data.banner_url || "",
       banner_type: data.banner_type || "",
       avatar_deco: data.avatar_deco || "none",
       card_theme: data.card_theme || "obsidian",
-      completed_count: totalCompleted,
-      xp: computeXp(totalCompleted),
-      grind_stats: grindStats
+      xp: computeXp(completedCount),
+      grind_days: grindStats.grindDays,
+      current_streak: grindStats.currentStreak,
+      streak_broken: grindStats.streakBroken,
+      sub_plan: hasActivePro() ? (mySubscription.plan_price || mySubscription.plan || "PRO") : ""
     });
     return;
   }
 
-  let member = knownMembers.find(m => m.user_id === targetUserId);
-  if (!member) {
-    const { data: row } = await db
-      .from("user_data")
-      .select("user_id, data")
-      .eq("user_id", targetUserId)
-      .maybeSingle();
-
-    if (row) {
-      const d = row.data || {};
-      const doneMap = d.done && typeof d.done === "object" ? d.done : {};
-      const totalCompleted = Object.values(doneMap).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
-      const grindStats = computeGrindStats(doneMap);
-      member = {
-        user_id: row.user_id,
-        email: d.email || "",
-        name: (d.name || "").trim() || fallbackName,
-        bio: (d.bio || "").trim(),
-        custom_status: (d.custom_status || "").trim(),
-        avatar_url: d.avatar_url || fallbackAvatar || "",
-        banner_url: d.banner_url || "",
-        banner_type: d.banner_type || "",
-        avatar_deco: d.avatar_deco || "none",
-        card_theme: d.card_theme || "obsidian",
-        completed_count: totalCompleted,
-        xp: computeXp(totalCompleted),
-        grind_stats: grindStats
-      };
-    } else {
-      member = {
-        user_id: targetUserId,
-        name: fallbackName,
-        avatar_url: fallbackAvatar || FALLBACK_AVATAR,
-        bio: "No profile details available.",
-        completed_count: 0,
-        xp: 0
-      };
-    }
+  const found = knownMembers.find(m => m.user_id === targetUserId);
+  if (found) {
+    openMemberProfileModal(found);
+    return;
   }
 
-  renderMemberProfileModal(member);
+  openMemberProfileModal({
+    user_id: targetUserId,
+    name: fallbackName,
+    bio: "No bio yet.",
+    custom_status: "Community Member",
+    avatar_url: "",
+    banner_url: "",
+    banner_type: "",
+    avatar_deco: "none",
+    card_theme: "obsidian",
+    xp: 0,
+    grind_days: 0,
+    current_streak: 0,
+    streak_broken: false,
+    sub_plan: ""
+  });
+}
+
+function openMemberProfileModal(profileObj) {
+  const modal = $("memberProfileModal");
+  const body = $("memberProfileBody");
+  if (!modal || !body) return;
+  body.innerHTML = buildProfileCardHtml(profileObj, false);
+  modal.classList.remove("hidden");
 }
 
 function closeMemberProfile() {
-  if ($("memberProfileModal")) $("memberProfileModal").classList.add("hidden");
+  const modal = $("memberProfileModal");
+  if (modal) modal.classList.add("hidden");
 }
 
 function closeMemberProfileOnBackdrop(event) {
@@ -4894,6 +4759,66 @@ document.addEventListener("keydown", event => {
   }
 });
 
+function renderExercises() {
+  const listEl = $("exerciseList");
+  if (!listEl) return;
+
+  const query = ($("exerciseSearch")?.value || "").trim().toLowerCase();
+  const filtered = EXERCISES.filter(ex => {
+    const matchesGroup = currentExerciseGroup === "all" || ex.group === currentExerciseGroup;
+    const matchesQuery = !query ||
+      ex.name.toLowerCase().includes(query) ||
+      ex.target.toLowerCase().includes(query) ||
+      ex.groupLabel.toLowerCase().includes(query) ||
+      ex.steps.some(s => s.toLowerCase().includes(query));
+    return matchesGroup && matchesQuery;
+  });
+
+  listEl.innerHTML = filtered.map(ex => `
+    <article class="exercise-card">
+      <div class="exercise-top">
+        <div>
+          <h3>${esc(ex.name)}</h3>
+          <div class="exercise-meta"><b>Target:</b> ${esc(ex.target)}</div>
+        </div>
+        <span class="pro-pill">${esc(ex.groupLabel)}</span>
+      </div>
+      <div class="exercise-illus">${EXERCISE_DIAGRAMS[ex.diagram] || EXERCISE_DIAGRAMS.push}<span class="exercise-3d-badge">3D FORM</span></div>
+      <ol class="exercise-steps">${ex.steps.map(st => `<li>${esc(st)}</li>`).join("")}</ol>
+      <div class="exercise-note"><b>Common Mistake:</b> ${esc(ex.mistake)}</div>
+    </article>
+  `).join("") || `<p class="muted">No matching exercises found.</p>`;
+}
+
+function setExerciseGroup(group) {
+  currentExerciseGroup = group;
+  document.querySelectorAll("#exerciseFilters .chip").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-group") === group);
+  });
+  renderExercises();
+}
+
+function renderFoodSection(containerId, items) {
+  const el = $(containerId);
+  if (!el) return;
+  el.innerHTML = items.map(item => `
+    <div class="food-item-card">
+      <div class="food-illus-box"><img src="${item.img}" alt="${esc(item.name)}"></div>
+      <div class="food-item-top">
+        <b>${esc(item.name)}</b>
+        <span class="kcal-tag">${esc(item.kcal)}</span>
+      </div>
+      <p class="muted" style="font-size:13px">${esc(item.note)}</p>
+    </div>
+  `).join("");
+}
+
+function renderFoodAdvice() {
+  renderFoodSection("foodPart1", FOOD_FRUITS);
+  renderFoodSection("foodPart2", FOOD_MEATS);
+  renderFoodSection("foodPart3", FOOD_DRINKS);
+}
+
 function selectPlan(label, amount) {
   selectedPlan = { label, amount };
   $("planCard1")?.classList.toggle("selected", amount === 1);
@@ -4901,22 +4826,91 @@ function selectPlan(label, amount) {
   if ($("subscribeBtnText")) $("subscribeBtnText").textContent = `Subscribe — ${label}`;
 }
 
-async function notifyOwner(eventType, details) {
+function syncCreatorStudioVisibility() {
+  const panel = $("courseCreatorPanel");
+  if (!panel) return;
+  panel.classList.toggle("hidden", !isThreeDollarPro());
+}
+
+function updateSubscriptionUI() {
+  const statusEl = $("mySubStatus");
+  const unlockedBox = $("unlockedProBox");
+  const activePro = hasActivePro();
+
+  document.querySelectorAll(".pro-only-nav").forEach(btn => {
+    btn.classList.toggle("hidden", !activePro);
+  });
+
+  syncCreatorStudioVisibility();
+
+  if (!statusEl) return;
+
+  if (!mySubscription) {
+    statusEl.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet.</span>`;
+    unlockedBox?.classList.add("hidden");
+    return;
+  }
+
+  const planText = mySubscription.plan_price || mySubscription.plan || "$1/month";
+  const isThree = String(planText).includes("3") || Number(mySubscription.amount_usd) >= 3;
+
+  if (activePro) {
+    statusEl.innerHTML = `
+      <div class="verdict-head">
+        <b>Subscription Status: <span style="color:#6ee7b7">ACTIVE (${esc(planText)})</span></b>
+        <span class="pro-pill">${isThree ? "$3 CREATOR PRO" : "PRO ACTIVE"}</span>
+      </div>
+      <p class="muted" style="margin-top:4px">${isThree
+        ? "All PRO features + $3/month Digital Product Creator Studio are unlocked."
+        : "Community Chat, 18 3D Exercise Guides & Food Advice are unlocked. Upgrade to $3/month to publish Digital Products."}</p>
+    `;
+    unlockedBox?.classList.remove("hidden");
+  } else {
+    statusEl.innerHTML = `
+      <div class="verdict-head">
+        <b>Subscription Status: <span style="color:#fde047">REGISTERED — AWAITING 100-MEMBER LAUNCH</span></b>
+        <span class="pro-pill">${esc(planText)}</span>
+      </div>
+      <p class="muted" style="margin-top:4px">Your plan preference (${esc(planText)}) is saved. Payment opens once the community reaches 100 members.</p>
+    `;
+    unlockedBox?.classList.add("hidden");
+  }
+}
+
+async function loadMySubscription() {
   if (!user) return;
-  const payload = {
-    owner_email: OWNER_NOTIFY_EMAIL,
-    user_id: user.id,
-    user_email: user.email,
-    user_name: data.name || user.email.split("@")[0],
-    event_type: eventType,
-    details,
-    created_at: new Date().toISOString()
-  };
+  const { data: rows, error } = await db
+    .from("subscriptions")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1);
 
-  await db.from("admin_notifications").insert(payload);
+  if (!error && rows && rows.length) {
+    mySubscription = rows[0];
+    const pText = String(mySubscription.plan_price || mySubscription.plan || "");
+    if (pText.includes("3") || Number(mySubscription.amount_usd) >= 3) {
+      selectPlan("$3/month", 3);
+    } else {
+      selectPlan("$1/month", 1);
+    }
+  } else {
+    mySubscription = null;
+  }
+  updateSubscriptionUI();
+  renderProfilePreview();
+}
 
-  if (EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
-    fetch("https://api.emailjs.com/api/v1.0/email/send", {
+async function sendOwnerEmailAlert(payload) {
+  if (
+    !EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY" ||
+    !EMAILJS_SERVICE_ID || EMAILJS_SERVICE_ID === "YOUR_SERVICE_ID" ||
+    !EMAILJS_TEMPLATE_ID || EMAILJS_TEMPLATE_ID === "YOUR_TEMPLATE_ID"
+  ) {
+    return;
+  }
+  try {
+    await fetch("https://api.emailjs.com/api/v1.0/email/send", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -4925,320 +4919,108 @@ async function notifyOwner(eventType, details) {
         user_id: EMAILJS_PUBLIC_KEY,
         template_params: {
           to_email: OWNER_NOTIFY_EMAIL,
-          from_email: user.email,
-          from_name: payload.user_name,
-          event_type: eventType,
-          message: details
+          user_email: payload.user_email,
+          plan: payload.plan,
+          status: payload.status,
+          note: payload.note
         }
       })
-    }).catch(() => {});
-  }
-}
-
-function renderSubscriptionStatus() {
-  const box = $("mySubStatus");
-  if (!box) return;
-
-  if (!mySubscription) {
-    box.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet.</span>`;
-    updateProVisibility();
-    return;
-  }
-
-  const isActive = mySubscription.status === "active";
-  const badge = isActive
-    ? `<span class="pro-pill">ACTIVE</span>`
-    : `<span class="pro-pill" style="opacity:0.75">PENDING PAYMENT GATEWAY</span>`;
-
-  box.innerHTML = `
-    <div class="verdict-head">
-      <b>Selected Plan: ${esc(mySubscription.plan_price || mySubscription.plan || "$1/month")}</b>
-      ${badge}
-    </div>
-    <p class="muted">${isActive
-      ? "Your PRO membership is active."
-      : "Your request has been logged. Once we reach 100 members, the payment gateway will open."}</p>
-  `;
-  updateProVisibility();
-}
-
-async function loadSubscriptionStatus() {
-  if (!user) return;
-  const { data: rows } = await db
-    .from("subscriptions")
-    .select("*")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(1);
-
-  if (rows && rows.length) {
-    mySubscription = rows[0];
-    if (mySubscription.amount_usd) {
-      selectPlan(mySubscription.plan_price || `$${mySubscription.amount_usd}/month`, mySubscription.amount_usd);
-    }
-  } else {
-    mySubscription = null;
-  }
-
-  renderSubscriptionStatus();
+    });
+  } catch {}
 }
 
 async function subscribePro() {
   if (!user) return;
   const btn = $("subscribeBtn");
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
 
   try {
-    const record = {
+    const { data: existingRows } = await db
+      .from("subscriptions")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    const existing = existingRows && existingRows[0] ? existingRows[0] : null;
+    const nextStatus = existing?.status === "active" ? "active" : "pending_launch";
+
+    const rowPayload = {
       user_id: user.id,
       user_email: user.email,
-      user_name: data.name || user.email.split("@")[0],
+      plan: selectedPlan.label,
       plan_price: selectedPlan.label,
       amount_usd: selectedPlan.amount,
-      status: "pending",
-      created_at: new Date().toISOString()
+      status: nextStatus,
+      updated_at: new Date().toISOString()
     };
 
-    const { data: inserted, error } = await db
-      .from("subscriptions")
-      .insert(record)
-      .select()
-      .single();
-
-    mySubscription = inserted || record;
-    renderSubscriptionStatus();
-    await notifyOwner("PRO Subscription Click", `Plan selected: ${selectedPlan.label}${error ? " (logged locally)" : ""}`);
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-/* ==================== DIGITAL PRODUCTS (PUBLIC TO ALL USERS) ==================== */
-async function createDigitalProduct() {
-  if (!user || !isThreeDollarPro()) {
-    alert("Publishing digital products requires an active $3/month PRO plan.");
-    return;
-  }
-
-  const title = $("courseTitle").value.trim();
-  const topic = $("courseTopic").value.trim();
-  const digitalProduct = $("courseDigitalProduct")?.value.trim() || "";
-  const priceTag = $("coursePriceTag").value.trim() || "$3 PRO Creator";
-  const outline = $("courseOutline").value.trim();
-  const file = $("courseMedia").files[0];
-
-  if (!title || !topic || !outline) {
-    alert("Please fill in title, category/contents, and description.");
-    return;
-  }
-
-  const btn = $("createCourseBtn");
-  btn.disabled = true;
-
-  try {
-    const uploaded = await uploadMedia(file);
-    const authorName = data.name || user.email.split("@")[0];
-    const row = {
-      id: "dp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      author_id: user.id,
-      author_name: authorName,
-      author_email: user.email,
-      title,
-      topic,
-      digital_product: digitalProduct,
-      price_tag: priceTag,
-      outline,
-      media_url: uploaded.url || "",
-      media_type: uploaded.type || "",
-      created_at: new Date().toISOString()
-    };
-
-    // 1. Try inserting into digital_products table, fallback to gym_courses table
-    let dbInserted = false;
-    const { error: dpErr } = await db.from("digital_products").insert({
-      author_id: row.author_id,
-      author_name: row.author_name,
-      title: row.title,
-      topic: row.topic,
-      digital_product: row.digital_product,
-      price_tag: row.price_tag,
-      outline: row.outline,
-      media_url: row.media_url,
-      media_type: row.media_type,
-      created_at: row.created_at
-    });
-
-    if (!dpErr) {
-      dbInserted = true;
+    let savedSub = null;
+    if (existing?.id) {
+      const { data: upd, error } = await db
+        .from("subscriptions")
+        .update(rowPayload)
+        .eq("id", existing.id)
+        .select()
+        .single();
+      if (error) throw error;
+      savedSub = upd;
     } else {
-      const { error: legacyErr } = await db.from("gym_courses").insert({
-        author_id: row.author_id,
-        author_name: row.author_name,
-        title: row.title,
-        topic: row.topic,
-        digital_product: row.digital_product,
-        price_tag: row.price_tag,
-        outline: row.outline,
-        media_url: row.media_url,
-        media_type: row.media_type,
-        created_at: row.created_at
-      });
-      if (!legacyErr) dbInserted = true;
+      const { data: ins, error } = await db
+        .from("subscriptions")
+        .insert(rowPayload)
+        .select()
+        .single();
+      if (error) throw error;
+      savedSub = ins;
     }
 
-    // 2. Always persist into user_data.published_digital_products so ALL other users can see it reliably
-    const currentOwned = Array.isArray(data.published_digital_products) ? data.published_digital_products : [];
-    data.published_digital_products = [row, ...currentOwned];
-    await save();
+    mySubscription = savedSub;
 
-    // 3. Cache locally too
-    localDigitalProducts = [row, ...localDigitalProducts];
-    writeStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, localDigitalProducts);
-
-    $("courseTitle").value = "";
-    $("courseTopic").value = "";
-    if ($("courseDigitalProduct")) $("courseDigitalProduct").value = "";
-    $("coursePriceTag").value = "";
-    $("courseOutline").value = "";
-    $("courseMedia").value = "";
-    syncFileName("courseMedia", "courseMediaName");
-
-    await notifyOwner("Digital Product Published", `Title: ${title} | Package: ${digitalProduct || "N/A"} | DB Sync: ${dbInserted ? "OK" : "UserData Sync"}`);
-    await loadDigitalProducts();
-    alert("Digital Product published! All members can now view it.");
-  } catch (err) {
-    alert("Error publishing digital product: " + err.message);
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-async function deleteDigitalProduct(productId) {
-  if (!user || !productId) return;
-  if (!confirm("Delete this digital product?")) return;
-
-  await db.from("digital_products").delete().eq("id", productId).eq("author_id", user.id);
-  await db.from("gym_courses").delete().eq("id", productId).eq("author_id", user.id);
-
-  data.published_digital_products = (Array.isArray(data.published_digital_products) ? data.published_digital_products : [])
-    .filter(p => String(p.id) !== String(productId));
-  await save();
-
-  localDigitalProducts = localDigitalProducts.filter(p => String(p.id) !== String(productId));
-  writeStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, localDigitalProducts);
-
-  await loadDigitalProducts();
-}
-
-function renderDigitalProductMedia(c) {
-  if (!c.media_url) return "";
-  const isVideo = c.media_type === "video" || /^data:video\//i.test(c.media_url) || /\.(mp4|webm|mov)(\?|$)/i.test(c.media_url);
-  if (isVideo) {
-    return `<video class="media" src="${esc(c.media_url)}" controls playsinline preload="metadata"></video>`;
-  }
-  return `<img class="media" src="${esc(c.media_url)}" alt="${esc(c.title)}">`;
-}
-
-function renderDigitalProductAccess(rawValue) {
-  const val = String(rawValue || "").trim();
-  if (!val) return "";
-  const isUrl = /^https?:\/\//i.test(val);
-  if (isUrl) {
-    return `
-      <div class="exercise-note" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <span><b>Digital Product Link:</b> Available</span>
-        <a href="${esc(val)}" target="_blank" rel="noopener noreferrer" style="padding:6px 12px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:12px;text-decoration:none">Open Product ↗</a>
-      </div>
-    `;
-  }
-  return `<div class="exercise-note"><b>Digital Product Included:</b> ${esc(val)}</div>`;
-}
-
-async function loadDigitalProducts() {
-  const list = $("courseList");
-  if (!list) return;
-
-  // Fetch from digital_products, legacy gym_courses, and all members' user_data.published_digital_products
-  const [dpRes, gcRes, usersRes] = await Promise.all([
-    db.from("digital_products").select("*").order("created_at", { ascending: false }).limit(60),
-    db.from("gym_courses").select("*").order("created_at", { ascending: false }).limit(60),
-    db.from("user_data").select("user_id, data")
-  ]);
-
-  const combined = [];
-  const seenKeys = new Set();
-
-  const pushUniqueProduct = (item, fallbackAuthorId = "", fallbackAuthorName = "") => {
-    if (!item || !item.title) return;
-    const dedupeKey = `${item.author_id || fallbackAuthorId}_${String(item.title).trim().toLowerCase()}_${String(item.created_at || "").slice(0, 16)}`;
-    if (seenKeys.has(dedupeKey)) return;
-    seenKeys.add(dedupeKey);
-    combined.push({
-      ...item,
-      author_id: item.author_id || fallbackAuthorId,
-      author_name: item.author_name || fallbackAuthorName || "PRO Creator"
+    await db.from("admin_notifications").insert({
+      user_id: user.id,
+      user_email: user.email,
+      owner_email: OWNER_NOTIFY_EMAIL,
+      event_type: "PRO Subscription Interest",
+      plan_price: selectedPlan.label,
+      details: `${user.email} selected ${selectedPlan.label} (status: ${nextStatus})`
     });
-  };
 
-  (dpRes.data || []).forEach(r => pushUniqueProduct(r));
-  (gcRes.data || []).forEach(r => pushUniqueProduct(r));
+    await sendOwnerEmailAlert({
+      user_email: user.email,
+      plan: selectedPlan.label,
+      status: nextStatus,
+      note: "New PRO subscription registration on MR.GIIBYE FITNESS"
+    });
 
-  (usersRes.data || []).forEach(uRow => {
-    const uData = uRow.data || {};
-    const uName = (uData.name || "").trim() || (uData.email ? uData.email.split("@")[0] : "PRO Creator");
-    const pubList = Array.isArray(uData.published_digital_products) ? uData.published_digital_products : [];
-    pubList.forEach(p => pushUniqueProduct(p, uRow.user_id, uName));
-  });
+    updateSubscriptionUI();
+    renderProfilePreview();
 
-  (Array.isArray(data.published_digital_products) ? data.published_digital_products : []).forEach(p =>
-    pushUniqueProduct(p, user?.id || "", data.name || "PRO Creator")
-  );
-
-  combined.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
-
-  list.innerHTML = combined.map(c => {
-    const isOwner = user && c.author_id === user.id;
-    return `
-      <article class="course-card">
-        <div class="verdict-head">
-          <div>
-            <b style="font-size:17px">${esc(c.title)}</b>
-            <div class="exercise-meta">By <b class="member-link" onclick="openMemberProfile('${esc(c.author_id || "")}', '${esc(c.author_name || "PRO Creator")}')">${esc(c.author_name || "PRO Creator")}</b> · ${esc(c.topic || "")}</div>
-          </div>
-          <span class="pro-pill">${esc(c.price_tag || "$3 PRO")}</span>
-        </div>
-        ${renderDigitalProductMedia(c)}
-        ${renderDigitalProductAccess(c.digital_product)}
-        <p style="font-size:14px;color:#e4e4e4;white-space:pre-line">${esc(c.outline)}</p>
-        ${isOwner ? `<div style="margin-top:auto;padding-top:6px"><button type="button" class="danger" style="padding:6px 11px;font-size:12px;margin:0" onclick="deleteDigitalProduct('${esc(c.id || "")}')">Delete Product</button></div>` : ""}
-      </article>
-    `;
-  }).join("") || `<p class="muted">No digital products published yet. $3/month PRO creators can publish the first one above.</p>`;
+    if (nextStatus === "active") {
+      alert(`PRO (${selectedPlan.label}) is active on your account!`);
+    } else {
+      alert(`Registered for ${selectedPlan.label}! Payment opens once the community reaches 100 members.`);
+    }
+  } catch (err) {
+    alert("Could not save subscription: " + err.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
-/* ==================== AUTH ==================== */
 async function signUp() {
   const email = $("email").value.trim();
   const password = $("password").value;
-  if (!email || password.length < 6) {
-    $("authMsg").textContent = "Enter a valid email and password (6+ characters).";
-    return;
-  }
-
+  $("authMsg").textContent = "Creating account...";
   const { error } = await db.auth.signUp({ email, password });
-  if (error) {
-    $("authMsg").textContent = error.message;
-    return;
-  }
-
-  $("authMsg").textContent = "Account created. Check your email or log in.";
+  $("authMsg").textContent = error ? error.message : "Account created! Check your email if confirmation is enabled, then log in.";
 }
 
 async function signIn() {
-  const { error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  $("authMsg").textContent = "Logging in...";
+  const { error } = await db.auth.signInWithPassword({ email, password });
   if (error) $("authMsg").textContent = error.message;
 }
 
@@ -5255,7 +5037,6 @@ async function resetPass() {
 async function signOut() {
   cleanupRealtimeChannels();
   await db.auth.signOut();
-  location.reload();
 }
 
 function cleanupRealtimeChannels() {
@@ -5275,70 +5056,57 @@ function cleanupRealtimeChannels() {
     db.removeChannel(adminNotifRealtimeChannel);
     adminNotifRealtimeChannel = null;
   }
-  if (notificationPollInterval) {
-    clearInterval(notificationPollInterval);
-    notificationPollInterval = null;
-  }
   if (typingChannel) {
     db.removeChannel(typingChannel);
     typingChannel = null;
   }
+  if (notificationPollInterval) {
+    clearInterval(notificationPollInterval);
+    notificationPollInterval = null;
+  }
 }
 
-/* ==================== NAVIGATION ==================== */
-function page(id) {
-  if (PRO_PAGES.includes(id) && !hasActivePro()) {
-    id = "premium";
+db.auth.onAuthStateChange(async (_event, session) => {
+  user = session?.user || null;
+  if (user) {
+    $("auth").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    await loadAll();
+  } else {
+    cleanupRealtimeChannels();
+    mySubscription = null;
+    selectedFriendId = null;
+    acceptedFriends = [];
+    friendRequests = [];
+    updateSubscriptionUI();
+    $("app").classList.add("hidden");
+    $("auth").classList.remove("hidden");
   }
+});
 
-  document.querySelectorAll(".page").forEach(p => {
-    p.classList.add("hidden");
-    p.classList.remove("fade-in");
-  });
-
-  const target = $(id);
-  if (target) {
-    target.classList.remove("hidden");
-    void target.offsetWidth;
-    target.classList.add("fade-in");
-  }
-
-  document.querySelectorAll(".side button[data-nav]").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-nav") === id);
-  });
-
-  if (id === "community") loadMessages();
-  if (id === "ranks") loadLeaderboard();
-  if (id === "courses") loadDigitalProducts();
-  if (id === "friendchat") refreshFriendsAndChat();
-  if (id === "ideas") renderIdeas();
-  if (id === "profile") renderProfilePreview();
-}
-
-/* ==================== USER DATA ==================== */
-async function load() {
-  const { data: row } = await db
-    .from("user_data")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
+async function loadAll() {
+  const { data: row } = await db.from("user_data").select("*").eq("user_id", user.id).maybeSingle();
   if (row?.data) {
-    data = { ...data, ...row.data };
+    data = {
+      ...data,
+      ...row.data,
+      habits: Array.isArray(row.data.habits) && row.data.habits.length ? row.data.habits : data.habits,
+      done: row.data.done && typeof row.data.done === "object" ? row.data.done : {},
+      meals: Array.isArray(row.data.meals) ? row.data.meals : [],
+      meal_presets: Array.isArray(row.data.meal_presets) && row.data.meal_presets.length
+        ? row.data.meal_presets
+        : DEFAULT_MEAL_PRESETS.slice(),
+      media_logs: Array.isArray(row.data.media_logs) ? row.data.media_logs : [],
+      published_digital_products: Array.isArray(row.data.published_digital_products)
+        ? row.data.published_digital_products
+        : []
+    };
   }
 
-  if (!Array.isArray(data.meal_presets) || !data.meal_presets.length) {
-    data.meal_presets = DEFAULT_MEAL_PRESETS.slice();
-  }
-  if (!Array.isArray(data.media_logs)) {
-    data.media_logs = [];
-  }
-  if (!Array.isArray(data.published_digital_products)) {
-    data.published_digital_products = [];
-  }
+  if (!data.name) data.name = user.email.split("@")[0];
 
-  if (data.theme === "custom" && data.custom_bg_color && data.custom_accent_color) {
-    syncColorInputsAndApply(data.custom_bg_color, data.custom_accent_color, false);
+  if (data.theme === "custom" && (data.custom_bg_color || data.custom_accent_color)) {
+    applyCustomColorMix(data.custom_bg_color || "#080808", data.custom_accent_color || "#f4f4f4", false);
   } else {
     applyColorPalettePreset(data.theme || "obsidian", false);
   }
@@ -5350,215 +5118,174 @@ async function load() {
   $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
   $("bio").value = data.bio || "";
-  $("homeName").textContent = data.name || user.email.split("@")[0];
-  $("profileEmail").textContent = "Signed in as " + user.email;
+  $("profileEmail").textContent = `Signed in as ${user.email}`;
   $("dailyQuoteText").textContent = quotes[new Date().getDate() % quotes.length];
 
-  renderHabits();
+  if (!localStorage.getItem(LOCAL_NOTIF_SYNC_TS_KEY)) {
+    localStorage.setItem(LOCAL_NOTIF_SYNC_TS_KEY, new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+  }
+
+  renderNotificationsUI();
+  await loadMySubscription();
+  await syncMemberDirectory();
+  await refreshFriendsAndChat();
+  renderAll();
+  renderExercises();
+  renderFoodAdvice();
+  renderImprovementIdeas();
+  await loadDigitalProducts();
+  await loadMessages();
+  subscribeRealtime();
+  await pollActivityNotifications();
+  page("home");
+}
+
+function page(id) {
+  if (PRO_PAGES.includes(id) && !hasActivePro()) {
+    alert("This feature is included in PRO. Register on the Premium tab to unlock.");
+    id = "premium";
+  }
+
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  $(id)?.classList.remove("hidden");
+  document.querySelectorAll(".side button").forEach(b => b.classList.toggle("active", b.getAttribute("data-nav") === id));
+
+  if (id === "ranks") loadLeaderboard();
+  if (id === "friendchat") refreshFriendsAndChat();
+  if (id === "ideas") renderImprovementIdeas();
+  if (id === "courses") {
+    syncCreatorStudioVisibility();
+    loadDigitalProducts();
+  }
+  if (id === "community") loadMessages();
+  if (id === "profile") {
+    syncColorInputsUI();
+    renderProfilePreview();
+  }
+  if (id === "home") {
+    renderWeeklySummary();
+    renderActivityCalendar();
+    renderProgressMediaVault();
+  }
+  if (id === "meal") {
+    renderQuickMealPresets();
+    renderMeals();
+  }
+}
+
+async function save() {
+  if (!user) return;
+  const completedCount = Object.values(data.done || {}).reduce(
+    (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+    0
+  );
+  const xp = computeXp(completedCount);
+  const grindStats = computeGrindStats(data.done);
+
+  await db.from("user_data").upsert({
+    user_id: user.id,
+    data,
+    xp,
+    updated_at: new Date().toISOString()
+  });
+
+  await db.from("public_profiles").upsert({
+    user_id: user.id,
+    email: user.email,
+    name: data.name || user.email.split("@")[0],
+    bio: data.bio || "",
+    custom_status: data.custom_status || "",
+    avatar_url: data.avatar_url || "",
+    banner_url: data.banner_url || "",
+    banner_type: data.banner_type || "",
+    rank_card_media_url: data.rank_card_media_url || "",
+    rank_card_media_type: data.rank_card_media_type || "",
+    avatar_deco: data.avatar_deco || "none",
+    card_theme: data.card_theme || "obsidian",
+    sub_plan: hasActivePro() ? (mySubscription.plan_price || mySubscription.plan || "PRO") : "",
+    xp,
+    grind_days: grindStats.grindDays,
+    current_streak: grindStats.currentStreak,
+    streak_broken: grindStats.streakBroken,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id" });
+}
+
+function renderAll() {
+  const displayName = data.name || user.email.split("@")[0];
+  $("homeName").textContent = displayName;
+
+  const totalCompleted = Object.values(data.done || {}).reduce(
+    (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+    0
+  );
+  const xp = computeXp(totalCompleted);
+  const grindStats = computeGrindStats(data.done);
+  const rank = getRankByXp(xp, grindStats);
+
+  $("doneCount").textContent = totalCompleted;
+  if ($("xpStatValue")) {
+    $("xpStatValue").textContent = `${grindStats.grindDays}d (${grindStats.currentStreak}d streak)`;
+  }
+  $("rank").textContent = rank.name;
+  $("rankBadge").innerHTML = `<span class="mg-crest lg">${RANK_CRESTS[rank.crest] || RANK_CRESTS.starter}</span><span>RANK: ${esc(rank.name)}</span>`;
+
+  const dayPct = Math.min(100, Math.round((grindStats.grindDays / STAY_HARD_DAYS) * 100));
+  if ($("xpLabel")) {
+    $("xpLabel").textContent = `${grindStats.grindDays} / ${STAY_HARD_DAYS} Days · ${xp} XP`;
+  }
+  if ($("xpBarFill")) {
+    $("xpBarFill").style.width = `${dayPct}%`;
+  }
+  if ($("rankSubHint")) {
+    $("rankSubHint").textContent = grindStats.streakBroken
+      ? `Streak broken once (${grindStats.currentStreak}d active streak) — reach 90 grind days with zero broken days for STAY HARD.`
+      : `Bronze: 15d · Silver: 30d · Gold: 50d · Diamond: 75d · STAY HARD: 90d + unbroken streak (${grindStats.currentStreak}d streak).`;
+  }
+
   renderWeeklySummary();
+  renderHabits();
   renderActivityCalendar();
   renderProgressMediaVault();
+  renderHabitManage();
   renderQuickMealPresets();
   renderMeals();
   renderProfilePreview();
 }
 
-async function save() {
-  if (!user) return;
-  const { data: existing } = await db
-    .from("user_data")
-    .select("data")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  const mergedData = {
-    ...(existing?.data && typeof existing.data === "object" ? existing.data : {}),
-    ...data,
-    email: user.email,
-    last_active_at: new Date().toISOString()
-  };
-
-  data = mergedData;
-
-  await db.from("user_data").upsert({
-    user_id: user.id,
-    data: mergedData
-  }, { onConflict: "user_id" });
-}
-
-/* ==================== MEMBER RANKS & LEADERBOARD ==================== */
-function formatLastSeenLabel(isoStr) {
-  if (!isoStr) return "Offline";
-  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
-  if (diffSec < 300) return "Online now";
-  if (diffSec < 3600) return `Active ${Math.floor(diffSec / 60)}m ago`;
-  if (diffSec < 86400) return `Active ${Math.floor(diffSec / 3600)}h ago`;
-  const days = Math.floor(diffSec / 86400);
-  return `Active ${days}d ago`;
-}
-
-function isMemberRecentlyOnline(isoStr) {
-  if (!isoStr) return false;
-  return (Date.now() - new Date(isoStr).getTime()) < 5 * 60 * 1000;
-}
-
-function renderRankRowBgMedia(url, type) {
-  if (!url) return "";
-  const isVideo = type === "video" || /^data:video\//i.test(url) || /\.(mp4|webm|mov)(\?|$)/i.test(url);
-  if (isVideo) {
-    return `<div class="rank-row-bg-media"><video src="${esc(url)}" autoplay loop muted playsinline></video></div>`;
-  }
-  return `<div class="rank-row-bg-media"><img src="${esc(url)}" alt=""></div>`;
-}
-
-async function loadLeaderboard() {
-  const listEl = $("leaderboardList");
-  if (!listEl) return;
-
-  if ($("rankBoardStatus")) $("rankBoardStatus").textContent = "Loading ranks...";
-
-  const { data: rows, error } = await db
-    .from("user_data")
-    .select("user_id, data");
-
-  if (error) {
-    if ($("rankBoardStatus")) $("rankBoardStatus").textContent = error.message;
-    return;
-  }
-
-  const members = (rows || []).map(row => {
-    const d = row.data || {};
-    const doneMap = d.done && typeof d.done === "object" ? d.done : {};
-    const totalCompleted = Object.values(doneMap).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
-    const xp = computeXp(totalCompleted);
-    const grindStats = computeGrindStats(doneMap);
-    const emailName = d.email ? d.email.split("@")[0] : "";
-    const isMe = user && row.user_id === user.id;
-
-    return {
-      user_id: row.user_id,
-      email: d.email || "",
-      name: (d.name || "").trim() || emailName || (isMe ? (data.name || user.email.split("@")[0]) : `Member ${String(row.user_id).slice(0, 6)}`),
-      bio: (d.bio || "").trim(),
-      custom_status: (d.custom_status || "").trim(),
-      avatar_url: d.avatar_url || "",
-      banner_url: d.banner_url || "",
-      banner_type: d.banner_type || "",
-      rank_card_media_url: d.rank_card_media_url || d.banner_url || "",
-      rank_card_media_type: d.rank_card_media_type || d.banner_type || "",
-      avatar_deco: d.avatar_deco || "none",
-      card_theme: d.card_theme || "obsidian",
-      last_active_at: isMe ? new Date().toISOString() : (d.last_active_at || ""),
-      completed_count: totalCompleted,
-      xp,
-      grind_stats: grindStats,
-      rank: getRankByXp(xp, grindStats),
-      isMe
-    };
-  });
-
-  members.sort((a, b) =>
-    (b.grind_stats.grindDays - a.grind_stats.grindDays) ||
-    (b.grind_stats.currentStreak - a.grind_stats.currentStreak) ||
-    (b.xp - a.xp) ||
-    a.name.localeCompare(b.name)
-  );
-  knownMembers = members;
-
-  if ($("rankBoardStatus")) $("rankBoardStatus").textContent = `${members.length} members ranked`;
-
-  listEl.innerHTML = members.map((m, idx) => {
-    const isOnline = m.isMe || isMemberRecentlyOnline(m.last_active_at);
-    const presenceText = m.isMe ? "Online now" : formatLastSeenLabel(m.last_active_at);
-    const tagBadge = (m.custom_status || "").trim();
-    const adminBadge = isAdminIdentity(m.email, m.name) ? `<span class="admin-badge-pill">ADMIN</span>` : "";
-
-    return `
-      <div class="rank-row ${m.isMe ? "is-me" : ""}">
-        ${renderRankRowBgMedia(m.rank_card_media_url, m.rank_card_media_type)}
-        <div class="rank-row-left">
-          <span class="rank-pos ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
-          <div class="discord-avatar-slot">
-            ${renderAvatarWithDeco(m.avatar_url || FALLBACK_AVATAR, m.avatar_deco, "md")}
-            <span class="discord-presence-dot ${isOnline ? "online" : ""}" title="${esc(presenceText)}"></span>
-          </div>
-          <div class="rank-user-meta">
-            <div class="rank-user-name-line">
-              <span class="rank-user-name member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.name)}${m.isMe ? " (You)" : ""}</span>
-              ${adminBadge}
-              ${tagBadge ? `<span class="discord-tag-pill">${esc(tagBadge)}</span>` : ""}
-            </div>
-            <div class="muted" style="font-size:13px;margin-top:2px">
-              ${esc(presenceText)} · <b>${m.grind_stats.grindDays}/90d</b> (${m.grind_stats.currentStreak}d streak) · ${m.xp} XP
-            </div>
-          </div>
-        </div>
-        <div class="rank-row-right">
-          <span class="rank-chip">
-            <span class="mg-crest">${RANK_CRESTS[m.rank.crest] || RANK_CRESTS.starter}</span>
-            <span>${esc(m.rank.name)}</span>
-          </span>
-        </div>
-      </div>
-    `;
-  }).join("") || `<p class="muted">No member ranks yet.</p>`;
-}
-
-/* ==================== HABITS & 90-DAY XP ==================== */
 function renderHabits() {
-  const key = today();
-  const doneToday = data.done[key] || [];
-  const totalCompleted = Object.values(data.done).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
-  const xp = computeXp(totalCompleted);
-  const grindStats = computeGrindStats(data.done);
-
+  const t = today();
+  const doneToday = Array.isArray(data.done[t]) ? data.done[t] : [];
   $("habitList").innerHTML = data.habits.map((h, i) => `
     <div class="habit">
-      <span class="habit-label">
+      <label class="habit-label">
         <span class="habit-dot"></span>
         <span>${esc(h)}</span>
-        <span class="habit-xp-pill">+0.1 XP</span>
-      </span>
-      <input class="habit-check" type="checkbox" ${doneToday.includes(i) ? "checked" : ""} onchange="toggleHabit(${i})">
+        <span class="habit-xp-pill">+${XP_PER_HABIT} XP</span>
+      </label>
+      <input class="habit-check" type="checkbox" ${doneToday.includes(i) ? "checked" : ""} onchange="toggleHabit(${i}, this.checked)">
     </div>
-  `).join("");
+  `).join("") || `<p class="muted">No habits yet. Add one in Stats &amp; Habits.</p>`;
+}
 
+async function toggleHabit(i, checked) {
+  const t = today();
+  const list = new Set(Array.isArray(data.done[t]) ? data.done[t] : []);
+  if (checked) list.add(i);
+  else list.delete(i);
+  data.done[t] = Array.from(list);
+  renderAll();
+  await save();
+}
+
+function renderHabitManage() {
   $("habitManage").innerHTML = data.habits.map((h, i) => `
     <div class="habit">
       <span class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span></span>
-      <button class="danger" onclick="removeHabit(${i})"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>
+      <button class="danger" onclick="delHabit(${i})"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>
     </div>
   `).join("");
-
-  const rankObj = getRankByXp(xp, grindStats);
-  const pct = Math.min(100, Math.round((grindStats.grindDays / STAY_HARD_DAYS) * 100));
-
-  $("doneCount").textContent = `${doneToday.length} / ${data.habits.length}`;
-  if ($("xpStatValue")) $("xpStatValue").textContent = `${grindStats.grindDays}d (${grindStats.currentStreak} streak)`;
-  if ($("xpLabel")) $("xpLabel").textContent = `${grindStats.grindDays} / ${STAY_HARD_DAYS} Days · ${xp} XP`;
-  if ($("xpBarFill")) $("xpBarFill").style.width = `${pct}%`;
-
-  if ($("rankSubHint")) {
-    $("rankSubHint").textContent = grindStats.streakBroken
-      ? `Streak broken — STAY HARD is locked for this cycle. Keep grinding toward Diamond (75d) or reset a new 90-day streak.`
-      : `Unbroken streak: ${grindStats.currentStreak} / ${STAY_HARD_DAYS} days. Keep going every day for STAY HARD.`;
-  }
-
-  $("rank").textContent = rankObj.name;
-  $("rankBadge").innerHTML = `<span class="mg-crest lg">${RANK_CRESTS[rankObj.crest] || RANK_CRESTS.starter}</span><span>RANK: ${esc(rankObj.name)}</span>`;
-}
-
-async function toggleHabit(i) {
-  const key = today();
-  data.done[key] = data.done[key] || [];
-  const pos = data.done[key].indexOf(i);
-  if (pos >= 0) data.done[key].splice(pos, 1);
-  else data.done[key].push(i);
-
-  renderHabits();
-  renderWeeklySummary();
-  renderActivityCalendar();
-  await save();
+  hydrateIcons();
 }
 
 async function addHabit() {
@@ -5566,31 +5293,23 @@ async function addHabit() {
   if (!v) return;
   data.habits.push(v);
   $("newHabit").value = "";
-  renderHabits();
-  renderWeeklySummary();
-  renderActivityCalendar();
+  renderAll();
   await save();
 }
 
-async function removeHabit(i) {
+async function delHabit(i) {
   data.habits.splice(i, 1);
-  Object.keys(data.done).forEach(dateKey => {
-    data.done[dateKey] = (data.done[dateKey] || [])
-      .filter(idx => idx !== i)
-      .map(idx => (idx > i ? idx - 1 : idx));
+  Object.keys(data.done).forEach(d => {
+    data.done[d] = (data.done[d] || []).filter(x => x !== i).map(x => (x > i ? x - 1 : x));
   });
-  renderHabits();
-  renderWeeklySummary();
-  renderActivityCalendar();
+  renderAll();
   await save();
 }
 
-/* ==================== MEALS ==================== */
 async function addMeal() {
   const name = $("mealName").value.trim();
   const note = $("mealNote").value.trim();
   if (!name) return;
-
   data.meals.unshift({ name, note, created_at: new Date().toISOString() });
   $("mealName").value = "";
   $("mealNote").value = "";
@@ -5600,511 +5319,437 @@ async function addMeal() {
 }
 
 function renderMeals() {
-  $("meals").innerHTML = data.meals.map((m, i) => `
-    <div class="panel" style="margin-bottom:10px">
-      <div class="inline" style="justify-content:space-between">
-        <div>
-          <b>${esc(m.name)}</b>
-          <div class="muted" style="font-size:12px">${esc(String(m.created_at || "").slice(0, 10))}</div>
-          ${m.note ? `<p style="margin-top:4px">${esc(m.note)}</p>` : ""}
-        </div>
-        <button class="danger" onclick="delMeal(${i})"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>
+  $("meals").innerHTML = data.meals.map((m, idx) => `
+    <div class="habit">
+      <div>
+        <b>${esc(m.name)}</b>
+        <div class="muted">${esc(m.note || "")}</div>
+        <small class="muted">${new Date(m.created_at).toLocaleString()}</small>
       </div>
+      <button type="button" class="danger" style="padding:6px 10px;font-size:12px" onclick="deleteMealEntry(${idx})">Delete</button>
     </div>
   `).join("") || `<p class="muted">No meals logged yet.</p>`;
 }
 
-async function delMeal(i) {
-  data.meals.splice(i, 1);
+async function deleteMealEntry(idx) {
+  data.meals.splice(idx, 1);
   renderMeals();
   renderActivityCalendar();
   await save();
 }
 
-/* ==================== MEDIA UPLOAD (PHOTOS & VIDEOS) ==================== */
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("Could not read selected file."));
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read file."));
     reader.readAsDataURL(file);
   });
 }
 
-async function uploadMedia(file, folder = "uploads") {
-  if (!file) return { url: "", type: "" };
-
-  const isVideo = file.type.startsWith("video/");
-  const isImage = file.type.startsWith("image/");
-  if (!isVideo && !isImage) {
-    throw new Error("Only image or video files are supported.");
-  }
-
-  const maxBytes = isVideo ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
+async function uploadMedia(file, bucket = "chat-media") {
+  const maxBytes = 50 * 1024 * 1024;
   if (file.size > maxBytes) {
-    throw new Error(isVideo ? "Video must be under 50 MB." : "Image must be under 15 MB.");
+    throw new Error("File is too large (max 50 MB).");
   }
 
-  const ext = fileExt(file);
-  const path = `${user.id}/${folder}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`;
+  const isVideoFile = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+  const mediaType = isVideoFile ? "video" : "image";
+  const path = `${user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${fileExt(file)}`;
 
-  const { error } = await db.storage
-    .from("community-media")
-    .upload(path, file, { contentType: file.type, upsert: true });
+  const { error } = await db.storage.from(bucket).upload(path, file, {
+    contentType: file.type || (isVideoFile ? "video/mp4" : "image/jpeg"),
+    upsert: false
+  });
 
   if (!error) {
-    const { data: urlData } = db.storage.from("community-media").getPublicUrl(path);
-    return {
-      url: urlData.publicUrl,
-      type: isVideo ? "video" : "image"
-    };
+    const { data: pub } = db.storage.from(bucket).getPublicUrl(path);
+    return { url: pub?.publicUrl || "", type: mediaType };
   }
 
-  if (file.size <= 3.5 * 1024 * 1024) {
-    const fallbackDataUrl = await readFileAsDataUrl(file);
-    return {
-      url: fallbackDataUrl,
-      type: isVideo ? "video" : "image"
-    };
-  }
-
-  throw new Error(`Upload failed (${error.message}). Please try a smaller file or verify Supabase Storage bucket "community-media".`);
+  const fallbackUrl = await readFileAsDataUrl(file);
+  return { url: fallbackUrl, type: mediaType };
 }
 
-/* ==================== PROFILE ==================== */
 async function saveProfile() {
   const btn = $("saveProfileBtn");
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
 
   try {
-    data.name = $("displayName").value.trim();
+    data.name = $("displayName").value.trim() || user.email.split("@")[0];
     data.custom_status = ($("customStatusInput")?.value || "").trim();
     data.bio = $("bio").value.trim();
 
-    const avatarFile = $("avatarFile").files[0];
-    if (avatarFile) {
-      const uploaded = await uploadMedia(avatarFile, "avatar");
-      data.avatar_url = uploaded.url;
+    const avFile = $("avatarFile").files[0];
+    if (avFile) {
+      const uploadedAv = await uploadMedia(avFile);
+      if (uploadedAv.url) data.avatar_url = uploadedAv.url;
     }
 
-    const bannerFile = $("bannerFile").files[0];
-    if (bannerFile) {
-      const uploadedBanner = await uploadMedia(bannerFile, "banner");
-      data.banner_url = uploadedBanner.url;
-      data.banner_type = uploadedBanner.type;
+    const bnFile = $("bannerFile")?.files?.[0];
+    if (bnFile) {
+      const uploadedBn = await uploadMedia(bnFile);
+      if (uploadedBn.url) {
+        data.banner_url = uploadedBn.url;
+        data.banner_type = uploadedBn.type;
+      }
     }
 
-    const rankMediaFile = $("rankCardMediaFile")?.files?.[0];
-    if (rankMediaFile) {
-      const uploadedRankMedia = await uploadMedia(rankMediaFile, "rankcard");
-      data.rank_card_media_url = uploadedRankMedia.url;
-      data.rank_card_media_type = uploadedRankMedia.type;
+    const rcFile = $("rankCardMediaFile")?.files?.[0];
+    if (rcFile) {
+      const uploadedRc = await uploadMedia(rcFile);
+      if (uploadedRc.url) {
+        data.rank_card_media_url = uploadedRc.url;
+        data.rank_card_media_type = uploadedRc.type;
+      }
     }
 
     await save();
-
     $("avatarFile").value = "";
-    $("bannerFile").value = "";
+    if ($("bannerFile")) $("bannerFile").value = "";
     if ($("rankCardMediaFile")) $("rankCardMediaFile").value = "";
     syncFileName("avatarFile", "avatarFileName");
     syncFileName("bannerFile", "bannerFileName");
     syncFileName("rankCardMediaFile", "rankCardMediaName");
 
-    $("homeName").textContent = data.name || user.email.split("@")[0];
-    renderProfilePreview();
-    await loadLeaderboard();
-    alert("Profile, banner & rank card saved.");
-  } catch (err) {
-    alert(err.message);
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-/* ==================== FRIEND SYSTEM & INSTANT LIVE CHAT ==================== */
-function handleFriendComposerKeydown(event) {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendFriendMessage();
-  }
-}
-
-function handleFriendTyping() {
-  if (!typingChannel || !user || !selectedFriendId) return;
-  const now = Date.now();
-  if (now - lastTypingSentAt < 1400) return;
-  lastTypingSentAt = now;
-
-  typingChannel.send({
-    type: "broadcast",
-    event: "typing",
-    payload: {
-      from: user.id,
-      to: selectedFriendId,
-      name: data.name || user.email.split("@")[0]
+    await syncMemberDirectory();
+    renderAll();
+    if (!$("ranks").classList.contains("hidden")) {
+      await loadLeaderboard();
     }
-  });
+    alert("Profile saved!");
+  } catch (err) {
+    alert("Could not save profile: " + err.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
-function showFriendTypingIndicator(senderName) {
-  const box = $("friendTypingBox");
-  if (!box) return;
-  if ($("friendTypingText")) $("friendTypingText").textContent = `${senderName || "Friend"} is typing`;
-  box.classList.remove("hidden");
-  clearTimeout(typingHideTimer);
-  typingHideTimer = setTimeout(() => {
-    box.classList.add("hidden");
-  }, 2600);
-}
-
-function setupRealtimeChannels() {
+/* ==================== MEMBER DIRECTORY, FRIENDS & LIVE 1-ON-1 CHAT ==================== */
+async function syncMemberDirectory() {
   if (!user) return;
-  cleanupRealtimeChannels();
+  const completedCount = Object.values(data.done || {}).reduce(
+    (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+    0
+  );
+  const xp = computeXp(completedCount);
+  const grindStats = computeGrindStats(data.done);
 
-  dmRealtimeChannel = db
-    .channel(`dm_live_${user.id}`)
-    .on(
-      "postgres_changes",
-      { event: "INSERT", schema: "public", table: "direct_messages" },
-      payload => {
-        const msg = payload.new;
-        if (!msg) return;
-        const involvesMe = msg.sender_id === user.id || msg.recipient_id === user.id;
-        if (!involvesMe) return;
+  await db.from("public_profiles").upsert({
+    user_id: user.id,
+    email: user.email,
+    name: data.name || user.email.split("@")[0],
+    bio: data.bio || "",
+    custom_status: data.custom_status || "",
+    avatar_url: data.avatar_url || "",
+    banner_url: data.banner_url || "",
+    banner_type: data.banner_type || "",
+    rank_card_media_url: data.rank_card_media_url || "",
+    rank_card_media_type: data.rank_card_media_type || "",
+    avatar_deco: data.avatar_deco || "none",
+    card_theme: data.card_theme || "obsidian",
+    sub_plan: hasActivePro() ? (mySubscription.plan_price || mySubscription.plan || "PRO") : "",
+    xp,
+    grind_days: grindStats.grindDays,
+    current_streak: grindStats.currentStreak,
+    streak_broken: grindStats.streakBroken,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id" });
 
-        if (msg.sender_id !== user.id) {
-          const senderMember = knownMembers.find(m => m.user_id === msg.sender_id);
-          pushAppNotification({
-            id: "dm_" + (msg.id || msg.created_at),
-            kind: "message",
-            title: `Message from ${msg.sender_name || senderMember?.name || "Member"}`,
-            body: msg.content || (msg.media_type === "video" ? "Sent a video" : "Sent media"),
-            targetPage: "friendchat",
-            senderEmail: senderMember?.email || "",
-            senderName: msg.sender_name || senderMember?.name || "",
-            createdAt: msg.created_at
-          });
-        }
+  const { data: rows } = await db
+    .from("public_profiles")
+    .select("*")
+    .order("xp", { ascending: false })
+    .limit(200);
 
-        const isCurrentChat =
-          (msg.sender_id === user.id && msg.recipient_id === selectedFriendId) ||
-          (msg.sender_id === selectedFriendId && msg.recipient_id === user.id);
-
-        if (isCurrentChat) {
-          if ($("friendTypingBox")) $("friendTypingBox").classList.add("hidden");
-          loadFriendMessages();
-        }
-      }
-    )
-    .subscribe();
-
-  communityRealtimeChannel = db
-    .channel("community_live_chat")
-    .on(
-      "postgres_changes",
-      { event: "INSERT", schema: "public", table: "messages" },
-      payload => {
-        const msg = payload.new;
-        if (!msg) return;
-        if (msg.user_id !== user.id) {
-          const senderMember = knownMembers.find(m => m.user_id === msg.user_id);
-          const sEmail = msg.author_email || senderMember?.email || "";
-          const sName = msg.author || senderMember?.name || "";
-          if (isAdminIdentity(sEmail, sName) || hasActivePro()) {
-            pushAppNotification({
-              id: "comm_" + (msg.id || msg.created_at),
-              kind: "message",
-              title: `Community Chat · ${sName || "Member"}`,
-              body: msg.content || (msg.media_type === "video" ? "Shared a video" : "Shared media"),
-              targetPage: "community",
-              senderEmail: sEmail,
-              senderName: sName,
-              createdAt: msg.created_at
-            });
-          }
-        }
-        if (!$("community").classList.contains("hidden")) {
-          loadMessages();
-        }
-      }
-    )
-    .subscribe();
-
-  adminNotifRealtimeChannel = db
-    .channel("admin_notif_live")
-    .on(
-      "postgres_changes",
-      { event: "INSERT", schema: "public", table: "admin_notifications" },
-      payload => {
-        const row = payload.new;
-        if (!row || row.user_id === user.id) return;
-        if (row.event_type === "Admin Announcement" || isAdminIdentity(row.user_email, row.user_name)) {
-          pushAppNotification({
-            id: "adm_" + (row.id || row.created_at),
-            kind: "admin",
-            title: row.event_type || "Admin Update",
-            body: row.details || "",
-            targetPage: "community",
-            senderEmail: OWNER_NOTIFY_EMAIL,
-            senderName: ADMIN_HANDLE,
-            createdAt: row.created_at
-          });
-        }
-      }
-    )
-    .subscribe();
-
-  reportsRealtimeChannel = db
-    .channel("user_reports_live")
-    .on(
-      "postgres_changes",
-      { event: "INSERT", schema: "public", table: "user_reports" },
-      payload => {
-        const rep = payload.new;
-        if (!rep || rep.reporter_id === user.id) return;
-        if (isAdminIdentity(user.email, data.name)) {
-          pushAppNotification({
-            id: rep.id || ("rep_" + Date.now()),
-            kind: "report",
-            title: `User Report: ${rep.reported_name || "Member"} (${rep.reason || "Report"})`,
-            body: `Reported by ${rep.reporter_name || "Member"} · ${rep.details || rep.context || ""}`,
-            targetPage: "ranks"
-          });
-        }
-      }
-    )
-    .subscribe();
-
-  typingChannel = db
-    .channel("dm_typing_live")
-    .on("broadcast", { event: "typing" }, ({ payload }) => {
-      if (!payload || payload.to !== user.id) return;
-      if (payload.from === selectedFriendId) {
-        showFriendTypingIndicator(payload.name);
-      }
-    })
-    .subscribe();
-
-  // Periodic background sync every 6 seconds to guarantee Admin notifications arrive even if realtime drops
-  notificationPollInterval = setInterval(() => {
-    pollActivityNotifications();
-  }, 6000);
+  knownMembers = Array.isArray(rows) ? rows : [];
 }
 
 async function refreshFriendsAndChat() {
   if (!user) return;
-  await loadLeaderboard();
+  await syncMemberDirectory();
 
-  const { data: reqs, error } = await db
-    .from("friend_requests")
+  const { data: rows } = await db
+    .from("friendships")
     .select("*")
-    .or(`requester_id.eq.${user.id},recipient_id.eq.${user.id}`)
-    .order("created_at", { ascending: false });
+    .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`);
 
-  if (error) {
-    $("friendRequestsBox").innerHTML = `<p class="muted" style="margin-top:8px">Friend table note: ${esc(error.message)}</p>`;
+  const edges = Array.isArray(rows) ? rows : [];
+  friendRequests = edges.filter(r => r.addressee_id === user.id && r.status === "pending");
+
+  const friendIds = new Set();
+  edges.forEach(r => {
+    if (r.status === "accepted") {
+      if (r.requester_id === user.id && r.addressee_id) friendIds.add(r.addressee_id);
+      if (r.addressee_id === user.id && r.requester_id) friendIds.add(r.requester_id);
+    }
+  });
+
+  acceptedFriends = Array.from(friendIds).map(fid => {
+    const member = knownMembers.find(m => m.user_id === fid);
+    return {
+      user_id: fid,
+      name: member?.name || "Member",
+      email: member?.email || "",
+      bio: member?.bio || "",
+      custom_status: member?.custom_status || "",
+      avatar_url: member?.avatar_url || "",
+      banner_url: member?.banner_url || "",
+      banner_type: member?.banner_type || "",
+      avatar_deco: member?.avatar_deco || "none",
+      card_theme: member?.card_theme || "obsidian",
+      xp: formatXp(member?.xp),
+      grind_days: Number(member?.grind_days) || 0,
+      current_streak: Number(member?.current_streak) || 0,
+      streak_broken: Boolean(member?.streak_broken),
+      sub_plan: member?.sub_plan || ""
+    };
+  });
+
+  if (selectedFriendId && !acceptedFriends.some(f => f.user_id === selectedFriendId)) {
+    selectedFriendId = null;
+  }
+  if (!selectedFriendId && acceptedFriends.length > 0) {
+    selectedFriendId = acceptedFriends[0].user_id;
+  }
+
+  renderFriendRequests();
+  renderFriendsList();
+  await loadDirectMessages();
+  subscribeFriendTypingChannel();
+}
+
+function renderFriendRequests() {
+  const box = $("friendRequestsBox");
+  if (!box) return;
+
+  if (!friendRequests.length) {
+    box.innerHTML = "";
     return;
   }
 
-  friendRequests = reqs || [];
-  const incomingPending = friendRequests.filter(r => r.recipient_id === user.id && r.status === "pending");
-  const acceptedRows = friendRequests.filter(r => r.status === "accepted");
-
-  $("friendRequestsBox").innerHTML = incomingPending.map(r => {
-    const sender = knownMembers.find(m => m.user_id === r.requester_id);
-    const label = sender ? sender.name : (r.requester_name || r.requester_email || "Member");
-    return `
-      <div class="req-card">
-        <span><b class="member-link" onclick="openMemberProfile('${esc(r.requester_id)}')">${esc(label)}</b> sent you a friend request</span>
-        <div class="inline">
-          <button onclick="respondFriendRequest('${esc(r.id)}', 'accepted')">Accept</button>
-          <button class="danger" onclick="respondFriendRequest('${esc(r.id)}', 'declined')">Decline</button>
+  box.innerHTML = `<div class="muted" style="margin-top:12px"><b>Incoming Friend Requests (${friendRequests.length})</b></div>` +
+    friendRequests.map(req => {
+      const sender = knownMembers.find(m => m.user_id === req.requester_id);
+      const senderName = sender?.name || req.requester_email || "Member";
+      return `
+        <div class="req-card">
+          <div class="inline" style="gap:10px">
+            ${renderDecoratedAvatar(sender?.avatar_url || "", sender?.avatar_deco || "none", "sm", senderName)}
+            <div>
+              <b>${esc(senderName)}</b>
+              <div class="muted">${esc(sender?.email || "")}</div>
+            </div>
+          </div>
+          <div class="inline" style="gap:8px">
+            <button type="button" style="padding:8px 12px;font-size:12.5px" onclick="respondFriendRequest('${esc(req.id)}', 'accepted')">Accept</button>
+            <button type="button" class="danger" style="padding:8px 12px;font-size:12.5px" onclick="respondFriendRequest('${esc(req.id)}', 'declined')">Decline</button>
+          </div>
         </div>
+      `;
+    }).join("");
+}
+
+function renderFriendsList() {
+  const listEl = $("friendsList");
+  const titleEl = $("activeFriendTitle");
+  const viewBtn = $("viewActiveFriendProfileBtn");
+  const reportBtn = $("reportActiveFriendBtn");
+  const composer = $("friendComposer");
+  const lockHint = $("friendLockHint");
+
+  if (!listEl) return;
+
+  if (!acceptedFriends.length) {
+    listEl.innerHTML = `<p class="muted">No friends added yet. Send a friend request above to start chatting.</p>`;
+    if (titleEl) titleEl.textContent = "Select a friend to start chatting";
+    viewBtn?.classList.add("hidden");
+    reportBtn?.classList.add("hidden");
+    composer?.classList.add("hidden");
+    lockHint?.classList.remove("hidden");
+    return;
+  }
+
+  listEl.innerHTML = acceptedFriends.map(f => {
+    const active = f.user_id === selectedFriendId;
+    return `
+      <div class="friend-item ${active ? "active" : ""}" onclick="selectFriend('${esc(f.user_id)}')">
+        <div class="inline" style="gap:10px;min-width:0">
+          ${renderDecoratedAvatar(f.avatar_url, f.avatar_deco, "sm", f.name)}
+          <div style="min-width:0">
+            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</div>
+            <div class="muted" style="font-size:12px">${esc(f.custom_status || (formatXp(f.xp) + " XP"))}</div>
+          </div>
+        </div>
+        <button type="button" class="secondary" style="padding:5px 9px;font-size:11.5px;margin:0" onclick="event.stopPropagation();openMemberProfileByUserId('${esc(f.user_id)}', '${esc(f.name)}')">Profile</button>
       </div>
     `;
   }).join("");
 
-  const friendMap = new Map();
-  acceptedRows.forEach(r => {
-    const otherId = r.requester_id === user.id ? r.recipient_id : r.requester_id;
-    const member = knownMembers.find(m => m.user_id === otherId);
-    friendMap.set(otherId, {
-      user_id: otherId,
-      name: member?.name || (r.requester_id === user.id ? r.recipient_name : r.requester_name) || "Friend",
-      avatar_url: member?.avatar_url || FALLBACK_AVATAR,
-      avatar_deco: member?.avatar_deco || "none",
-      custom_status: member?.custom_status || "",
-      rank: member?.rank || { name: "STARTER", crest: "starter" }
-    });
-  });
-
-  acceptedFriends = Array.from(friendMap.values());
-
-  $("friendsList").innerHTML = acceptedFriends.map(f => `
-    <div class="friend-item ${selectedFriendId === f.user_id ? "active" : ""}" onclick="selectFriend('${esc(f.user_id)}')">
-      <div class="inline" style="gap:10px;min-width:0">
-        ${renderAvatarWithDeco(f.avatar_url, f.avatar_deco, "sm")}
-        <div style="min-width:0">
-          <b class="member-link" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" onclick="event.stopPropagation();openMemberProfile('${esc(f.user_id)}')">${esc(f.name)}</b>
-          <small class="muted">${esc(f.custom_status || f.rank.name)}</small>
-        </div>
-      </div>
-      <span class="free-pill">CHAT</span>
-    </div>
-  `).join("") || `<p class="muted">No friends yet. Add a member above to start chatting.</p>`;
-
-  if (selectedFriendId && !friendMap.has(selectedFriendId)) {
-    selectedFriendId = null;
-  }
-
-  updateFriendComposerVisibility();
-  if (selectedFriendId) await loadFriendMessages();
-}
-
-function updateFriendComposerVisibility() {
-  const isFriend = Boolean(selectedFriendId && acceptedFriends.some(f => f.user_id === selectedFriendId));
-  $("friendComposer").classList.toggle("hidden", !isFriend);
-  $("friendLockHint").classList.toggle("hidden", isFriend);
-  if ($("viewActiveFriendProfileBtn")) {
-    $("viewActiveFriendProfileBtn").classList.toggle("hidden", !isFriend);
-  }
-  if ($("reportActiveFriendBtn")) {
-    $("reportActiveFriendBtn").classList.toggle("hidden", !isFriend);
-  }
-  if (!isFriend) {
-    $("friendMessages").innerHTML = `<p class="muted">Select an accepted friend from the left list to view messages.</p>`;
+  const currentFriend = acceptedFriends.find(f => f.user_id === selectedFriendId);
+  if (currentFriend) {
+    if (titleEl) titleEl.textContent = `Chat with ${currentFriend.name}`;
+    viewBtn?.classList.remove("hidden");
+    reportBtn?.classList.remove("hidden");
+    composer?.classList.remove("hidden");
+    lockHint?.classList.add("hidden");
   }
 }
 
 function openSelectedFriendProfile() {
   if (!selectedFriendId) return;
-  openMemberProfile(selectedFriendId);
+  const currentFriend = acceptedFriends.find(f => f.user_id === selectedFriendId);
+  openMemberProfileByUserId(selectedFriendId, currentFriend?.name || "Friend");
 }
 
-async function selectFriend(friendUserId) {
-  selectedFriendId = friendUserId;
+async function selectFriend(friendId) {
+  selectedFriendId = friendId;
   clearReplyTarget("friend");
-  const friendObj = acceptedFriends.find(f => f.user_id === friendUserId);
-  $("activeFriendTitle").textContent = friendObj ? `Chatting with ${friendObj.name}` : "Friend Chat";
   if ($("friendTypingBox")) $("friendTypingBox").classList.add("hidden");
-  updateFriendComposerVisibility();
-  renderReplyComposerBar("friend");
-
-  document.querySelectorAll("#friendsList .friend-item").forEach(el => {
-    el.classList.toggle("active", el.getAttribute("onclick")?.includes(friendUserId));
-  });
-
-  await loadFriendMessages();
+  renderFriendsList();
+  await loadDirectMessages();
+  subscribeFriendTypingChannel();
 }
 
 async function sendFriendRequest() {
   if (!user) return;
-  const query = $("friendQueryInput").value.trim().toLowerCase();
-  if (!query) return;
+  const q = ($("friendQueryInput")?.value || "").trim().toLowerCase();
+  if (!q) {
+    alert("Enter an email or display name first.");
+    return;
+  }
 
-  if (!knownMembers.length) await loadLeaderboard();
-
+  await syncMemberDirectory();
   const target = knownMembers.find(m =>
     m.user_id !== user.id &&
-    (m.email.toLowerCase() === query || m.name.toLowerCase() === query)
+    (String(m.email || "").toLowerCase() === q || String(m.name || "").toLowerCase() === q)
   );
 
   if (!target) {
-    alert("Member not found. Ask them to sign in once, or enter their exact email or display name.");
+    alert("No matching member found. Ask your friend to log in and save their profile once first.");
     return;
   }
 
-  await sendFriendRequestToUser(target.user_id);
-  $("friendQueryInput").value = "";
-}
+  const { data: existing } = await db
+    .from("friendships")
+    .select("*")
+    .or(`and(requester_id.eq.${user.id},addressee_id.eq.${target.user_id}),and(requester_id.eq.${target.user_id},addressee_id.eq.${user.id})`);
 
-async function sendFriendRequestToUser(targetUserId) {
-  if (!user || !targetUserId || targetUserId === user.id) return;
-  if (!knownMembers.length) await loadLeaderboard();
-
-  const target = knownMembers.find(m => m.user_id === targetUserId);
-  if (!target) {
-    alert("Could not find that member.");
+  if (existing && existing.length) {
+    const row = existing[0];
+    if (row.status === "accepted") {
+      selectedFriendId = target.user_id;
+      $("friendQueryInput").value = "";
+      await refreshFriendsAndChat();
+      alert(`${target.name} is already on your Friends list!`);
+      return;
+    }
+    if (row.addressee_id === user.id && row.status === "pending") {
+      await respondFriendRequest(row.id, "accepted");
+      $("friendQueryInput").value = "";
+      return;
+    }
+    alert("A friend request already exists between you and this member.");
     return;
   }
 
-  const already = friendRequests.find(r =>
-    (r.requester_id === user.id && r.recipient_id === target.user_id) ||
-    (r.recipient_id === user.id && r.requester_id === target.user_id)
-  );
-
-  if (already) {
-    alert(`Friend status with ${target.name}: ${already.status}.`);
-    return;
-  }
-
-  const { error } = await db.from("friend_requests").insert({
+  const { error } = await db.from("friendships").insert({
     requester_id: user.id,
-    requester_name: data.name || user.email.split("@")[0],
     requester_email: user.email,
-    recipient_id: target.user_id,
-    recipient_name: target.name,
-    status: "pending",
-    created_at: new Date().toISOString()
+    addressee_id: target.user_id,
+    addressee_email: target.email || "",
+    status: "pending"
   });
 
   if (error) {
-    alert(error.message);
+    alert("Could not send request: " + error.message);
     return;
   }
 
-  closeMemberProfile();
-  await refreshFriendsAndChat();
-  alert(`Friend request sent to ${target.name}.`);
+  $("friendQueryInput").value = "";
+  alert(`Friend request sent to ${target.name}!`);
 }
 
 async function respondFriendRequest(requestId, status) {
-  await db.from("friend_requests").update({ status }).eq("id", requestId);
+  const { error } = await db
+    .from("friendships")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("id", requestId)
+    .eq("addressee_id", user.id);
+
+  if (error) {
+    alert("Could not update request: " + error.message);
+    return;
+  }
+
   await refreshFriendsAndChat();
+}
+
+function isAcceptedFriend(otherUserId) {
+  return Boolean(otherUserId) && acceptedFriends.some(f => f.user_id === otherUserId);
 }
 
 function renderDirectMessagesList(rows) {
   const box = $("friendMessages");
   if (!box) return;
 
-  box.innerHTML = (rows || []).map((m, idx) => {
+  if (!selectedFriendId || !isAcceptedFriend(selectedFriendId)) {
+    box.innerHTML = `<p class="muted">Add a friend and select them from Your Friends to chat.</p>`;
+    return;
+  }
+
+  const friendObj = acceptedFriends.find(f => f.user_id === selectedFriendId);
+  const myName = data.name || user.email.split("@")[0];
+
+  box.innerHTML = rows.map((m, idx) => {
     const mine = m.sender_id === user.id;
-    const msgKey = String(m.id || `dm_${m.sender_id}_${m.created_at}_${idx}`);
-    const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(m.media_url || "");
+    const senderName = mine ? myName : (m.sender_name || friendObj?.name || "Friend");
+    const senderAvatar = mine ? (data.avatar_url || "") : (friendObj?.avatar_url || "");
+    const senderDeco = mine ? (data.avatar_deco || "none") : (friendObj?.avatar_deco || "none");
+    const msgKey = m.id ? String(m.id) : `dm_${idx}_${m.created_at || ""}`;
+    const isVideo = m.media_type === "video" || (m.media_url && /\.(mp4|webm|mov)(\?|$)/i.test(m.media_url));
     const mediaHtml = m.media_url
       ? (isVideo
-        ? `<video class="media" src="${esc(m.media_url)}" controls playsinline></video>`
-        : `<img class="media" src="${esc(m.media_url)}" alt="Shared media">`)
+          ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video>`
+          : `<img class="media" src="${esc(m.media_url)}" alt="Shared media">`)
       : "";
-    const senderLabel = mine ? (data.name || "You") : (m.sender_name || "Friend");
-    const previewSnippet = m.content || (isVideo ? "[Video]" : "[Photo]");
-    const senderMember = knownMembers.find(mem => mem.user_id === m.sender_id);
-    const adminBadge = isAdminIdentity(senderMember?.email, senderLabel) ? `<span class="admin-badge-pill">ADMIN</span>` : "";
 
     return `
       <div id="msg_node_${esc(msgKey)}" class="msg ${mine ? "mine" : ""}">
-        <div class="inline" style="gap:8px;margin-bottom:4px">
-          <b class="member-link" onclick="openMemberProfile('${esc(m.sender_id || "")}', '${esc(senderLabel)}')">${esc(senderLabel)}</b>
-          ${adminBadge}
+        <div class="inline" style="gap:8px;margin-bottom:6px">
+          ${renderDecoratedAvatar(senderAvatar, senderDeco, "sm", senderName)}
+          <b class="member-link" onclick="openMemberProfileByUserId('${esc(m.sender_id || "")}', '${esc(senderName)}')">${esc(senderName)}</b>
+          ${isAdminIdentity("", senderName) ? `<span class="admin-badge-pill">ADMIN</span>` : ""}
         </div>
         ${renderReplyQuoteBlock(m)}
-        ${m.content ? `<div>${esc(m.content)}</div>` : ""}
+        <div>${esc(m.content || "")}</div>
         ${mediaHtml}
         ${renderMessageReactionBar(
           msgKey,
           "friend",
           0,
           0,
-          { sender: senderLabel, preview: previewSnippet },
-          { userId: m.sender_id, userName: senderLabel }
+          { sender: senderName, preview: m.content || (isVideo ? "Video" : "Photo") },
+          { userId: m.sender_id, userName: senderName }
         )}
+        <small class="muted">${new Date(m.created_at).toLocaleTimeString()}</small>
       </div>
     `;
-  }).join("") || `<p class="muted">No messages yet. Say hello to your friend.</p>`;
+  }).join("") || `<p class="muted">No messages with ${esc(friendObj?.name || "friend")} yet. Say hello!</p>`;
+
+  box.scrollTop = box.scrollHeight;
 }
 
-async function loadFriendMessages() {
-  if (!user || !selectedFriendId) return;
+async function loadDirectMessages() {
+  const box = $("friendMessages");
+  if (!box) return;
+
+  if (!user || !selectedFriendId || !isAcceptedFriend(selectedFriendId)) {
+    cachedDirectRows = [];
+    renderDirectMessagesList([]);
+    return;
+  }
+
   const { data: rows, error } = await db
     .from("direct_messages")
     .select("*")
@@ -6113,66 +5758,533 @@ async function loadFriendMessages() {
     .limit(120);
 
   if (error) {
-    $("friendMessages").innerHTML = `<p class="muted">${esc(error.message)}</p>`;
+    box.innerHTML = `<p class="muted">Could not load friend chat: ${esc(error.message)}</p>`;
     return;
   }
 
-  cachedDirectRows = rows || [];
-  const box = $("friendMessages");
+  cachedDirectRows = Array.isArray(rows) ? rows : [];
   renderDirectMessagesList(cachedDirectRows);
-  box.scrollTop = box.scrollHeight;
+}
+
+function getDmChannelName(uidA, uidB) {
+  const pair = [String(uidA || ""), String(uidB || "")].sort();
+  return `dm_pair_${pair[0]}_${pair[1]}`;
+}
+
+function subscribeFriendTypingChannel() {
+  if (typingChannel) {
+    db.removeChannel(typingChannel);
+    typingChannel = null;
+  }
+  if (!user || !selectedFriendId || !isAcceptedFriend(selectedFriendId)) return;
+
+  const chName = "typing_" + getDmChannelName(user.id, selectedFriendId);
+  typingChannel = db.channel(chName)
+    .on("broadcast", { event: "typing" }, payload => {
+      const p = payload?.payload || {};
+      if (!p.fromUserId || p.fromUserId === user.id) return;
+      if (p.fromUserId !== selectedFriendId) return;
+
+      const box = $("friendTypingBox");
+      const txt = $("friendTypingText");
+      if (!box || !txt) return;
+
+      if (p.isTyping) {
+        txt.textContent = `${p.fromName || "Friend"} is typing`;
+        box.classList.remove("hidden");
+        clearTimeout(typingHideTimer);
+        typingHideTimer = setTimeout(() => {
+          box.classList.add("hidden");
+        }, 2200);
+      } else {
+        box.classList.add("hidden");
+      }
+    })
+    .subscribe();
+}
+
+function handleFriendTyping() {
+  if (!user || !selectedFriendId || !isAcceptedFriend(selectedFriendId) || !typingChannel) return;
+  const now = Date.now();
+  if (now - lastTypingSentAt < 650) return;
+  lastTypingSentAt = now;
+
+  typingChannel.send({
+    type: "broadcast",
+    event: "typing",
+    payload: {
+      fromUserId: user.id,
+      fromName: data.name || user.email.split("@")[0],
+      isTyping: true
+    }
+  });
+}
+
+function handleFriendComposerKeydown(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendFriendMessage();
+  }
 }
 
 async function sendFriendMessage() {
-  if (!user || !selectedFriendId) return;
-  const isFriend = acceptedFriends.some(f => f.user_id === selectedFriendId);
-  if (!isFriend) {
-    alert("You can only send messages to accepted friends.");
+  if (!user || !selectedFriendId || !isAcceptedFriend(selectedFriendId)) {
+    alert("Select an accepted friend first.");
     return;
   }
 
-  const text = $("friendMessageText").value.trim();
-  const file = $("friendMedia").files[0];
-  if (!text && !file) return;
-
   const btn = $("sendFriendMsgBtn");
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
 
   try {
-    const uploaded = await uploadMedia(file, "dm");
-    const replyObj = activeReplyState.friend;
+    const content = $("friendMessageText").value.trim();
+    const file = $("friendMedia").files[0];
+    let mediaUrl = "";
+    let mediaType = "";
+
+    if (file) {
+      const uploaded = await uploadMedia(file);
+      mediaUrl = uploaded.url;
+      mediaType = uploaded.type;
+    }
+
+    if (!content && !mediaUrl) return;
+
+    const replyMeta = activeReplyState.friend;
+    const senderName = data.name || user.email.split("@")[0];
     const payload = {
       sender_id: user.id,
-      sender_name: data.name || user.email.split("@")[0],
+      sender_name: senderName,
       recipient_id: selectedFriendId,
-      content: text,
-      media_url: uploaded.url || "",
-      media_type: uploaded.type || "",
-      reply_to_id: replyObj?.id || "",
-      reply_to_sender: replyObj?.sender || "",
-      reply_to_preview: replyObj?.preview || "",
-      created_at: new Date().toISOString()
+      content,
+      media_url: mediaUrl,
+      media_type: mediaType,
+      reply_to_id: replyMeta?.id || "",
+      reply_to_sender: replyMeta?.sender || "",
+      reply_to_preview: replyMeta?.preview || ""
     };
 
-    const { error } = await db.from("direct_messages").insert(payload);
-    if (error) {
-      alert(error.message);
-      return;
-    }
+    const { data: insertedRow, error } = await db
+      .from("direct_messages")
+      .insert(payload)
+      .select()
+      .single();
+    if (error) throw error;
 
     $("friendMessageText").value = "";
     $("friendMedia").value = "";
     syncFileName("friendMedia", "friendMediaName");
     clearReplyTarget("friend");
-    await loadFriendMessages();
+    if ($("friendTypingBox")) $("friendTypingBox").classList.add("hidden");
+
+    if (typingChannel) {
+      typingChannel.send({
+        type: "broadcast",
+        event: "typing",
+        payload: { fromUserId: user.id, fromName: senderName, isTyping: false }
+      });
+    }
+
+    if (insertedRow && !cachedDirectRows.some(r => r.id && r.id === insertedRow.id)) {
+      cachedDirectRows = [...cachedDirectRows, insertedRow];
+      renderDirectMessagesList(cachedDirectRows);
+    } else {
+      await loadDirectMessages();
+    }
   } catch (err) {
-    alert(err.message);
+    alert("Could not send message: " + err.message);
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 }
 
-/* ==================== COMMUNITY CHAT (PRO ONLY) ==================== */
+/* ==================== LEADERBOARD ==================== */
+async function loadLeaderboard() {
+  const statusEl = $("rankBoardStatus");
+  const listEl = $("leaderboardList");
+  if (!listEl) return;
+
+  if (statusEl) statusEl.textContent = "Loading...";
+
+  const { data: rows, error } = await db
+    .from("public_profiles")
+    .select("*")
+    .order("xp", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    if (statusEl) statusEl.textContent = "";
+    listEl.innerHTML = `<p class="muted">Could not load member ranks: ${esc(error.message)}</p>`;
+    return;
+  }
+
+  let members = Array.isArray(rows) ? rows : [];
+  const myCompletedCount = Object.values(data.done || {}).reduce(
+    (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+    0
+  );
+  const myXp = computeXp(myCompletedCount);
+  const myGrindStats = computeGrindStats(data.done);
+
+  if (user) {
+    const meRecord = {
+      user_id: user.id,
+      email: user.email,
+      name: data.name || user.email.split("@")[0],
+      bio: data.bio || "",
+      custom_status: data.custom_status || "",
+      avatar_url: data.avatar_url || "",
+      banner_url: data.banner_url || "",
+      banner_type: data.banner_type || "",
+      rank_card_media_url: data.rank_card_media_url || "",
+      rank_card_media_type: data.rank_card_media_type || "",
+      avatar_deco: data.avatar_deco || "none",
+      card_theme: data.card_theme || "obsidian",
+      sub_plan: hasActivePro() ? (mySubscription.plan_price || mySubscription.plan || "PRO") : "",
+      xp: myXp,
+      grind_days: myGrindStats.grindDays,
+      current_streak: myGrindStats.currentStreak,
+      streak_broken: myGrindStats.streakBroken,
+      updated_at: new Date().toISOString()
+    };
+    const idx = members.findIndex(m => m.user_id === user.id);
+    if (idx >= 0) members[idx] = { ...members[idx], ...meRecord };
+    else members.push(meRecord);
+  }
+
+  knownMembers = members.slice();
+
+  members.sort((a, b) => {
+    const xpDiff = formatXp(b.xp) - formatXp(a.xp);
+    if (xpDiff !== 0) return xpDiff;
+    return (Number(b.grind_days) || 0) - (Number(a.grind_days) || 0);
+  });
+
+  if (statusEl) statusEl.textContent = `${members.length} members`;
+
+  listEl.innerHTML = members.map((m, idx) => {
+    const xpVal = formatXp(m.xp);
+    const grindDays = Number(m.grind_days) || 0;
+    const streakDays = Number(m.current_streak) || 0;
+    const rank = getRankByXp(xpVal, {
+      grindDays,
+      currentStreak: streakDays,
+      streakBroken: Boolean(m.streak_broken)
+    });
+    const isMe = user && m.user_id === user.id;
+    const name = m.name || "Member";
+    const statusTag = m.custom_status || "Focused on consistency";
+    const bgMediaUrl = m.rank_card_media_url || m.banner_url || "";
+    const bgMediaType = m.rank_card_media_url ? m.rank_card_media_type : m.banner_type;
+    const crestSvg = RANK_CRESTS[rank.crest] || RANK_CRESTS.starter;
+    const isOnline = isMe || (m.updated_at && (Date.now() - new Date(m.updated_at).getTime() < 20 * 60 * 1000));
+
+    const bgHtml = bgMediaUrl
+      ? `<div class="rank-row-bg-media">${renderBannerMedia(bgMediaUrl, bgMediaType, `${name} rank card background`)}</div>`
+      : "";
+
+    return `
+      <div class="rank-row ${isMe ? "is-me" : ""}">
+        ${bgHtml}
+        <div class="rank-row-left">
+          <span class="rank-pos ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
+          ${renderDecoratedAvatar(m.avatar_url || "", m.avatar_deco || "none", "md", name, "", Boolean(isOnline))}
+          <div class="rank-user-meta">
+            <div class="rank-user-name-line">
+              <span class="rank-user-name member-link" onclick="openMemberProfileByUserId('${esc(m.user_id || "")}', '${esc(name)}')">${esc(name)}</span>
+              ${isAdminIdentity(m.email, name) ? `<span class="admin-badge-pill">ADMIN</span>` : ""}
+              ${isMe ? `<span class="pro-pill">YOU</span>` : ""}
+              <span class="discord-tag-pill">✦ ${esc(statusTag)}</span>
+            </div>
+            <div class="muted" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${esc(m.bio || "No bio yet.")}</div>
+          </div>
+        </div>
+        <div class="rank-row-right">
+          <span class="rank-chip"><span class="mg-crest">${crestSvg}</span><span>${esc(rank.name)}</span></span>
+          <b style="font-size:15px">${xpVal} XP · ${grindDays}d (${streakDays}d streak)</b>
+        </div>
+      </div>
+    `;
+  }).join("") || `<p class="muted">No members found yet.</p>`;
+}
+
+/* ==================== DIGITAL PRODUCTS ($3 CREATOR STUDIO + COMMUNITY SHOWCASE) ==================== */
+function getMergedDigitalProducts() {
+  const map = new Map();
+  localDigitalProducts.forEach(p => {
+    if (p && p.id) map.set(p.id, p);
+  });
+  (Array.isArray(data.published_digital_products) ? data.published_digital_products : []).forEach(p => {
+    if (p && p.id) map.set(p.id, p);
+  });
+  return Array.from(map.values()).sort((a, b) =>
+    new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+  );
+}
+
+async function createDigitalProduct() {
+  if (!user) return;
+  if (!isThreeDollarPro()) {
+    alert("Publishing Digital Products requires the $3/month PRO tier.");
+    page("premium");
+    return;
+  }
+
+  const title = ($("courseTitle")?.value || "").trim();
+  const topic = ($("courseTopic")?.value || "").trim();
+  const digitalProduct = ($("courseDigitalProduct")?.value || "").trim();
+  const priceTag = ($("coursePriceTag")?.value || "").trim() || "$3 PRO Creator · Member Access";
+  const outline = ($("courseOutline")?.value || "").trim();
+
+  if (!title) {
+    alert("Please enter a Digital Product title.");
+    return;
+  }
+
+  const btn = $("createCourseBtn");
+  if (btn) btn.disabled = true;
+
+  try {
+    const file = $("courseMedia")?.files?.[0];
+    let mediaUrl = "";
+    let mediaType = "";
+
+    if (file) {
+      const uploaded = await uploadMedia(file);
+      mediaUrl = uploaded.url;
+      mediaType = uploaded.type;
+    }
+
+    const authorName = data.name || user.email.split("@")[0];
+    const prodObj = {
+      id: "prod_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      creator_id: user.id,
+      creator_name: authorName,
+      title,
+      topic: topic || "Digital Product",
+      digital_product: digitalProduct,
+      price_tag: priceTag,
+      outline,
+      media_url: mediaUrl,
+      media_type: mediaType,
+      created_at: new Date().toISOString()
+    };
+
+    const existingList = Array.isArray(data.published_digital_products)
+      ? data.published_digital_products
+      : [];
+    data.published_digital_products = [prodObj, ...existingList];
+
+    localDigitalProducts = [
+      prodObj,
+      ...localDigitalProducts.filter(item => item.id !== prodObj.id)
+    ];
+    writeStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, localDigitalProducts);
+
+    await save();
+
+    $("courseTitle").value = "";
+    $("courseTopic").value = "";
+    if ($("courseDigitalProduct")) $("courseDigitalProduct").value = "";
+    if ($("coursePriceTag")) $("coursePriceTag").value = "";
+    $("courseOutline").value = "";
+    $("courseMedia").value = "";
+    syncFileName("courseMedia", "courseMediaName");
+
+    await loadDigitalProducts();
+    alert("Digital Product published!");
+  } catch (err) {
+    alert("Could not publish digital product: " + err.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function deleteDigitalProduct(prodId) {
+  if (!user || !prodId) return;
+  data.published_digital_products = (Array.isArray(data.published_digital_products)
+    ? data.published_digital_products
+    : []).filter(item => item.id !== prodId);
+
+  localDigitalProducts = localDigitalProducts.filter(
+    item => !(item.id === prodId && item.creator_id === user.id)
+  );
+  writeStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, localDigitalProducts);
+
+  await save();
+  await loadDigitalProducts();
+}
+
+async function loadDigitalProducts() {
+  const listEl = $("courseList");
+  if (!listEl) return;
+
+  const { data: profileRows } = await db
+    .from("public_profiles")
+    .select("user_id, name, avatar_url, avatar_deco, data")
+    .limit(100);
+
+  const remoteProducts = [];
+  const profileMap = new Map();
+
+  (Array.isArray(profileRows) ? profileRows : []).forEach(p => {
+    profileMap.set(p.user_id, p);
+    const list = Array.isArray(p?.data?.published_digital_products)
+      ? p.data.published_digital_products
+      : [];
+    list.forEach(item => {
+      if (item && item.id) {
+        remoteProducts.push({
+          ...item,
+          creator_id: item.creator_id || p.user_id,
+          creator_name: item.creator_name || p.name || "PRO Creator"
+        });
+      }
+    });
+  });
+
+  const mergedMap = new Map();
+  getMergedDigitalProducts().forEach(item => mergedMap.set(item.id, item));
+  remoteProducts.forEach(item => mergedMap.set(item.id, item));
+
+  const items = Array.from(mergedMap.values()).sort((a, b) =>
+    new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+  );
+
+  listEl.innerHTML = items.map(c => {
+    const prof = profileMap.get(c.creator_id);
+    const creatorName = c.creator_name || prof?.name || "PRO Creator";
+    const isVideo = c.media_type === "video" || (c.media_url && /\.(mp4|webm|mov)(\?|$)/i.test(c.media_url));
+    const mediaHtml = c.media_url
+      ? (isVideo
+          ? `<video class="media" src="${esc(c.media_url)}" controls playsinline preload="metadata"></video>`
+          : `<img class="media" src="${esc(c.media_url)}" alt="${esc(c.title)}">`)
+      : "";
+
+    const productAccessHtml = c.digital_product
+      ? (/^https?:\/\//i.test(c.digital_product)
+          ? `<div style="margin-top:4px"><a href="${esc(c.digital_product)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:underline">Open Digital Product ↗</a></div>`
+          : `<div class="exercise-note"><b>Product Package:</b> ${esc(c.digital_product)}</div>`)
+      : "";
+
+    const canDelete = user && c.creator_id && c.creator_id === user.id;
+
+    return `
+      <article class="course-card">
+        <div class="verdict-head">
+          <span class="pro-pill">${esc(c.price_tag || "$3 CREATOR")}</span>
+          <small class="muted">${esc(c.topic || "Digital Product")}</small>
+        </div>
+        <h3 style="font-size:19px">${esc(c.title)}</h3>
+        <div class="inline" style="gap:8px">
+          ${renderDecoratedAvatar(prof?.avatar_url || "", prof?.avatar_deco || "none", "sm", creatorName)}
+          <span class="muted">By <b class="member-link" onclick="openMemberProfileByUserId('${esc(c.creator_id || "")}', '${esc(creatorName)}')">${esc(creatorName)}</b></span>
+        </div>
+        ${c.outline ? `<p style="font-size:14px;color:#e0e0e0;white-space:pre-line">${esc(c.outline)}</p>` : ""}
+        ${productAccessHtml}
+        ${mediaHtml}
+        <div class="inline" style="justify-content:space-between;margin-top:auto">
+          <small class="muted">${c.created_at ? new Date(c.created_at).toLocaleDateString() : ""}</small>
+          ${canDelete ? `<button type="button" class="danger" style="padding:5px 10px;font-size:12px;margin:0" onclick="deleteDigitalProduct('${esc(c.id)}')">Delete</button>` : ""}
+        </div>
+      </article>
+    `;
+  }).join("") || `<p class="muted">No digital products published yet. $3/month PRO members can publish from Creator Studio above.</p>`;
+}
+
+/* ==================== COMMUNITY CHAT (public.community_messages) ==================== */
+function renderCommunityMessagesList(rows) {
+  const box = $("messages");
+  if (!box) return;
+  const myName = data.name || user?.email?.split("@")[0] || "Member";
+
+  box.innerHTML = rows.map((m, idx) => {
+    const mine = Boolean(user && m.user_id && m.user_id === user.id);
+    const authorName = getMsgAuthor(m);
+    const msgText = getMsgText(m);
+    const member = knownMembers.find(k => k.user_id === m.user_id);
+    const avatarUrl = mine ? (data.avatar_url || "") : (member?.avatar_url || "");
+    const avatarDeco = mine ? (data.avatar_deco || "none") : (member?.avatar_deco || "none");
+    const msgKey = m.id ? String(m.id) : `comm_${idx}_${m.created_at || ""}`;
+    const isVideo = m.media_type === "video" || (m.media_url && /\.(mp4|webm|mov)(\?|$)/i.test(m.media_url));
+    const mediaHtml = m.media_url
+      ? (isVideo
+          ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video>`
+          : `<img class="media" src="${esc(m.media_url)}" alt="Shared media">`)
+      : "";
+    const isAdminMsg = isAdminIdentity(m.author_email || member?.email, authorName);
+
+    return `
+      <div id="msg_node_${esc(msgKey)}" class="msg ${mine ? "mine" : ""}">
+        <div class="inline" style="gap:8px;margin-bottom:6px">
+          ${renderDecoratedAvatar(avatarUrl, avatarDeco, "sm", authorName)}
+          <b class="member-link" onclick="openMemberProfileByUserId('${esc(m.user_id || "")}', '${esc(authorName)}')">${esc(authorName)}</b>
+          ${isAdminMsg ? `<span class="admin-badge-pill">ADMIN</span>` : ""}
+        </div>
+        ${renderReplyQuoteBlock(m)}
+        <div>${esc(msgText)}</div>
+        ${mediaHtml}
+        ${renderMessageReactionBar(
+          msgKey,
+          "community",
+          0,
+          0,
+          { sender: authorName, preview: msgText || (isVideo ? "Video" : "Photo") },
+          { userId: m.user_id, userName: authorName }
+        )}
+        <small class="muted">${m.created_at ? new Date(m.created_at).toLocaleTimeString() : ""}</small>
+      </div>
+    `;
+  }).join("") || `<p class="muted">No messages yet in ${esc(COMMUNITY_TABLE)}.</p>`;
+
+  box.scrollTop = box.scrollHeight;
+}
+
+async function loadMessages() {
+  const statusEl = $("chatStatus");
+  if (statusEl) statusEl.textContent = "Syncing...";
+
+  let rows = [];
+  let queryError = null;
+
+  const resOrdered = await db
+    .from(COMMUNITY_TABLE)
+    .select("*")
+    .order("created_at", { ascending: true })
+    .limit(100);
+
+  if (resOrdered.error) {
+    const resFallback = await db
+      .from(COMMUNITY_TABLE)
+      .select("*")
+      .limit(100);
+    queryError = resFallback.error;
+    rows = Array.isArray(resFallback.data) ? resFallback.data : [];
+  } else {
+    rows = Array.isArray(resOrdered.data) ? resOrdered.data : [];
+  }
+
+  if (queryError) {
+    if (statusEl) statusEl.textContent = "Error";
+    if ($("messages")) {
+      $("messages").innerHTML = `<p class="muted">Could not load ${esc(COMMUNITY_TABLE)}: ${esc(queryError.message)}</p>`;
+    }
+    return;
+  }
+
+  const mergedMap = new Map();
+  localCommunityMessages.forEach((m, i) => {
+    mergedMap.set(m.id ? String(m.id) : `loc_${i}`, m);
+  });
+  rows.forEach((m, i) => {
+    mergedMap.set(m.id ? String(m.id) : `db_${i}`, m);
+  });
+
+  cachedCommunityRows = Array.from(mergedMap.values());
+  renderCommunityMessagesList(cachedCommunityRows);
+  if (statusEl) statusEl.textContent = `${cachedCommunityRows.length} messages`;
+}
+
 function handleCommunityComposerKeydown(event) {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
@@ -6180,178 +6292,184 @@ function handleCommunityComposerKeydown(event) {
   }
 }
 
-function renderCommunityMessagesList(rows) {
-  const box = $("messages");
-  if (!box) return;
-
-  box.innerHTML = (rows || []).map((m, idx) => {
-    const mine = user && m.user_id === user.id;
-    const msgKey = String(m.id || `comm_${m.user_id}_${m.created_at}_${idx}`);
-    const isVideo = m.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(m.media_url || "");
-    const mediaHtml = m.media_url
-      ? (isVideo
-        ? `<video class="media" src="${esc(m.media_url)}" controls playsinline></video>`
-        : `<img class="media" src="${esc(m.media_url)}" alt="Shared media">`)
-      : "";
-
-    const memberMeta = knownMembers.find(mem => mem.user_id === m.user_id);
-    const deco = memberMeta?.avatar_deco || "none";
-    const statusTag = (memberMeta?.custom_status || "").trim();
-    const authorLabel = m.author || "Member";
-    const previewSnippet = m.content || (isVideo ? "[Video]" : "[Media]");
-    const adminBadge = isAdminIdentity(m.author_email || memberMeta?.email, authorLabel)
-      ? `<span class="admin-badge-pill">ADMIN</span>`
-      : "";
-
-    return `
-      <div id="msg_node_${esc(msgKey)}" class="msg ${mine ? "mine" : ""}">
-        <div class="inline" style="margin-bottom:6px;gap:10px">
-          ${renderAvatarWithDeco(m.avatar_url || memberMeta?.avatar_url || FALLBACK_AVATAR, deco, "sm")}
-          <div style="min-width:0">
-            <div class="inline" style="gap:6px">
-              <b class="member-link" onclick="openMemberProfile('${esc(m.user_id || "")}', '${esc(authorLabel)}', '${esc(m.avatar_url || "")}')">${esc(authorLabel)}</b>
-              ${adminBadge}
-              ${statusTag ? `<span class="discord-tag-pill" style="padding:2px 7px;font-size:11px">${esc(statusTag)}</span>` : ""}
-            </div>
-          </div>
-        </div>
-        ${renderReplyQuoteBlock(m)}
-        ${m.content ? `<div>${esc(m.content)}</div>` : ""}
-        ${mediaHtml}
-        ${renderMessageReactionBar(
-          msgKey,
-          "community",
-          0,
-          0,
-          { sender: authorLabel, preview: previewSnippet },
-          { userId: m.user_id, userName: authorLabel }
-        )}
-      </div>
-    `;
-  }).join("") || `<p class="muted">No messages yet. Start the conversation.</p>`;
-}
-
 async function sendMessage() {
-  if (!hasActivePro()) {
-    alert("Community Chat is for active PRO members.");
-    return;
-  }
-
-  const text = $("messageText").value.trim();
-  const file = $("chatMedia").files[0];
-  if (!text && !file) return;
-
+  if (!user) return;
   const btn = $("sendCommunityMsgBtn");
   if (btn) btn.disabled = true;
 
   try {
-    const uploaded = await uploadMedia(file, "community");
-    const replyObj = activeReplyState.community;
+    const text = $("messageText").value.trim();
+    const file = $("chatMedia").files[0];
+    let mediaUrl = "";
+    let mediaType = "";
 
-    const basePayload = {
+    if (file) {
+      const uploaded = await uploadMedia(file);
+      mediaUrl = uploaded.url;
+      mediaType = uploaded.type;
+    }
+
+    if (!text && !mediaUrl) return;
+
+    const replyMeta = activeReplyState.community;
+    const authorName = data.name || user.email.split("@")[0];
+
+    const primaryPayload = {
       user_id: user.id,
-      author: data.name || user.email.split("@")[0],
-      avatar_url: data.avatar_url || "",
-      content: text,
-      media_url: uploaded.url || "",
-      media_type: uploaded.type || "",
+      display_name: authorName,
+      message: text
+    };
+    if (mediaUrl) {
+      primaryPayload.media_url = mediaUrl;
+      primaryPayload.media_type = mediaType;
+    }
+    if (replyMeta?.id) {
+      primaryPayload.reply_to_id = replyMeta.id;
+      primaryPayload.reply_to_sender = replyMeta.sender || "";
+      primaryPayload.reply_to_preview = replyMeta.preview || "";
+    }
+
+    let inserted = null;
+    let insertErr = null;
+
+    const firstAttempt = await db.from(COMMUNITY_TABLE).insert(primaryPayload).select().single();
+    if (firstAttempt.error) {
+      const fallbackPayload = {
+        display_name: authorName,
+        message: text
+      };
+      const secondAttempt = await db.from(COMMUNITY_TABLE).insert(fallbackPayload).select().single();
+      inserted = secondAttempt.data;
+      insertErr = secondAttempt.error;
+    } else {
+      inserted = firstAttempt.data;
+    }
+
+    if (insertErr) throw insertErr;
+
+    const record = inserted || {
+      ...primaryPayload,
+      id: "cmsg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       created_at: new Date().toISOString()
     };
 
-    const extendedPayload = {
-      ...basePayload,
-      author_email: user.email,
-      reply_to_id: replyObj?.id || "",
-      reply_to_sender: replyObj?.sender || "",
-      reply_to_preview: replyObj?.preview || ""
-    };
-
-    let { error } = await db.from("messages").insert(extendedPayload);
-    if (error) {
-      const retry = await db.from("messages").insert(basePayload);
-      error = retry.error;
-    }
-
-    if (error) {
-      localCommunityMessages.push({
-        id: "local_comm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        ...extendedPayload
-      });
-      writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages.slice(-120));
-    }
-
-    if (isAdminIdentity(user.email, data.name)) {
-      await notifyOwner("Admin Announcement", text || "Admin posted new media in Community Chat.");
-    }
+    localCommunityMessages = [
+      ...localCommunityMessages.filter(x => !x.id || x.id !== record.id),
+      record
+    ].slice(-120);
+    writeStorageJson(LOCAL_COMMUNITY_MSGS_KEY, localCommunityMessages);
 
     $("messageText").value = "";
     $("chatMedia").value = "";
     syncFileName("chatMedia", "chatMediaName");
     clearReplyTarget("community");
+
+    if (!cachedCommunityRows.some(r => r.id && record.id && r.id === record.id)) {
+      cachedCommunityRows = [...cachedCommunityRows, record];
+      renderCommunityMessagesList(cachedCommunityRows);
+    }
     await loadMessages();
   } catch (err) {
-    alert(err.message);
+    alert("Could not send message: " + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
 }
 
-async function loadMessages() {
-  if (!hasActivePro()) return;
-  $("chatStatus").textContent = "Loading...";
+function subscribeRealtime() {
+  cleanupRealtimeChannels();
+  if (!user) return;
 
-  const { data: rows, error } = await db
-    .from("messages")
-    .select("*")
-    .order("created_at", { ascending: true })
-    .limit(120);
+  dmRealtimeChannel = db.channel("realtime_direct_messages")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, async payload => {
+      const row = payload.new;
+      if (!row) return;
+      if (row.sender_id !== user.id && row.recipient_id === user.id) {
+        const senderMember = knownMembers.find(m => m.user_id === row.sender_id);
+        pushAppNotification({
+          id: "dm_" + (row.id || Date.now()),
+          kind: "message",
+          title: `Message from ${row.sender_name || senderMember?.name || "Member"}`,
+          body: row.content || (row.media_type === "video" ? "Sent a video" : "Sent media"),
+          targetPage: "friendchat",
+          senderEmail: senderMember?.email || "",
+          senderName: row.sender_name || senderMember?.name || "",
+          createdAt: row.created_at
+        });
+      }
+      if (
+        selectedFriendId &&
+        ((row.sender_id === user.id && row.recipient_id === selectedFriendId) ||
+         (row.sender_id === selectedFriendId && row.recipient_id === user.id))
+      ) {
+        await loadDirectMessages();
+      }
+    })
+    .subscribe();
 
-  if (error) {
-    $("chatStatus").textContent = "Synced locally";
-    cachedCommunityRows = [...localCommunityMessages];
-    const box = $("messages");
-    renderCommunityMessagesList(cachedCommunityRows);
-    box.scrollTop = box.scrollHeight;
-    return;
-  }
+  communityRealtimeChannel = db.channel("realtime_community_messages")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: COMMUNITY_TABLE }, async payload => {
+      const row = payload.new;
+      if (!row) return;
+      const msgBody = getMsgText(row);
+      const authorName = getMsgAuthor(row);
+      if (!row.user_id || row.user_id !== user.id) {
+        const senderMember = knownMembers.find(m => m.user_id === row.user_id);
+        pushAppNotification({
+          id: "comm_" + (row.id || Date.now()),
+          kind: "message",
+          title: `Community Chat · ${authorName}`,
+          body: msgBody || (row.media_type === "video" ? "Shared a video" : "Shared media"),
+          targetPage: "community",
+          senderEmail: row.author_email || senderMember?.email || "",
+          senderName: authorName,
+          createdAt: row.created_at
+        });
+      }
+      if (!$("community").classList.contains("hidden")) {
+        await loadMessages();
+      }
+    })
+    .subscribe();
 
-  const dbRows = rows || [];
-  const merged = [...dbRows, ...localCommunityMessages].sort(
-    (a, b) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime()
-  );
+  reportsRealtimeChannel = db.channel("realtime_user_reports")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "user_reports" }, payload => {
+      const row = payload.new;
+      if (!row || row.reporter_id === user.id) return;
+      pushAppNotification({
+        id: "rep_" + (row.id || Date.now()),
+        kind: "report",
+        title: `User Report: ${row.reported_name || "Member"} (${row.reason || "Violation"})`,
+        body: `Reported by ${row.reporter_name || "Member"} · ${row.context || "Chat"}`,
+        targetPage: "ranks",
+        createdAt: row.created_at
+      });
+    })
+    .subscribe();
 
-  $("chatStatus").textContent = `${merged.length} messages`;
-  cachedCommunityRows = merged;
-  const box = $("messages");
-  renderCommunityMessagesList(cachedCommunityRows);
-  box.scrollTop = box.scrollHeight;
-}
+  adminNotifRealtimeChannel = db.channel("realtime_admin_notifications")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "admin_notifications" }, payload => {
+      const row = payload.new;
+      if (!row || row.user_id === user.id) return;
+      if (row.event_type === "Admin Announcement" || isAdminIdentity(row.user_email, row.user_name)) {
+        pushAppNotification({
+          id: "adm_" + (row.id || Date.now()),
+          kind: "admin",
+          title: row.event_type || "Admin Update",
+          body: row.details || "",
+          targetPage: "community",
+          senderEmail: OWNER_NOTIFY_EMAIL,
+          senderName: ADMIN_HANDLE,
+          createdAt: row.created_at
+        });
+      }
+    })
+    .subscribe();
 
-/* ==================== SESSION ==================== */
-async function start(session) {
-  user = session?.user || null;
-  $("auth").classList.toggle("hidden", !!user);
-  $("app").classList.toggle("hidden", !user);
-
-  if (user) {
-    await load();
-    await save();
-    await loadSubscriptionStatus();
-    await loadLeaderboard();
-    await pollActivityNotifications();
-    renderNotificationsUI();
-    setupRealtimeChannels();
-    page("home");
-  }
+  notificationPollInterval = setInterval(pollActivityNotifications, 12000);
 }
 
 hydrateIcons();
-renderExercises();
-renderFoodAdvice();
-renderNotificationsUI();
-
-db.auth.getSession().then(({ data }) => start(data.session));
-db.auth.onAuthStateChange((_, session) => start(session));
 </script>
 </body>
-                </html>
+</html>
