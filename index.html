@@ -6545,6 +6545,114 @@ async function saveProfile() {
 
 hydrateIcons();
 </script>
+<script>
+// === GIIBYE EMOJI & MEME GIF PACK (DROP-IN, NO REORDERING NEEDED) ===
+const GIIBYE_EMOJI_PACK = {
+  funnyEmojis: [
+    { label: "Laughing Hard", val: "😂" },
+    { label: "Crying Laughing", val: "😭" },
+    { label: "Skull", val: "💀" },
+    { label: "Clown", val: "🤡" },
+    { label: "Flex Muscle", val: "💪" },
+    { label: "Fire", val: "🔥" },
+    { label: "Melting", val: "🫠" },
+    { label: "Raised Eyebrow", val: "🤨" },
+    { label: "Speechless", val: "😶‍🌫️" },
+    { label: "Trophy", val: "🏆" }
+  ],
+  davidGogginsGifs: [
+    {
+      name: "Goggins Lift",
+      url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2x0b3F6Z3R1bG5wY3R2bHh5d2x2b3R2bHh5d2x2b3R2/3o7abKhO0uN34t8O1q/giphy.gif"
+    },
+    {
+      name: "Goggins Stay Hard",
+      url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ2F6d3R2bHh5d2x2b3R2bHh5d2x2b3R2bHh5d2x2b3R2/l0HlBO7eyXzSZkJri/giphy.gif"
+    }
+  ],
+  gigachadGifs: [
+    {
+      name: "GigaChad Phone",
+      url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHh5d2x2b3R2bHh5d2x2b3R2bHh5d2x2b3R2/CAYLVU5NRj6Bk/giphy.gif"
+    },
+    {
+      name: "GigaChad Smile",
+      url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHh5d2x2b3R2bHh5d2x2b3R2bHh5d2x2b3R2/26uf2YTg5ahEm7okE/giphy.gif"
+    }
+  ],
+  funnyMemeGifs: [
+    {
+      name: "Funny Reaction",
+      url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHh5d2x2b3R2bHh5d2x2b3R2bHh5d2x2b3R2/10uEX5kfeodYgo/giphy.gif"
+    },
+    {
+      name: "Gym Bro Laugh",
+      url: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHh5d2x2b3R2bHh5d2x2b3R2bHh5d2x2b3R2/3oz8xLd9DJq2l2VFtu/giphy.gif"
+    }
+  ]
+};
+
+function renderGiibyeEmojiPicker(containerId, onSelect) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+
+  box.innerHTML = `
+    <div style="background:#141418;border:1px solid #2a2a35;border-radius:12px;padding:10px;max-width:340px;color:#fff;font-family:sans-serif;">
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+        <button type="button" data-tab="emoji" class="gb-tab-btn" style="padding:4px 8px;border-radius:8px;border:1px solid #3f3f52;background:#23232f;color:#fff;cursor:pointer;font-size:12px;">😂 Funny Emojis</button>
+        <button type="button" data-tab="goggins" class="gb-tab-btn" style="padding:4px 8px;border-radius:8px;border:1px solid #3f3f52;background:#1a1a24;color:#fff;cursor:pointer;font-size:12px;">🔥 Goggins</button>
+        <button type="button" data-tab="chad" class="gb-tab-btn" style="padding:4px 8px;border-radius:8px;border:1px solid #3f3f52;background:#1a1a24;color:#fff;cursor:pointer;font-size:12px;">🗿 GigaChad</button>
+        <button type="button" data-tab="meme" class="gb-tab-btn" style="padding:4px 8px;border-radius:8px;border:1px solid #3f3f52;background:#1a1a24;color:#fff;cursor:pointer;font-size:12px;">🤣 Meme GIFs</button>
+      </div>
+      <div class="gb-picker-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:210px;overflow-y:auto;"></div>
+    </div>
+  `;
+
+  const grid = box.querySelector(".gb-picker-grid");
+  const tabs = box.querySelectorAll(".gb-tab-btn");
+
+  function drawTab(tabName) {
+    tabs.forEach(t => {
+      t.style.background = t.dataset.tab === tabName ? "#2e2e40" : "#1a1a24";
+    });
+
+    if (tabName === "emoji") {
+      grid.style.gridTemplateColumns = "repeat(5,1fr)";
+      grid.innerHTML = GIIBYE_EMOJI_PACK.funnyEmojis.map(item => `
+        <button type="button" title="${item.label}" data-emoji="${item.val}"
+          style="font-size:22px;padding:6px;border-radius:8px;border:1px solid #282834;background:#1b1b24;cursor:pointer;">
+          ${item.val}
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("button[data-emoji]").forEach(btn => {
+        btn.onclick = () => onSelect && onSelect({ type: "emoji", value: btn.dataset.emoji });
+      });
+    } else {
+      const list = tabName === "goggins"
+        ? GIIBYE_EMOJI_PACK.davidGogginsGifs
+        : tabName === "chad"
+          ? GIIBYE_EMOJI_PACK.gigachadGifs
+          : GIIBYE_EMOJI_PACK.funnyMemeGifs;
+
+      grid.style.gridTemplateColumns = "repeat(2,1fr)";
+      grid.innerHTML = list.map(gif => `
+        <button type="button" title="${gif.name}" data-gif="${gif.url}"
+          style="padding:4px;border-radius:8px;border:1px solid #282834;background:#1b1b24;cursor:pointer;overflow:hidden;">
+          <img src="${gif.url}" alt="${gif.name}" style="width:100%;height:74px;object-fit:cover;border-radius:6px;display:block;">
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("button[data-gif]").forEach(btn => {
+        btn.onclick = () => onSelect && onSelect({ type: "gif", value: btn.dataset.gif });
+      });
+    }
+  }
+
+  tabs.forEach(t => t.addEventListener("click", () => drawTab(t.dataset.tab)));
+  drawTab("emoji");
+}
+</script>
 
 </body>
 </html>
