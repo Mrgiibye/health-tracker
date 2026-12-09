@@ -1638,6 +1638,14 @@ input:focus, textarea:focus, select:focus {
 .pro-brand-row { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .pro-hero h2 { font-size: 32px; font-weight: 800; line-height: 1.2; letter-spacing: -0.3px; }
 
+.milestone-banner {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.11), rgba(255, 255, 255, 0.03));
+}
+
 .price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
 
 .price-card {
@@ -2681,33 +2689,6 @@ input:focus, textarea:focus, select:focus {
             </div>
           </div>
 
-          <div class="owner-premium-box">
-            <div class="verdict-head">
-              <div>
-                <b style="font-size:16px">Owner ↔ Premium Direct Line</b>
-                <p class="muted" style="margin-top:2px">Send custom requests to Owner (<b>mr giibye</b>) or send special offers / announcements to Premium members.</p>
-              </div>
-              <span class="pro-pill">OWNER LINK</span>
-            </div>
-
-            <div class="inline" style="margin-top:10px">
-              <select id="ownerPremiumChannel" style="margin:0;flex:1;min-width:190px">
-                <option value="request">Request to Owner (Custom Plan / Help / Support)</option>
-                <option value="offer">Special Offer / Promo Drop (Owner → Premium)</option>
-              </select>
-              <input id="ownerPremiumSubject" maxlength="80" placeholder="Subject (e.g. Custom Routine Request or 3-Week Promo)" style="margin:0;flex:1.4;min-width:200px">
-            </div>
-
-            <textarea id="ownerPremiumMessage" rows="2" maxlength="500" placeholder="Write your request to the owner or special offer message for Premium members..."></textarea>
-
-            <div class="inline">
-              <button type="button" onclick="sendOwnerPremiumLinkMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
-              <button type="button" class="secondary" onclick="loadOwnerPremiumMessages()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Refresh</span></span></button>
-            </div>
-
-            <div id="ownerPremiumMessagesList" class="owner-msg-feed"></div>
-          </div>
-
           <div class="pro-table-card">
             <div class="pro-table-head">
               <span>FEATURE</span>
@@ -3054,7 +3035,9 @@ const ACHIEVEMENT_LOGOS = {
       </radialGradient>
     </defs>
     <path d="M28 4l19 7v16c0 13-8 21.5-19 24-11-2.5-19-11-19-24V11l19-7z" fill="#18080b" stroke="url(#achGogginsRim)" stroke-width="2.4"/>
+    <!-- David Goggins buzzcut head & intense jaw/brow silhouette -->
     <path d="M28 11c-7.5 0-12.5 5-12.5 12.2 0 2.5.6 4.7 1.6 6.4-.8.7-1.1 2-.5 3.2.5 1 1.4 1.4 2.1 1.5 1.8 4.2 5 6.8 9.3 6.8s7.5-2.6 9.3-6.8c.7-.1 1.6-.5 2.1-1.5.6-1.2.3-2.5-.5-3.2 1-1.7 1.6-3.9 1.6-6.4C40.5 16 35.5 11 28 11z" fill="url(#achGogginsSkin)" stroke="#fca5a5" stroke-width="1.3"/>
+    <!-- Buzzcut hairline & fierce brow -->
     <path d="M17.5 20.5c2.2-5.2 6.2-7.5 10.5-7.5s8.3 2.3 10.5 7.5c-3-1.4-6.6-2-10.5-2s-7.5.6-10.5 2z" fill="#09090b"/>
     <path d="M20 24.5l6.2 1.8M36 24.5l-6.2 1.8" stroke="#fef2f2" stroke-width="2" stroke-linecap="round"/>
     <circle cx="23.5" cy="27.2" r="1.4" fill="#ffffff"/>
@@ -3091,6 +3074,7 @@ function evaluateAchievements(sourceData = data) {
   const habitsList = Array.isArray(sourceData?.habits) ? sourceData.habits : [];
   const workoutLogs = getWorkoutLogsList(sourceData);
 
+  // Group workout sessions by date_key
   const sessionsByDate = {};
   workoutLogs.forEach(w => {
     const dk = w.date_key || String(w.created_at || "").slice(0, 10);
@@ -3099,6 +3083,7 @@ function evaluateAchievements(sourceData = data) {
     sessionsByDate[dk].push(w);
   });
 
+  // Collect all active dates sorted ascending
   const allDateKeys = Array.from(new Set([
     ...Object.keys(doneMap).filter(k => parseDateKey(k) && Array.isArray(doneMap[k]) && doneMap[k].length > 0),
     ...Object.keys(sessionsByDate)
@@ -3107,11 +3092,13 @@ function evaluateAchievements(sourceData = data) {
   let healthyQualified = false;
   let grindHardQualified = false;
 
+  // Check per-day conditions for HEALTHY and GRIND HARD (rest days are allowed)
   allDateKeys.forEach(dk => {
     const completedIndices = Array.isArray(doneMap[dk]) ? doneMap[dk] : [];
     const completedCount = completedIndices.length;
     const dayWorkouts = sessionsByDate[dk] || [];
 
+    // Identify periods trained on this day (from timer logs or habit labels)
     const periods = new Set(dayWorkouts.map(w => w.period).filter(Boolean));
     completedIndices.forEach(idx => {
       const label = String(habitsList[idx] || "").toLowerCase();
@@ -3126,16 +3113,19 @@ function evaluateAchievements(sourceData = data) {
     const hasWorkout = dayWorkouts.length > 0 || periods.size > 0;
     const distinctPeriods = periods.size;
 
+    // 1. HEALTHY: 1 workout session (Morning, Afternoon, or Evening), rest days allowed, 5 <= completed habits < 7
     if (hasWorkout && distinctPeriods === 1 && completedCount >= 5 && completedCount < 7) {
       healthyQualified = true;
     }
 
+    // 2. GRIND HARD: >= 7 completed habits, trained Morning+Afternoon or Morning+Evening (or 2+ sessions), rest days allowed
     const hasMorningAndOther = periods.has("Morning") && (periods.has("Afternoon") || periods.has("Evening"));
     if (completedCount >= 7 && (hasMorningAndOther || distinctPeriods >= 2 || dayWorkouts.length >= 2)) {
       grindHardQualified = true;
     }
   });
 
+  // 3. Hard Achievements: >= 3 completed habits per day INCLUDING workout every consecutive day
   const hardValidDates = allDateKeys.filter(dk => {
     const completedIndices = Array.isArray(doneMap[dk]) ? doneMap[dk] : [];
     const dayWorkouts = sessionsByDate[dk] || [];
@@ -3168,8 +3158,11 @@ function evaluateAchievements(sourceData = data) {
     }
   }
 
+  // GOD (1095 days = 3 years): once unlocked, NEVER lost even if streak breaks later
   const persistedGod = Boolean(sourceData?.god_unlocked_permanent);
   const godUnlocked = persistedGod || maxHardStreak >= 1095;
+
+  // LEGEND (365 days = 1 year) & DAVID GOGGINS (730 days = 2 years): require active unbroken streak (unless God is permanent, Legend/Goggins follow streak rule)
   const legendUnlocked = currentHardStreak >= 365;
   const davidGogginsUnlocked = currentHardStreak >= 730;
 
@@ -3337,6 +3330,7 @@ async function finishExerciseWorkout(exId) {
     created_at: now.toISOString()
   });
 
+  // Automatically check off the workout habit for today so the workout day counts immediately
   if (!Array.isArray(data.habits) || !data.habits.length) {
     data.habits = ["Drink Water", "Exercise", "Read for 10 Minutes"];
   }
@@ -3572,7 +3566,6 @@ let chatReactionsMap = readStorageJson(LOCAL_REACTIONS_KEY, {});
 let localDigitalProducts = readStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, []);
 let appNotifications = readStorageJson(LOCAL_NOTIFS_KEY, []);
 let userReportsList = readStorageJson(LOCAL_REPORTS_KEY, []);
-let ownerPremiumMessages = readStorageJson(LOCAL_OWNER_PREMIUM_MSGS_KEY, []);
 let activeReplyState = {
   friend: null
 };
@@ -4248,78 +4241,98 @@ function reportSelectedFriend() {
 
 async function submitUserReport() {
   if (!user || !pendingReportContext) return;
-  const reason = $("reportReasonSelect")?.value || "Achievement / Habit Cheating";
-  const details = ($("reportDetailsInput")?.value || "").trim();
-  const reporterName = data.name || user.email.split("@")[0];
+  const reason = $("reportReasonSelect").value;
+  const details = ($("reportDetailsInput").value || "").trim();
+  const reporterName = data.name || user.email;
+  const ctx = pendingReportContext;
 
   const reportPayload = {
     id: "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     reporter_id: user.id,
     reporter_name: reporterName,
     reporter_email: user.email,
-    target_user_id: pendingReportContext.targetUserId,
-    target_name: pendingReportContext.targetName || "Member",
-    target_email: pendingReportContext.targetEmail || "",
-    source: pendingReportContext.source || "Member Ranks",
+    target_user_id: ctx.targetUserId,
+    target_name: ctx.targetName || "Member",
+    target_email: ctx.targetEmail || "",
+    source: ctx.source || "Member Audit",
     reason,
     details,
     created_at: new Date().toISOString()
   };
 
-  userReportsList = [reportPayload, ...userReportsList];
+  userReportsList = [reportPayload, ...userReportsList].slice(0, 100);
   writeStorageJson(LOCAL_REPORTS_KEY, userReportsList);
+
+  pushAppNotification({
+    id: "rep_ntf_" + reportPayload.id,
+    kind: "report",
+    title: `Report submitted against ${reportPayload.target_name}`,
+    body: `${reason}${details ? ` — ${details}` : ""}`,
+    targetPage: "ranks",
+    createdAt: reportPayload.created_at
+  });
 
   await db.from("admin_notifications").insert({
     user_id: user.id,
     user_email: user.email,
     user_name: reporterName,
     event_type: "User Fraud / Abuse Report",
-    details: `Reported ${reportPayload.target_name} (${reportPayload.target_email || reportPayload.target_user_id}) from ${reportPayload.source} | Reason: ${reason}${details ? " | Notes: " + details : ""}`
+    details: `Reported ${reportPayload.target_name} (${reportPayload.target_email || reportPayload.target_user_id}) from ${reportPayload.source}. Reason: ${reason}. ${details}`
   });
 
-  if (reportsRealtimeChannel) {
-    try {
-      await reportsRealtimeChannel.send({
-        type: "broadcast",
-        event: "user_report",
-        payload: reportPayload
-      });
-    } catch {}
-  }
-
   closeReportModal();
-  alert(`Report submitted to Admin (${ADMIN_HANDLE}). Thank you for helping keep ranks fair.`);
+  alert(`Report sent to ${OWNER_NOTIFY_EMAIL} & Admin (${ADMIN_HANDLE}).`);
 }
 
 /* ==================== OWNER <-> PREMIUM DIRECT LINE ==================== */
-async function sendOwnerPremiumLinkMessage() {
-  if (!user) return;
-  const channel = $("ownerPremiumChannel")?.value || "request";
-  const subject = ($("ownerPremiumSubject")?.value || "").trim();
-  const bodyText = ($("ownerPremiumMessage")?.value || "").trim();
-
-  if (!subject && !bodyText) {
-    alert("Please enter a subject or message first.");
+function renderOwnerPremiumMessages() {
+  const box = $("ownerPremiumMessagesList");
+  if (!box) return;
+  if (!ownerPremiumMessages.length) {
+    box.innerHTML = `<p class="muted" style="font-size:13px">No owner/premium messages yet. Send a request to the owner or a special offer to Premium members.</p>`;
     return;
   }
 
-  const senderName = isAdminIdentity(user.email, data.name)
-    ? ADMIN_HANDLE
-    : (data.name || user.email.split("@")[0]);
+  box.innerHTML = ownerPremiumMessages.map(m => {
+    const isOffer = m.channel === "offer";
+    const badgeText = isOffer ? "OWNER → PREMIUM OFFER" : "REQUEST TO OWNER";
+    return `
+      <div class="owner-msg-card">
+        <div class="verdict-head" style="margin-bottom:4px">
+          <span class="pro-pill" style="font-size:10px">${badgeText}</span>
+          <small class="muted" style="font-size:11.5px">${esc(m.sender_name)} · ${new Date(m.created_at).toLocaleString()}</small>
+        </div>
+        <b style="font-size:14.5px;display:block">${esc(m.subject)}</b>
+        <p class="muted" style="font-size:13.5px;margin-top:4px;white-space:pre-line">${esc(m.message)}</p>
+      </div>
+    `;
+  }).join("");
+}
 
-  const item = {
+async function sendOwnerPremiumLinkMessage() {
+  if (!user) return;
+  const channel = $("ownerPremiumChannel").value || "request";
+  const subject = ($("ownerPremiumSubject").value || "").trim();
+  const message = ($("ownerPremiumMessage").value || "").trim();
+
+  if (!message) {
+    alert("Please write your message first.");
+    return;
+  }
+
+  const senderName = data.name || user.email;
+  const entry = {
     id: "opm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    channel,
+    subject: subject || (channel === "offer" ? "Special Offer for Premium" : "Request for Owner mr giibye"),
+    message,
     sender_id: user.id,
     sender_name: senderName,
     sender_email: user.email,
-    is_admin: isAdminIdentity(user.email, data.name),
-    channel,
-    subject: subject || (channel === "offer" ? "Special Offer for Premium" : "Request to Owner"),
-    message: bodyText,
     created_at: new Date().toISOString()
   };
 
-  ownerPremiumMessages = [item, ...ownerPremiumMessages].slice(0, 60);
+  ownerPremiumMessages = [entry, ...ownerPremiumMessages].slice(0, 60);
   writeStorageJson(LOCAL_OWNER_PREMIUM_MSGS_KEY, ownerPremiumMessages);
 
   await db.from("admin_notifications").insert({
@@ -4327,234 +4340,735 @@ async function sendOwnerPremiumLinkMessage() {
     user_email: user.email,
     user_name: senderName,
     event_type: channel === "offer" ? "Premium Special Offer" : "Owner Request",
-    details: `[${item.subject}] ${item.message} (From: ${senderName})`
+    details: `[${entry.subject}] ${message}`
   });
 
-  if ($("ownerPremiumSubject")) $("ownerPremiumSubject").value = "";
-  if ($("ownerPremiumMessage")) $("ownerPremiumMessage").value = "";
+  $("ownerPremiumSubject").value = "";
+  $("ownerPremiumMessage").value = "";
   renderOwnerPremiumMessages();
-  alert("Sent!");
+  alert(channel === "offer"
+    ? "Special offer sent to Premium & logged for Owner!"
+    : "Your request has been sent to Owner (mr giibye)!");
 }
 
 async function loadOwnerPremiumMessages() {
   const { data: rows } = await db
     .from("admin_notifications")
     .select("*")
-    .in("event_type", ["Owner Request", "Premium Special Offer", "Admin Announcement"])
+    .in("event_type", ["Premium Special Offer", "Owner Request"])
     .order("created_at", { ascending: false })
-    .limit(25);
+    .limit(30);
 
-  if (rows && rows.length) {
-    const dbItems = rows.map(r => ({
-      id: "db_opm_" + r.id,
-      sender_id: r.user_id,
-      sender_name: isAdminIdentity(r.user_email, r.user_name) ? ADMIN_HANDLE : (r.user_name || r.user_email || "Member"),
-      sender_email: r.user_email || "",
-      is_admin: isAdminIdentity(r.user_email, r.user_name),
-      channel: r.event_type === "Owner Request" ? "request" : "offer",
-      subject: r.event_type,
-      message: r.details || "",
-      created_at: r.created_at
-    }));
-    const mergedMap = new Map();
-    [...dbItems, ...ownerPremiumMessages].forEach(m => {
-      if (!mergedMap.has(m.id)) mergedMap.set(m.id, m);
+  if (Array.isArray(rows) && rows.length) {
+    const mapped = rows.map(r => {
+      const raw = String(r.details || "");
+      const match = raw.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
+      return {
+        id: "db_opm_" + r.id,
+        channel: r.event_type === "Premium Special Offer" ? "offer" : "request",
+        subject: match ? match[1] : r.event_type,
+        message: match ? match[2] : raw,
+        sender_id: r.user_id,
+        sender_name: r.user_name || r.user_email || "Member",
+        sender_email: r.user_email || "",
+        created_at: r.created_at || new Date().toISOString()
+      };
     });
-    ownerPremiumMessages = Array.from(mergedMap.values()).slice(0, 60);
+    const existingIds = new Set(ownerPremiumMessages.map(x => x.id));
+    const merged = [...ownerPremiumMessages];
+    mapped.forEach(item => {
+      if (!existingIds.has(item.id)) merged.push(item);
+    });
+    merged.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    ownerPremiumMessages = merged.slice(0, 60);
     writeStorageJson(LOCAL_OWNER_PREMIUM_MSGS_KEY, ownerPremiumMessages);
   }
   renderOwnerPremiumMessages();
 }
 
-function renderOwnerPremiumMessages() {
-  const box = $("ownerPremiumMessagesList");
+/* ==================== RENDER STATIC ICONS & FOOD CARDS ==================== */
+function renderStaticIcons() {
+  document.querySelectorAll("[data-icon]").forEach(el => {
+    const key = el.getAttribute("data-icon");
+    if (ICONS[key]) el.innerHTML = ICONS[key];
+  });
+}
+
+function renderFoodSection(containerId, items) {
+  const box = $(containerId);
   if (!box) return;
-  if (!ownerPremiumMessages.length) {
-    box.innerHTML = `<p class="muted" style="font-size:13px">No requests or special offers yet. Send one above.</p>`;
-    return;
-  }
-  box.innerHTML = ownerPremiumMessages.map(m => `
-    <div class="owner-msg-card">
-      <div class="verdict-head" style="margin-bottom:4px">
-        <div class="inline" style="gap:6px">
-          <span class="pro-pill" style="font-size:9.5px">${m.channel === "offer" ? "SPECIAL OFFER" : "OWNER REQUEST"}</span>
-          <b>${esc(m.sender_name)}</b>
-          ${m.is_admin ? `<span class="admin-badge-pill">ADMIN</span>` : ""}
-        </div>
-        <small class="muted" style="font-size:11.5px">${new Date(m.created_at).toLocaleString()}</small>
+  box.innerHTML = items.map(f => `
+    <div class="food-item-card">
+      <div class="food-illus-box">
+        <img src="${f.img}" alt="${esc(f.name)}">
       </div>
-      <div style="font-weight:700;font-size:14px">${esc(m.subject)}</div>
-      ${m.message ? `<p class="muted" style="font-size:13px;margin-top:3px;color:#e4e4e7">${esc(m.message)}</p>` : ""}
+      <div class="food-item-top">
+        <b>${esc(f.name)}</b>
+        <span class="kcal-tag">${esc(f.kcal)}</span>
+      </div>
+      <p class="muted" style="font-size:13px">${esc(f.note)}</p>
     </div>
   `).join("");
 }
 
-function renderIcons() {
-  document.querySelectorAll(".ico").forEach(el => {
-    const name = el.getAttribute("data-icon");
-    if (name && ICONS[name]) el.innerHTML = ICONS[name];
-  });
+function renderFoodAdvice() {
+  renderFoodSection("foodPart1", FOOD_FRUITS);
+  renderFoodSection("foodPart2", FOOD_MEATS);
+  renderFoodSection("foodPart3", FOOD_DRINKS);
 }
 
-function setDailyQuote() {
-  const idx = new Date().getDate() % quotes.length;
-  if ($("dailyQuoteText")) $("dailyQuoteText").textContent = quotes[idx];
+/* ==================== XP & RANK SYSTEM (+10 XP / HABIT · 1,000 XP / RANK) ==================== */
+function computeTotalXp(sourceData = data) {
+  let completedHabitsTotal = 0;
+  if (sourceData && sourceData.done && typeof sourceData.done === "object") {
+    Object.values(sourceData.done).forEach(arr => {
+      if (Array.isArray(arr)) completedHabitsTotal += arr.length;
+    });
+  }
+  return completedHabitsTotal * XP_PER_HABIT;
 }
 
-function syncFileName(inputId, labelId) {
-  const input = $(inputId);
-  const label = $(labelId);
-  if (!input || !label) return;
-  const f = input.files?.[0];
-  label.textContent = f ? `${f.name} (${(f.size / (1024 * 1024)).toFixed(1)} MB)` : "No file chosen";
+function computeStreak(doneMap = data.done) {
+  let s = 0;
+  for (let i = 0; i < 365; i++) {
+    const k = dateOffsetKey(-i);
+    if (Array.isArray(doneMap?.[k]) && doneMap[k].length) s++;
+    else if (i > 0) break;
+  }
+  return s;
 }
 
-function renderAvatarWithDeco(url, deco = "none", sizeClass = "", extraClass = "", alt = "Avatar", presenceOnline = null) {
-  const safeUrl = esc(url || FALLBACK_AVATAR);
+function getRankInfoFromXp(totalXp) {
+  const safeXp = Math.max(0, Number(totalXp) || 0);
+  const rankLevel = Math.floor(safeXp / XP_PER_RANK);
+  const xpInCurrentRank = safeXp % XP_PER_RANK;
+  const pct = Math.min(100, Math.round((xpInCurrentRank / XP_PER_RANK) * 100));
+
+  let tierName = "STARTER";
+  let crestKey = "starter";
+  if (rankLevel >= 20) {
+    tierName = `STAY HARD · LV.${rankLevel}`;
+    crestKey = "stayhard";
+  } else if (rankLevel >= 12) {
+    tierName = `DIAMOND · LV.${rankLevel}`;
+    crestKey = "diamond";
+  } else if (rankLevel >= 7) {
+    tierName = `GOLD · LV.${rankLevel}`;
+    crestKey = "gold";
+  } else if (rankLevel >= 3) {
+    tierName = `SILVER · LV.${rankLevel}`;
+    crestKey = "silver";
+  } else if (rankLevel >= 1) {
+    tierName = `BRONZE · LV.${rankLevel}`;
+    crestKey = "bronze";
+  }
+
+  return {
+    totalXp: safeXp,
+    rankLevel,
+    xpInCurrentRank,
+    xpForNext: XP_PER_RANK,
+    pct,
+    tierName,
+    crestKey,
+    badgeLabel: `RANK: ${tierName} (LV.${rankLevel})`
+  };
+}
+
+function getRankInfo(doneMap = data.done) {
+  const xp = computeTotalXp({ done: doneMap });
+  return getRankInfoFromXp(xp);
+}
+
+function rankCrestHtml(crestKey, sizeClass = "") {
+  const svg = RANK_CRESTS[crestKey] || RANK_CRESTS.starter;
+  return `<span class="mg-crest ${sizeClass}">${svg}</span>`;
+}
+
+function renderAvatarWithDeco(url, deco = "none", sizeClass = "md", extraClass = "", extraAttrs = "") {
   const safeDeco = ["gold", "neon", "crimson", "emerald", "diamond"].includes(deco) ? deco : "none";
-  const ringHtml = safeDeco !== "none" ? `<span class="avatar-deco-ring" aria-hidden="true"></span>` : "";
-  const dotHtml = presenceOnline === null
-    ? ""
-    : `<span class="discord-presence-dot ${presenceOnline ? "online" : ""}" title="${presenceOnline ? "Online" : "Offline"}"></span>`;
-
+  const imgSizeCls = sizeClass === "lg" ? "big" : (sizeClass === "sm" ? "sm" : "");
   return `
-    <span class="discord-avatar-slot">
-      <span class="avatar-deco-wrap ${sizeClass}" data-deco="${safeDeco}">
-        <img class="avatar ${sizeClass} ${extraClass}" src="${safeUrl}" alt="${esc(alt)}" onerror="this.onerror=null;this.src='${FALLBACK_AVATAR}'">
-        ${ringHtml}
-      </span>
-      ${dotHtml}
+    <span class="avatar-deco-wrap ${sizeClass}" data-deco="${safeDeco}">
+      <img class="avatar ${imgSizeCls} ${extraClass}" src="${esc(url || FALLBACK_AVATAR)}" alt="Avatar" ${extraAttrs} onerror="this.onerror=null;this.src='${FALLBACK_AVATAR}';">
+      <span class="avatar-deco-ring"></span>
     </span>
   `;
 }
 
-function renderBannerMediaHtml(url, mediaType = "", extraStyle = "") {
+function renderBannerMedia(url, mediaType = "", extraStyle = "") {
   if (!url) return "";
-  const safeUrl = esc(url);
-  const isVideo = mediaType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
-  if (isVideo) {
-    return `<video src="${safeUrl}" autoplay loop muted playsinline style="${extraStyle}"></video>`;
+  const isVid = mediaType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  if (isVid) {
+    return `<video src="${esc(url)}" autoplay muted loop playsinline style="${extraStyle}"></video>`;
   }
-  return `<img src="${safeUrl}" alt="Banner" style="${extraStyle}">`;
+  return `<img src="${esc(url)}" alt="Banner" style="${extraStyle}" onerror="this.style.display='none';">`;
 }
 
-function setAvatarDeco(decoName) {
-  data.avatar_deco = decoName || "none";
-  document.querySelectorAll(".deco-option-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-deco-opt") === data.avatar_deco);
+function isMemberOnline(member) {
+  if (!member) return false;
+  if (user && member.user_id === user.id) return true;
+  if (!member.updated_at) return false;
+  const elapsedMs = Date.now() - new Date(member.updated_at).getTime();
+  return Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs <= 15 * 60 * 1000;
+}
+
+/* ==================== WEEKLY PROGRESS & ACTIVITY CALENDAR ==================== */
+function renderWeeklySummary() {
+  const grid = $("weeklyDaysGrid");
+  if (!grid) return;
+
+  const habits = Array.isArray(data.habits) && data.habits.length ? data.habits : ["Drink Water"];
+  const habitCount = habits.length;
+  const todayKey = today();
+
+  let totalCompletedWeek = 0;
+  let totalPossibleWeek = habitCount * 7;
+  let activeDaysCount = 0;
+  let html = "";
+
+  for (let offset = -6; offset <= 0; offset++) {
+    const dk = dateOffsetKey(offset);
+    const doneArr = Array.isArray(data.done?.[dk]) ? data.done[dk] : [];
+    const doneTodayCount = Math.min(habitCount, doneArr.length);
+    totalCompletedWeek += doneTodayCount;
+    if (doneTodayCount > 0) activeDaysCount++;
+
+    const pct = habitCount > 0 ? Math.min(100, Math.round((doneTodayCount / habitCount) * 100)) : 0;
+    const statusCls = doneTodayCount >= habitCount && habitCount > 0
+      ? "done-full"
+      : (doneTodayCount > 0 ? "done-partial" : "");
+    const todayCls = dk === todayKey ? "is-today" : "";
+
+    html += `
+      <div class="week-day-tile ${statusCls} ${todayCls}" title="${dk}">
+        <span class="week-day-label">${dk === todayKey ? "TODAY" : shortWeekdayLabel(dk)}</span>
+        <span class="week-day-ratio">${doneTodayCount}/${habitCount}</span>
+        <div class="week-day-bar"><span style="width:${pct}%"></span></div>
+      </div>
+    `;
+  }
+
+  grid.innerHTML = html;
+  const weeklyRate = totalPossibleWeek > 0 ? Math.round((totalCompletedWeek / totalPossibleWeek) * 100) : 0;
+  if ($("weeklyRateBadge")) $("weeklyRateBadge").textContent = `${weeklyRate}% Weekly`;
+  if ($("weeklyDaysBadge")) $("weeklyDaysBadge").textContent = `${activeDaysCount}/7 Days Active`;
+  if ($("weeklySummaryCaption")) {
+    $("weeklySummaryCaption").textContent = `${totalCompletedWeek} of ${totalPossibleWeek} habit check-ins completed over the past 7 days (+${totalCompletedWeek * XP_PER_HABIT} XP).`;
+  }
+}
+
+function selectCalendarDay(dateKey) {
+  selectedCalendarDate = dateKey;
+  renderActivityCalendar();
+}
+
+function renderActivityCalendar() {
+  const grid = $("activityCalendarGrid");
+  const detail = $("activityDayDetail");
+  if (!grid || !detail) return;
+
+  const habits = Array.isArray(data.habits) ? data.habits : [];
+  const meals = Array.isArray(data.meals) ? data.meals : [];
+  const workouts = getWorkoutLogsList(data);
+  const mediaLogs = Array.isArray(data.media_logs) ? data.media_logs : [];
+
+  let gridHtml = "";
+  for (let offset = -27; offset <= 0; offset++) {
+    const dk = dateOffsetKey(offset);
+    const doneIndices = Array.isArray(data.done?.[dk]) ? data.done[dk] : [];
+    const dayWorkouts = workouts.filter(w => w.date_key === dk);
+    const hasActivity = doneIndices.length > 0 || dayWorkouts.length > 0;
+    const isSelected = dk === selectedCalendarDate;
+
+    gridHtml += `
+      <button type="button" class="cal-day-btn ${hasActivity ? "has-log" : ""} ${isSelected ? "selected-day" : ""}" onclick="selectCalendarDay('${dk}')">
+        <span class="cal-day-sub">${dk === today() ? "TODAY" : shortWeekdayLabel(dk)}</span>
+        <span class="cal-day-num">${dk.slice(8, 10)}</span>
+        <span class="cal-day-sub">${doneIndices.length}h · ${dayWorkouts.length}w</span>
+      </button>
+    `;
+  }
+  grid.innerHTML = gridHtml;
+
+  if ($("selectedCalDateLabel")) {
+    $("selectedCalDateLabel").textContent = `Selected: ${selectedCalendarDate}`;
+  }
+
+  const selDone = Array.isArray(data.done?.[selectedCalendarDate]) ? data.done[selectedCalendarDate] : [];
+  const completedNames = selDone.map(idx => habits[idx]).filter(Boolean);
+  const selWorkouts = workouts.filter(w => w.date_key === selectedCalendarDate);
+  const selMeals = meals.filter(m => String(m.date || "").slice(0, 10) === selectedCalendarDate);
+  const selMedia = mediaLogs.filter(item => String(item.date_key || item.created_at || "").slice(0, 10) === selectedCalendarDate);
+
+  detail.innerHTML = `
+    <div class="verdict-head">
+      <b>Log for ${esc(selectedCalendarDate)}</b>
+      <span class="weekly-pill">${selDone.length} Habits (+${selDone.length * XP_PER_HABIT} XP) · ${selWorkouts.length} Workouts</span>
+    </div>
+    <p class="muted" style="margin-top:6px"><b>Completed Habits:</b> ${completedNames.length ? esc(completedNames.join(", ")) : "None logged"}</p>
+    <p class="muted" style="margin-top:4px"><b>Timed Workouts:</b> ${selWorkouts.length ? esc(selWorkouts.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(" | ")) : "None recorded"}</p>
+    <p class="muted" style="margin-top:4px"><b>Meals:</b> ${selMeals.length ? esc(selMeals.map(m => m.name).join(", ")) : "None logged"}</p>
+    <p class="muted" style="margin-top:4px"><b>Photos / Videos:</b> ${selMedia.length} uploaded</p>
+  `;
+}
+
+async function completeAllHabitsToday() {
+  if (!user) return;
+  const habits = Array.isArray(data.habits) ? data.habits : [];
+  if (!habits.length) return;
+  const tKey = today();
+  data.done[tKey] = habits.map((_, idx) => idx);
+  const evalAfter = evaluateAchievements(data);
+  if (evalAfter.godUnlocked) data.god_unlocked_permanent = true;
+
+  renderHabits();
+  renderAchievementsPanel();
+  renderWeeklySummary();
+  renderActivityCalendar();
+  await save();
+  await loadLeaderboard();
+}
+
+/* ==================== BODY / CALORIE PHOTOS & WORKOUT VIDEOS ==================== */
+function setMediaLogFilter(filterKey) {
+  currentMediaFilter = filterKey;
+  document.querySelectorAll("#mediaLogFilters .chip").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-media-filter") === filterKey);
   });
+  renderProgressMediaLogs();
+}
+
+async function addProgressMediaEntry() {
+  if (!user) return;
+  const type = $("mediaLogType").value || "body";
+  const title = ($("mediaLogTitle").value || "").trim();
+  const note = ($("mediaLogNote").value || "").trim();
+  const file = $("progressMediaFile").files[0];
+
+  if (!file) {
+    alert("Please choose a photo or video first.");
+    return;
+  }
+
+  const btn = $("saveProgressMediaBtn");
+  if (btn) btn.disabled = true;
+
+  try {
+    const isVid = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+    const url = await uploadFile("progress-media", file, isVid ? "video" : "image");
+    if (!url) return;
+
+    if (!Array.isArray(data.media_logs)) data.media_logs = [];
+    data.media_logs.unshift({
+      id: "mlog_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      type,
+      title: title || (type === "body" ? "Body Check-In" : (type === "calorie" ? "Calorie Meal" : "Workout Clip")),
+      note,
+      media_url: url,
+      media_type: isVid ? "video" : "image",
+      date_key: today(),
+      created_at: new Date().toISOString()
+    });
+
+    $("mediaLogTitle").value = "";
+    $("mediaLogNote").value = "";
+    $("progressMediaFile").value = "";
+    if ($("progressMediaFileName")) $("progressMediaFileName").textContent = "No file chosen";
+
+    renderProgressMediaLogs();
+    renderActivityCalendar();
+    await save();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function deleteProgressMediaEntry(entryId) {
+  if (!user || !Array.isArray(data.media_logs)) return;
+  data.media_logs = data.media_logs.filter(item => item.id !== entryId);
+  renderProgressMediaLogs();
+  renderActivityCalendar();
+  await save();
+}
+
+function renderProgressMediaLogs() {
+  const grid = $("progressMediaGrid");
+  if (!grid) return;
+  const list = Array.isArray(data.media_logs) ? data.media_logs : [];
+  const filtered = currentMediaFilter === "all"
+    ? list
+    : list.filter(item => item.type === currentMediaFilter);
+
+  if (!filtered.length) {
+    grid.innerHTML = `<p class="muted" style="margin-top:8px">No photos or videos in this category yet.</p>`;
+    return;
+  }
+
+  const typeLabelMap = {
+    body: "BODY PHOTO",
+    calorie: "CALORIE PHOTO",
+    workout: "WORKOUT VIDEO"
+  };
+
+  grid.innerHTML = filtered.map(item => {
+    const mediaHtml = item.media_type === "video"
+      ? `<video class="media" src="${esc(item.media_url)}" controls playsinline preload="metadata" style="max-height:220px;margin-top:0"></video>`
+      : `<img class="media" src="${esc(item.media_url)}" alt="${esc(item.title)}" style="max-height:220px;margin-top:0" onerror="this.style.display='none'">`;
+
+    return `
+      <div class="media-log-card">
+        ${mediaHtml}
+        <div class="verdict-head" style="margin-top:4px">
+          <span class="pro-pill">${typeLabelMap[item.type] || "PROGRESS"}</span>
+          <small class="muted">${esc(item.date_key || "")}</small>
+        </div>
+        <b>${esc(item.title)}</b>
+        ${item.note ? `<p class="muted" style="font-size:13px;white-space:pre-line">${esc(item.note)}</p>` : ""}
+        <div style="margin-top:auto">
+          <button type="button" class="danger" style="padding:6px 10px;font-size:12px" onclick="deleteProgressMediaEntry('${esc(item.id)}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ==================== MEAL PRESETS (1-TAP QUICK ADD) ==================== */
+function getMealPresets() {
+  if (Array.isArray(data.meal_presets) && data.meal_presets.length) {
+    return data.meal_presets;
+  }
+  return DEFAULT_MEAL_PRESETS.slice();
+}
+
+function renderMealPresets() {
+  const grid = $("quickMealGrid");
+  if (!grid) return;
+  const presets = getMealPresets();
+  grid.innerHTML = presets.map(p => `
+    <div class="quick-meal-card">
+      <div class="quick-meal-head">
+        <div>
+          <b>${esc(p.name)}</b>
+          ${p.note ? `<div class="muted" style="font-size:12.5px;margin-top:3px">${esc(p.note)}</div>` : ""}
+        </div>
+      </div>
+      <div class="quick-meal-actions">
+        <button type="button" style="padding:7px 12px;font-size:12.5px;margin:0" onclick="quickLogMealPreset('${esc(p.id)}')">+ Quick Log</button>
+        <button type="button" class="danger" style="padding:6px 10px;font-size:11.5px;margin:0" onclick="deleteMealPreset('${esc(p.id)}')">Remove</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function addMealPreset() {
+  if (!user) return;
+  const name = ($("presetNameInput").value || "").trim();
+  const note = ($("presetNoteInput").value || "").trim();
+  if (!name) return;
+
+  const presets = getMealPresets();
+  presets.unshift({
+    id: "preset_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    name,
+    note
+  });
+  data.meal_presets = presets;
+  $("presetNameInput").value = "";
+  $("presetNoteInput").value = "";
+  renderMealPresets();
+  await save();
+}
+
+async function quickLogMealPreset(presetId) {
+  if (!user) return;
+  const preset = getMealPresets().find(p => p.id === presetId);
+  if (!preset) return;
+  if (!Array.isArray(data.meals)) data.meals = [];
+  data.meals.unshift({
+    name: preset.name,
+    note: preset.note || "Quick-logged preset",
+    date: new Date().toLocaleString()
+  });
+  renderMeals();
+  renderActivityCalendar();
+  await save();
+}
+
+async function deleteMealPreset(presetId) {
+  if (!user) return;
+  data.meal_presets = getMealPresets().filter(p => p.id !== presetId);
+  renderMealPresets();
+  await save();
+}
+
+/* ==================== PROFILE, AVATAR DECORATION & COLOR MIXER ==================== */
+function setAvatarDeco(decoKey) {
+  const valid = ["none", "gold", "neon", "crimson", "emerald", "diamond"].includes(decoKey) ? decoKey : "none";
+  data.avatar_deco = valid;
+  syncDecoActiveButtons(valid);
   renderProfilePreview();
 }
 
-function setProfileCardTheme(themeName) {
-  data.card_theme = themeName || "obsidian";
-  if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme;
+function syncDecoActiveButtons(activeKey) {
+  document.querySelectorAll("#decoSelectorGrid .deco-option-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-deco-opt") === activeKey);
+  });
+}
+
+function setProfileCardTheme(themeKey) {
+  const valid = ["obsidian", "midnight", "gold", "crimson", "emerald", "amethyst"].includes(themeKey) ? themeKey : "obsidian";
+  data.card_theme = valid;
+  if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = valid;
   renderProfilePreview();
 }
 
-function clearProfileBanner() {
+async function clearProfileBanner() {
+  if (!user) return;
   data.banner_url = "";
   data.banner_type = "";
   if ($("bannerFile")) $("bannerFile").value = "";
   if ($("bannerFileName")) $("bannerFileName").textContent = "No file chosen";
   renderProfilePreview();
+  await save();
 }
 
-function clearRankCardMedia() {
+async function clearRankCardMedia() {
+  if (!user) return;
   data.rank_card_media_url = "";
   data.rank_card_media_type = "";
   if ($("rankCardMediaFile")) $("rankCardMediaFile").value = "";
   if ($("rankCardMediaName")) $("rankCardMediaName").textContent = "No file chosen";
   renderProfilePreview();
+  await save();
+  await loadLeaderboard();
 }
 
 function renderProfilePreview() {
-  const previewWrap = $("profileLivePreviewCard");
-  if (!previewWrap) return;
+  const container = $("profileLivePreviewCard");
+  if (!container) return;
 
-  const displayName = ($("displayName")?.value ?? data.name) || "Member";
-  const customStatus = ($("customStatusInput")?.value ?? data.custom_status) || "";
-  const bioText = ($("bio")?.value ?? data.bio) || "";
-  const cardTheme = data.card_theme || "obsidian";
+  const nameVal = ($("displayName")?.value ?? data.name) || user?.email?.split("@")[0] || "G";
+  const statusVal = ($("customStatusInput")?.value ?? data.custom_status) || "";
+  const bioVal = ($("bio")?.value ?? data.bio) || "Disciplined member of MR.GIIBYE FITNESS.";
+  const avatarUrl = data.avatar_url || FALLBACK_AVATAR;
   const deco = data.avatar_deco || "none";
-  const avatarSrc = data.avatar_url || FALLBACK_AVATAR;
-  const bannerHtml = renderBannerMediaHtml(data.banner_url, data.banner_type);
-  const rankInfo = getRank(getTotalXp(data));
+  const cardTheme = data.card_theme || "obsidian";
+  const rankInfo = getRankInfo(data.done);
   const achEval = evaluateAchievements(data);
 
-  const achPills = achEval.unlockedList.map(a =>
-    `<span class="ach-mini-pill">${a.logo}<span>${esc(a.name)}</span></span>`
-  ).join("");
+  const achPillsHtml = achEval.unlockedList.length
+    ? achEval.unlockedList.map(a => `<span class="ach-mini-pill">${a.logo}<span>${esc(a.name)}</span></span>`).join("")
+    : `<span class="muted" style="font-size:12px">No achievements unlocked yet</span>`;
 
-  previewWrap.innerHTML = `
+  container.innerHTML = `
     <div class="profile-showcase-card" data-card-theme="${esc(cardTheme)}">
-      <div class="profile-banner-box">${bannerHtml}</div>
+      <div class="profile-banner-box">
+        ${renderBannerMedia(data.banner_url, data.banner_type)}
+      </div>
       <div class="profile-card-body">
         <div class="profile-card-top-row">
-          ${renderAvatarWithDeco(avatarSrc, deco, "lg", "big", displayName, true)}
-          ${customStatus ? `<div class="profile-status-pill"><span>${esc(customStatus)}</span></div>` : ""}
+          ${renderAvatarWithDeco(avatarUrl, deco, "lg")}
+          <span class="profile-status-pill">
+            <span>${statusVal ? esc(statusVal) : "Ready to train"}</span>
+          </span>
         </div>
+
         <div class="verdict-head" style="margin-bottom:4px">
           <div class="inline" style="gap:8px">
-            <h3 style="font-size:22px;font-weight:900">${esc(displayName)}</h3>
-            ${isAdminIdentity(user?.email, displayName) ? `<span class="admin-badge-pill">ADMIN</span>` : ""}
+            <h3 style="font-size:22px;font-weight:900">${esc(nameVal)}</h3>
+            ${isAdminIdentity(user?.email, nameVal) ? `<span class="admin-badge-pill">ADMIN · ${esc(ADMIN_HANDLE.toUpperCase())}</span>` : ""}
           </div>
-          <span class="rank-chip" style="margin:0"><span class="mg-crest">${rankInfo.crest}</span><span>${esc(rankInfo.name)} · ${getTotalXp(data).toLocaleString()} XP</span></span>
+          <span class="rank-chip" style="margin:0">${rankCrestHtml(rankInfo.crestKey)}<span>${esc(rankInfo.tierName)} · ${rankInfo.totalXp} XP</span></span>
         </div>
-        ${achPills ? `<div class="inline" style="gap:6px;margin:8px 0">${achPills}</div>` : ""}
-        ${bioText ? `<p class="profile-modal-bio" style="margin:8px 0 0">${esc(bioText)}</p>` : `<p class="muted" style="margin-top:6px">No bio written yet.</p>`}
+
+        <p class="profile-modal-bio" style="margin:10px 0">${esc(bioVal)}</p>
+
+        <div class="inline" style="gap:6px;margin-top:8px">
+          <span class="muted" style="font-size:12px;font-weight:700">Achievements:</span>
+          ${achPillsHtml}
+        </div>
       </div>
     </div>
   `;
 }
 
-function getTotalXp(sourceData = data) {
-  let totalHabitsCompleted = 0;
-  if (sourceData?.done && typeof sourceData.done === "object") {
-    for (const dayKey of Object.keys(sourceData.done)) {
-      const arr = sourceData.done[dayKey];
-      if (Array.isArray(arr)) totalHabitsCompleted += arr.length;
+/* ==================== MEMBER PROFILE AUDIT MODAL ==================== */
+function renderMemberAuditDetails(member) {
+  const mData = member.data || {};
+  const mHabits = Array.isArray(mData.habits) ? mData.habits : [];
+  const mDone = mData.done && typeof mData.done === "object" ? mData.done : {};
+  const mWorkouts = getWorkoutLogsList(mData);
+  const achEval = evaluateAchievements(mData);
+  const rankInfo = getRankInfoFromXp(member.xp);
+
+  const recentDates = [];
+  for (let i = 0; i < 7; i++) {
+    recentDates.push(dateOffsetKey(-i));
+  }
+
+  const recentLogsHtml = recentDates.map(dk => {
+    const idxList = Array.isArray(mDone[dk]) ? mDone[dk] : [];
+    const hNames = idxList.map(i => mHabits[i]).filter(Boolean);
+    const wList = mWorkouts.filter(w => w.date_key === dk);
+    return `
+      <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--line);margin-top:6px;font-size:12.5px">
+        <div class="verdict-head" style="margin-bottom:2px">
+          <b>${esc(dk)}</b>
+          <span class="muted">${idxList.length} habits (+${idxList.length * XP_PER_HABIT} XP) · ${wList.length} workouts</span>
+        </div>
+        <div class="muted">${hNames.length ? esc(hNames.join(", ")) : "No habits checked"}</div>
+        ${wList.length ? `<div style="color:#7dd3fc;margin-top:2px">Workouts: ${esc(wList.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(", "))}</div>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  const achBadgesHtml = achEval.unlockedList.length
+    ? achEval.unlockedList.map(a => `<span class="ach-mini-pill">${a.logo}<span>${esc(a.name)}</span></span>`).join("")
+    : `<span class="muted" style="font-size:12.5px">No achievements unlocked</span>`;
+
+  return `
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12)">
+      <div class="verdict-head">
+        <b>Verified Achievements &amp; Streak Audit</b>
+        <span class="weekly-pill">Hard Streak: ${achEval.currentHardStreak}d (Max ${achEval.maxHardStreak}d)</span>
+      </div>
+      <div class="inline" style="gap:6px;margin:8px 0 12px">${achBadgesHtml}</div>
+
+      <div class="verdict-head">
+        <b>Last 7 Days Habit &amp; Workout Log (Cheat Check)</b>
+        <button type="button" class="danger" style="padding:5px 10px;font-size:11.5px;margin:0" onclick="openReportModal({ targetUserId: '${esc(member.user_id)}', targetName: '${esc(member.name)}', targetEmail: '${esc(member.email)}', source: 'Member Audit', defaultReason: 'Achievement / Habit Cheating' })">Report Cheating</button>
+      </div>
+      ${recentLogsHtml}
+    </div>
+  `;
+}
+
+async function openMemberProfile(targetUserId) {
+  if (!targetUserId) return;
+  let member = knownMembers.find(m => m.user_id === targetUserId);
+
+  if (!member) {
+    const { data: row } = await db
+      .from("user_data")
+      .select("user_id, email, data, updated_at")
+      .eq("user_id", targetUserId)
+      .maybeSingle();
+    if (row) {
+      const d = row.data && typeof row.data === "object" ? row.data : {};
+      member = {
+        user_id: row.user_id,
+        email: row.email || "",
+        name: d.name || (row.email ? row.email.split("@")[0] : "Member"),
+        bio: d.bio || "",
+        custom_status: d.custom_status || "",
+        avatar_url: d.avatar_url || "",
+        banner_url: d.banner_url || "",
+        banner_type: d.banner_type || "",
+        avatar_deco: d.avatar_deco || "none",
+        card_theme: d.card_theme || "obsidian",
+        xp: computeTotalXp(d),
+        streak: computeStreak(d.done),
+        updated_at: row.updated_at || "",
+        data: d
+      };
     }
   }
-  return totalHabitsCompleted * XP_PER_HABIT;
-}
 
-function getRankLevel(totalXp) {
-  return Math.floor(Math.max(0, Number(totalXp) || 0) / XP_PER_RANK);
-}
+  const name = member?.name || "Member";
+  const bio = member?.bio || "Disciplined member of MR.GIIBYE FITNESS.";
+  const avatarUrl = member?.avatar_url || FALLBACK_AVATAR;
+  const bannerUrl = member?.banner_url || "";
+  const bannerType = member?.banner_type || "";
+  const statusVal = member?.custom_status || "";
+  const deco = member?.avatar_deco || "none";
+  const cardTheme = member?.card_theme || "obsidian";
+  const rankInfo = getRankInfoFromXp(member?.xp || 0);
+  const streak = member?.streak ?? 0;
 
-function getRank(totalXp) {
-  const xp = Math.max(0, Number(totalXp) || 0);
-  const rankNum = getRankLevel(xp);
-  if (xp < 1000) return { name: "STARTER", crest: RANK_CRESTS.starter, rankNum };
-  if (xp < 3000) return { name: "BRONZE", crest: RANK_CRESTS.bronze, rankNum };
-  if (xp < 6000) return { name: "SILVER", crest: RANK_CRESTS.silver, rankNum };
-  if (xp < 10000) return { name: "GOLD", crest: RANK_CRESTS.gold, rankNum };
-  if (xp < 20000) return { name: "DIAMOND", crest: RANK_CRESTS.diamond, rankNum };
-  return { name: "STAY HARD", crest: RANK_CRESTS.stayhard, rankNum };
-}
-
-function updateXpUI(totalXp) {
-  const safeXp = Math.max(0, Number(totalXp) || 0);
-  const rankNum = getRankLevel(safeXp);
-  const xpInCurrentRank = safeXp % XP_PER_RANK;
-  const pct = Math.min(100, Math.round((xpInCurrentRank / XP_PER_RANK) * 100));
-  const nextRankXp = (rankNum + 1) * XP_PER_RANK;
-  const xpNeeded = nextRankXp - safeXp;
-
-  if ($("xpLabel")) {
-    $("xpLabel").textContent = `${xpInCurrentRank.toLocaleString()} / 1,000 XP · Rank ${rankNum} (${safeXp.toLocaleString()} Total XP)`;
+  let actionBtnHtml = "";
+  if (user && targetUserId !== user.id) {
+    const isFriend = acceptedFriends.some(f => f.friend_id === targetUserId);
+    const hasOutgoing = friendRequests.some(r => r.sender_id === user.id && r.recipient_id === targetUserId && r.status === "pending");
+    if (isFriend) {
+      actionBtnHtml = `<button type="button" onclick="closeMemberProfile(); page('friendchat'); selectFriend('${esc(targetUserId)}')">Message Friend</button>`;
+    } else if (hasOutgoing) {
+      actionBtnHtml = `<button type="button" class="secondary" disabled>Friend Request Sent</button>`;
+    } else {
+      actionBtnHtml = `<button type="button" onclick="sendFriendRequestToUser('${esc(targetUserId)}', '${esc(name)}')">Add Friend</button>`;
+    }
   }
-  if ($("xpBarFill")) $("xpBarFill").style.width = `${pct}%`;
-  if ($("rankProgressTitle")) $("rankProgressTitle").textContent = `Rank ${rankNum} → Rank ${rankNum + 1} (1,000 XP per Rank)`;
-  if ($("rankSubHint")) {
-    $("rankSubHint").textContent = `${xpNeeded.toLocaleString()} XP needed to reach Rank ${rankNum + 1} (${nextRankXp.toLocaleString()} Total XP).`;
+
+  $("memberProfileBody").innerHTML = `
+    <div class="profile-showcase-card" data-card-theme="${esc(cardTheme)}">
+      <div class="profile-banner-box">
+        ${renderBannerMedia(bannerUrl, bannerType)}
+      </div>
+      <div class="profile-card-body">
+        <div class="profile-card-top-row">
+          ${renderAvatarWithDeco(avatarUrl, deco, "lg")}
+          <span class="profile-status-pill">
+            <span>${statusVal ? esc(statusVal) : (isMemberOnline(member) ? "Online" : "Offline")}</span>
+          </span>
+        </div>
+
+        <div class="verdict-head" style="margin-bottom:4px">
+          <div class="inline" style="gap:8px">
+            <h3 id="modalMemberName" style="font-size:22px;font-weight:900">${esc(name)}</h3>
+            ${isAdminIdentity(member?.email, name) ? `<span class="admin-badge-pill">ADMIN · ${esc(ADMIN_HANDLE.toUpperCase())}</span>` : ""}
+          </div>
+          <span class="rank-chip" style="margin:0">${rankCrestHtml(rankInfo.crestKey)}<span>${esc(rankInfo.tierName)}</span></span>
+        </div>
+
+        <p class="profile-modal-bio">${esc(bio)}</p>
+
+        <div class="profile-modal-stats">
+          <div class="stat-card" style="margin:0;padding:14px">
+            <div class="label">Total XP / Streak</div>
+            <div class="value" style="font-size:20px">${rankInfo.totalXp} XP (${streak}d)</div>
+          </div>
+          <div class="stat-card" style="margin:0;padding:14px">
+            <div class="label">Rank Level</div>
+            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/1,000)</div>
+          </div>
+        </div>
+
+        ${member ? renderMemberAuditDetails(member) : ""}
+
+        ${actionBtnHtml ? `<div class="inline" style="margin-top:14px">${actionBtnHtml}</div>` : ""}
+      </div>
+    </div>
+  `;
+
+  $("memberProfileModal").classList.remove("hidden");
+}
+
+function closeMemberProfile() {
+  $("memberProfileModal").classList.add("hidden");
+}
+
+function closeMemberProfileOnBackdrop(event) {
+  if (event.target === $("memberProfileModal")) closeMemberProfile();
+}
+
+function openSelectedFriendProfile() {
+  if (selectedFriendId) openMemberProfile(selectedFriendId);
+}
+
+/* ==================== NAVIGATION & PRO GATING ==================== */
+function syncProNavVisibility() {
+  const unlocked = hasActivePro();
+  document.querySelectorAll(".pro-only-nav").forEach(btn => {
+    btn.classList.toggle("hidden", !unlocked);
+  });
+  if ($("courseCreatorPanel")) {
+    $("courseCreatorPanel").classList.toggle("hidden", !isThreeDollarPro());
   }
 }
 
 function page(id) {
   if (PRO_PAGES.includes(id) && !hasActivePro()) {
-    alert("This feature is available for PRO members. Open Premium to activate PRO.");
+    alert("This section is part of MR.GIIBYE PRO. Register on the Premium tab to unlock.");
     id = "premium";
   }
 
@@ -4571,32 +5085,27 @@ function page(id) {
     b.classList.toggle("active", b.getAttribute("data-nav") === id);
   });
 
-  if (id === "home") {
-    renderAchievementsPanel();
-    renderWeeklySummary();
-    renderActivityCalendar();
-    renderProgressMediaGrid();
+  if (id === "ranks") {
+    syncColorInputsUI();
+    loadLeaderboard();
   }
-  if (id === "stats") renderHabitManage();
+  if (id === "friendchat") refreshFriendsAndChat();
+  if (id === "ideas") renderImprovementIdeas();
   if (id === "meal") {
     renderMealPresets();
     renderMeals();
   }
   if (id === "profile") {
-    renderProfilePreview();
+    syncDecoActiveButtons(data.avatar_deco || "none");
+    if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme || "obsidian";
     syncColorInputsUI();
+    syncPaletteActiveButtons(data.theme || "obsidian");
+    renderProfilePreview();
   }
-  if (id === "ranks") loadLeaderboard();
-  if (id === "friendchat") refreshFriendsAndChat();
-  if (id === "ideas") renderIdeas();
   if (id === "premium") {
-    renderSubscriptionStatus();
-    loadOwnerPremiumMessages();
+    renderSubscriptionUI();
   }
-  if (id === "courses") {
-    renderCourseCreatorAccess();
-    loadDigitalProducts();
-  }
+  if (id === "courses") loadDigitalProducts();
   if (id === "exercises") {
     updateTodayWorkoutBadge();
     renderExercises();
@@ -4604,169 +5113,74 @@ function page(id) {
   if (id === "advice") renderFoodAdvice();
 }
 
-function updateProNavigation() {
-  const active = hasActivePro();
-  document.querySelectorAll(".pro-only-nav").forEach(btn => {
-    btn.classList.toggle("hidden", !active);
-  });
-  renderCourseCreatorAccess();
+function syncFileName(inputId, labelId) {
+  const input = $(inputId);
+  const label = $(labelId);
+  if (!input || !label) return;
+  label.textContent = input.files && input.files[0] ? input.files[0].name : "No file chosen";
 }
 
-function renderCourseCreatorAccess() {
-  const creatorPanel = $("courseCreatorPanel");
-  if (!creatorPanel) return;
-  creatorPanel.classList.toggle("hidden", !isThreeDollarPro());
+/* ==================== AUTH ==================== */
+async function signUp() {
+  const { error } = await db.auth.signUp({ email: $("email").value.trim(), password: $("password").value });
+  $("authMsg").textContent = error ? error.message : "Account created. Check email if confirmation is enabled.";
 }
-
-db.auth.onAuthStateChange((_event, session) => {
-  if (session?.user) {
-    user = session.user;
-    showApp();
-  } else {
-    user = null;
-    cleanupRealtime();
-    $("app").classList.add("hidden");
-    $("auth").classList.remove("hidden");
-  }
-});
 
 async function signIn() {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  const { data: res, error } = await db.auth.signInWithPassword({ email, password });
-  if (error) return $("authMsg").textContent = error.message;
-  if (res?.user) {
-    user = res.user;
-    showApp();
-  }
-}
-
-async function signUp() {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  const { data: res, error } = await db.auth.signUp({ email, password });
-  if (error) return $("authMsg").textContent = error.message;
-  if (res?.session?.user) {
-    user = res.session.user;
-    showApp();
-  } else {
-    $("authMsg").textContent = "Account created. Check your email or log in.";
-  }
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  $("authMsg").textContent = error ? error.message : "";
 }
 
 async function resetPass() {
   const email = $("email").value.trim();
-  if (!email) return $("authMsg").textContent = "Enter your email first.";
+  if (!email) { $("authMsg").textContent = "Enter your email first."; return; }
   const { error } = await db.auth.resetPasswordForEmail(email);
   $("authMsg").textContent = error ? error.message : "Password reset email sent.";
 }
 
 async function signOut() {
-  cleanupRealtime();
+  if (dmRealtimeChannel) { db.removeChannel(dmRealtimeChannel); dmRealtimeChannel = null; }
+  if (reportsRealtimeChannel) { db.removeChannel(reportsRealtimeChannel); reportsRealtimeChannel = null; }
+  if (adminNotifRealtimeChannel) { db.removeChannel(adminNotifRealtimeChannel); adminNotifRealtimeChannel = null; }
+  if (typingChannel) { db.removeChannel(typingChannel); typingChannel = null; }
+  if (notificationPollInterval) { clearInterval(notificationPollInterval); notificationPollInterval = null; }
   await db.auth.signOut();
+  location.reload();
 }
 
-function cleanupRealtime() {
-  if (dmRealtimeChannel) {
-    db.removeChannel(dmRealtimeChannel);
-    dmRealtimeChannel = null;
-  }
-  if (reportsRealtimeChannel) {
-    db.removeChannel(reportsRealtimeChannel);
-    reportsRealtimeChannel = null;
-  }
-  if (adminNotifRealtimeChannel) {
-    db.removeChannel(adminNotifRealtimeChannel);
-    adminNotifRealtimeChannel = null;
-  }
-  if (typingChannel) {
-    db.removeChannel(typingChannel);
-    typingChannel = null;
-  }
-  if (notificationPollInterval) {
-    clearInterval(notificationPollInterval);
-    notificationPollInterval = null;
-  }
-  Object.keys(exerciseTimers).forEach(k => {
-    if (exerciseTimers[k]?.intervalId) {
-      clearInterval(exerciseTimers[k].intervalId);
-      exerciseTimers[k].intervalId = null;
-      exerciseTimers[k].running = false;
-    }
-  });
-}
+db.auth.onAuthStateChange((_e, session) => {
+  if (session?.user) { user = session.user; boot(); }
+  else { user = null; $("auth").classList.remove("hidden"); $("app").classList.add("hidden"); }
+});
 
-async function showApp() {
+(async () => {
+  const { data: { session } } = await db.auth.getSession();
+  if (session?.user) { user = session.user; boot(); }
+})();
+
+/* ==================== BOOT & DATA SYNC ==================== */
+async function boot() {
   $("auth").classList.add("hidden");
   $("app").classList.remove("hidden");
-  setDailyQuote();
+  renderStaticIcons();
   renderNotificationsUI();
-  await load();
-  await loadSubscription();
-  await loadFriendsState();
-  await loadDigitalProducts();
-  await loadOwnerPremiumMessages();
-  subscribeRealtime();
-  startNotificationBackgroundSync();
-  page("home");
-}
 
-function normalizeUserData(raw) {
-  const base = (raw && typeof raw === "object") ? raw : {};
-  const habits = Array.isArray(base.habits) && base.habits.length
-    ? base.habits
-    : ["Drink Water", "Exercise", "Read for 10 Minutes"];
-  const done = (base.done && typeof base.done === "object") ? base.done : {};
-  const workout_logs = Array.isArray(base.workout_logs) ? base.workout_logs : [];
-  const god_unlocked_permanent = Boolean(base.god_unlocked_permanent);
-  const meals = Array.isArray(base.meals) ? base.meals : [];
-  const meal_presets = Array.isArray(base.meal_presets) && base.meal_presets.length
-    ? base.meal_presets
-    : DEFAULT_MEAL_PRESETS.slice();
-  const media_logs = Array.isArray(base.media_logs) ? base.media_logs : [];
-  const published_digital_products = Array.isArray(base.published_digital_products) ? base.published_digital_products : [];
-  const customBg = /^#[0-9a-fA-F]{6}$/.test(String(base.custom_bg_color || "")) ? base.custom_bg_color : "#080808";
-  const customAccent = /^#[0-9a-fA-F]{6}$/.test(String(base.custom_accent_color || "")) ? base.custom_accent_color : "#f4f4f4";
-  const theme = base.theme || "obsidian";
-
-  return {
-    habits,
-    done,
-    workout_logs,
-    god_unlocked_permanent,
-    meals,
-    meal_presets,
-    media_logs,
-    published_digital_products,
-    name: base.name || "",
-    bio: base.bio || "",
-    custom_status: base.custom_status || "",
-    avatar_url: base.avatar_url || "",
-    banner_url: base.banner_url || "",
-    banner_type: base.banner_type || "",
-    rank_card_media_url: base.rank_card_media_url || "",
-    rank_card_media_type: base.rank_card_media_type || "",
-    avatar_deco: base.avatar_deco || "none",
-    card_theme: base.card_theme || "obsidian",
-    theme,
-    custom_bg_color: customBg,
-    custom_accent_color: customAccent
-  };
-}
-
-async function load() {
-  const { data: row } = await db
-    .from("user_data")
-    .select("data")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  data = normalizeUserData(row?.data);
+  const { data: row } = await db.from("user_data").select("*").eq("user_id", user.id).maybeSingle();
+  if (row?.data) data = { ...data, ...row.data };
+  if (!Array.isArray(data.habits) || !data.habits.length) data.habits = ["Drink Water", "Exercise", "Read for 10 Minutes"];
+  if (!data.done || typeof data.done !== "object") data.done = {};
+  if (!Array.isArray(data.workout_logs)) data.workout_logs = [];
+  if (!Array.isArray(data.meals)) data.meals = [];
+  if (!Array.isArray(data.meal_presets) || !data.meal_presets.length) data.meal_presets = DEFAULT_MEAL_PRESETS.slice();
+  if (!Array.isArray(data.media_logs)) data.media_logs = [];
+  if (!Array.isArray(data.published_digital_products)) data.published_digital_products = [];
+  if (!data.avatar_deco) data.avatar_deco = "none";
+  if (!data.card_theme) data.card_theme = "obsidian";
+  if (!data.custom_bg_color) data.custom_bg_color = "#080808";
+  if (!data.custom_accent_color) data.custom_accent_color = "#f4f4f4";
 
   const evalInit = evaluateAchievements(data);
-  if (evalInit.godUnlocked && !data.god_unlocked_permanent) {
-    data.god_unlocked_permanent = true;
-  }
+  if (evalInit.godUnlocked) data.god_unlocked_permanent = true;
 
   if (data.theme === "custom") {
     applyCustomColorMix(data.custom_bg_color, data.custom_accent_color, false);
@@ -4774,404 +5188,1156 @@ async function load() {
     applyColorPalettePreset(data.theme || "obsidian", false);
   }
 
-  if ($("displayName")) $("displayName").value = data.name || "";
+  $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
-  if ($("bio")) $("bio").value = data.bio || "";
-  if ($("profileCardThemeSelect")) $("profileCardThemeSelect").value = data.card_theme || "obsidian";
-  if ($("profileEmail")) $("profileEmail").textContent = "Signed in as " + user.email;
+  $("bio").value = data.bio || "";
+  $("profileEmail").textContent = "Signed in as " + user.email;
 
-  document.querySelectorAll(".deco-option-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-deco-opt") === (data.avatar_deco || "none"));
-  });
+  await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
 
-  if (Array.isArray(data.published_digital_products) && data.published_digital_products.length) {
-    const merged = new Map();
-    [...data.published_digital_products, ...localDigitalProducts].forEach(p => {
-      if (p && p.id && !merged.has(p.id)) merged.set(p.id, p);
-    });
-    localDigitalProducts = Array.from(merged.values());
-    writeStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, localDigitalProducts);
-  }
+  await loadSubscriptionStatus();
+  await loadKnownMembers();
+  await loadDigitalProducts();
 
-  render();
-  renderProfilePreview();
-  await upsertMemberDirectoryEntry();
+  renderAll();
+  renderFoodAdvice();
+  renderImprovementIdeas();
+  renderOwnerPremiumMessages();
+  subscribeRealtimeChannels();
+  startNotificationBackgroundSync();
+  page("home");
 }
 
-async function save() {
-  if (!user) return;
+function save() {
+  if (!user) return Promise.resolve();
   const evalNow = evaluateAchievements(data);
   if (evalNow.godUnlocked) data.god_unlocked_permanent = true;
-
-  await db.from("user_data").upsert({
-    user_id: user.id,
-    data,
-    updated_at: new Date().toISOString()
-  });
-  await upsertMemberDirectoryEntry();
+  return db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
 }
 
-async function upsertMemberDirectoryEntry() {
-  if (!user) return;
-  const totalXp = getTotalXp(data);
-  const rankInfo = getRank(totalXp);
-  const achEval = evaluateAchievements(data);
-  const entry = {
-    user_id: user.id,
-    email: user.email,
-    name: data.name || user.email.split("@")[0],
-    bio: data.bio || "",
-    custom_status: data.custom_status || "",
-    avatar_url: data.avatar_url || "",
-    banner_url: data.banner_url || "",
-    banner_type: data.banner_type || "",
-    rank_card_media_url: data.rank_card_media_url || "",
-    rank_card_media_type: data.rank_card_media_type || "",
-    avatar_deco: data.avatar_deco || "none",
-    card_theme: data.card_theme || "obsidian",
-    xp: totalXp,
-    rank: rankInfo.name,
-    achievements: achEval.unlockedList.map(a => a.name),
-    habits_snapshot: data.habits,
-    done_snapshot: data.done,
-    workout_logs_snapshot: getWorkoutLogsList(data).slice(0, 60),
-    god_unlocked_permanent: Boolean(achEval.godUnlocked),
-    updated_at: new Date().toISOString()
-  };
+/* ==================== SUBSCRIPTION & PRO PLANS ==================== */
+function selectPlan(label, amount) {
+  selectedPlan = { label, amount };
+  $("planCard1").classList.toggle("selected", amount === 1);
+  $("planCard2").classList.toggle("selected", amount === 3);
+  $("subscribeBtnText").textContent = `Subscribe — ${label}`;
+}
 
-  if (!knownMembers.some(m => m.user_id === user.id)) {
-    knownMembers.unshift(entry);
-  } else {
-    knownMembers = knownMembers.map(m => m.user_id === user.id ? { ...m, ...entry } : m);
+function renderSubscriptionUI() {
+  const statusEl = $("mySubStatus");
+  const unlockedBox = $("unlockedProBox");
+  syncProNavVisibility();
+
+  if (!mySubscription) {
+    statusEl.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet.</span>`;
+    unlockedBox.classList.add("hidden");
+    return;
   }
 
-  await db.from("admin_notifications").insert({
-    user_id: user.id,
-    user_email: user.email,
-    user_name: entry.name,
-    event_type: "Member Directory Sync",
-    details: JSON.stringify(entry)
-  });
-}
-
-function calcStreak(doneMap) {
-  let s = 0;
-  const d = new Date();
-  while (true) {
-    const k = d.toISOString().slice(0, 10);
-    if (doneMap[k]?.length) {
-      s++;
-      d.setDate(d.getDate() - 1);
-    } else {
-      break;
-    }
-  }
-  return s;
-}
-
-function render() {
-  const displayName = data.name || user.email.split("@")[0];
-  $("homeName").textContent = displayName;
-
-  const t = today();
-  const doneToday = Array.isArray(data.done[t]) ? data.done[t] : [];
-  const totalXp = getTotalXp(data);
-  const streak = calcStreak(data.done);
-  const r = getRank(totalXp);
-
-  updateXpUI(totalXp);
-  if ($("xpStatValue")) $("xpStatValue").textContent = `${totalXp.toLocaleString()} XP (${streak}d streak)`;
-  if ($("doneCount")) $("doneCount").textContent = `${doneToday.length} / ${data.habits.length}`;
-  if ($("rank")) $("rank").textContent = r.name;
-  if ($("rankBadge")) {
-    $("rankBadge").innerHTML = `<span class="mg-crest lg">${r.crest}</span><span>RANK: ${esc(r.name)} · LV.${r.rankNum}</span>`;
-  }
-
-  renderAchievementsPanel();
-  renderHabits();
-  renderWeeklySummary();
-  renderActivityCalendar();
-  renderProgressMediaGrid();
-  renderMealPresets();
-  renderMeals();
-  renderHabitManage();
-  renderIdeas();
-  renderIcons();
-}
-
-function renderHabits() {
-  const t = today();
-  const doneToday = Array.isArray(data.done[t]) ? data.done[t] : [];
-  $("habitList").innerHTML = data.habits.map((h, i) => `
-    <div class="habit">
-      <label class="habit-label">
-        <span class="habit-dot"></span>
-        <span>${esc(h)}</span>
-        <span class="habit-xp-pill">+${XP_PER_HABIT} XP</span>
-      </label>
-      <input class="habit-check" type="checkbox" ${doneToday.includes(i) ? "checked" : ""} onchange="toggleHabit(${i})">
-    </div>
-  `).join("");
-}
-
-async function toggleHabit(i) {
-  const t = today();
-  data.done[t] = Array.isArray(data.done[t]) ? data.done[t] : [];
-  if (data.done[t].includes(i)) {
-    data.done[t] = data.done[t].filter(x => x !== i);
-  } else {
-    data.done[t].push(i);
-  }
-  const evalNow = evaluateAchievements(data);
-  if (evalNow.godUnlocked) data.god_unlocked_permanent = true;
-
-  render();
-  await save();
-  await loadLeaderboard();
-}
-
-async function completeAllHabitsToday() {
-  const t = today();
-  data.done[t] = data.habits.map((_, idx) => idx);
-  const evalNow = evaluateAchievements(data);
-  if (evalNow.godUnlocked) data.god_unlocked_permanent = true;
-
-  render();
-  await save();
-  await loadLeaderboard();
-}
-
-function renderWeeklySummary() {
-  const grid = $("weeklyDaysGrid");
-  if (!grid) return;
-
-  const totalHabits = Math.max(1, data.habits.length);
-  const todayKey = today();
-  let totalCompletedInWeek = 0;
-  let activeDaysCount = 0;
-
-  const tilesHtml = [];
-  for (let offset = -6; offset <= 0; offset++) {
-    const dk = dateOffsetKey(offset);
-    const doneArr = Array.isArray(data.done[dk]) ? data.done[dk] : [];
-    const doneCount = doneArr.length;
-    if (doneCount > 0) activeDaysCount++;
-    totalCompletedInWeek += doneCount;
-
-    const pct = Math.min(100, Math.round((doneCount / totalHabits) * 100));
-    let stateClass = "";
-    if (doneCount >= totalHabits) stateClass = "done-full";
-    else if (doneCount > 0) stateClass = "done-partial";
-    if (dk === todayKey) stateClass += " is-today";
-
-    tilesHtml.push(`
-      <div class="week-day-tile ${stateClass}">
-        <span class="week-day-label">${dk === todayKey ? "TODAY" : shortWeekdayLabel(dk)}</span>
-        <span class="week-day-ratio">${doneCount}/${data.habits.length}</span>
-        <div class="week-day-bar"><span style="width:${pct}%"></span></div>
-      </div>
-    `);
-  }
-
-  grid.innerHTML = tilesHtml.join("");
-
-  const weeklyRate = Math.min(100, Math.round((totalCompletedInWeek / (totalHabits * 7)) * 100));
-  if ($("weeklyRateBadge")) $("weeklyRateBadge").textContent = `${weeklyRate}% Weekly`;
-  if ($("weeklyDaysBadge")) $("weeklyDaysBadge").textContent = `${activeDaysCount}/7 Days Active`;
-  if ($("weeklySummaryCaption")) {
-    $("weeklySummaryCaption").textContent = activeDaysCount >= 5
-      ? `Strong week: ${totalCompletedInWeek} habits completed across ${activeDaysCount} active days.`
-      : `Completed ${totalCompletedInWeek} habits in the last 7 days. Stay consistent to build your streak.`;
-  }
-}
-
-/* ==================== ACTIVITY CALENDAR (LAST 28 DAYS) ==================== */
-function selectCalendarDate(dateKey) {
-  selectedCalendarDate = dateKey;
-  renderActivityCalendar();
-}
-
-function renderActivityCalendar() {
-  const calGrid = $("activityCalendarGrid");
-  const detailBox = $("activityDayDetail");
-  if (!calGrid || !detailBox) return;
-
-  const todayKey = today();
-  if (!selectedCalendarDate) selectedCalendarDate = todayKey;
-
-  const workoutLogs = getWorkoutLogsList(data);
-  const mealsList = Array.isArray(data.meals) ? data.meals : [];
-  const mediaList = Array.isArray(data.media_logs) ? data.media_logs : [];
-
-  const buttonsHtml = [];
-  for (let offset = -27; offset <= 0; offset++) {
-    const dk = dateOffsetKey(offset);
-    const doneArr = Array.isArray(data.done[dk]) ? data.done[dk] : [];
-    const dayWorkouts = workoutLogs.filter(w => w.date_key === dk);
-    const hasLog = doneArr.length > 0 || dayWorkouts.length > 0;
-    const isSelected = dk === selectedCalendarDate;
-    const dayNum = dk.slice(8, 10);
-    const subLabel = dk === todayKey ? "TODAY" : shortWeekdayLabel(dk);
-
-    buttonsHtml.push(`
-      <button type="button" class="cal-day-btn ${hasLog ? "has-log" : ""} ${isSelected ? "selected-day" : ""}" onclick="selectCalendarDate('${dk}')">
-        <span class="cal-day-sub">${subLabel}</span>
-        <span class="cal-day-num">${dayNum}</span>
-        <span class="cal-day-sub">${doneArr.length}h · ${dayWorkouts.length}w</span>
-      </button>
-    `);
-  }
-  calGrid.innerHTML = buttonsHtml.join("");
-
-  if ($("selectedCalDateLabel")) {
-    $("selectedCalDateLabel").textContent = `Inspecting ${selectedCalendarDate}`;
-  }
-
-  const selDone = Array.isArray(data.done[selectedCalendarDate]) ? data.done[selectedCalendarDate] : [];
-  const completedHabitNames = selDone.map(idx => data.habits[idx] || `Habit #${idx + 1}`);
-  const selWorkouts = workoutLogs.filter(w => w.date_key === selectedCalendarDate);
-  const selMeals = mealsList.filter(m => String(m.date || "").slice(0, 10) === selectedCalendarDate);
-  const selMedia = mediaList.filter(item => String(item.created_at || "").slice(0, 10) === selectedCalendarDate);
-
-  detailBox.innerHTML = `
+  const planText = mySubscription.plan_price || mySubscription.plan || "$1/month";
+  const isActive = mySubscription.status === "active";
+  statusEl.innerHTML = `
     <div class="verdict-head">
-      <b>Log Summary for ${esc(selectedCalendarDate)}</b>
-      <span class="weekly-pill">${selDone.length} Habits · ${selWorkouts.length} Workouts · ${selMeals.length} Meals</span>
+      <b>Subscription Status: ${esc(planText)}</b>
+      <span class="${isActive ? "status-approved" : "status-pending"}">${esc((mySubscription.status || "active").toUpperCase())}</span>
     </div>
-    <p style="font-size:13.5px;margin-top:6px"><b>Completed Habits:</b> ${completedHabitNames.length ? esc(completedHabitNames.join(", ")) : `<span class="muted">None recorded</span>`}</p>
-    <p style="font-size:13.5px;margin-top:6px"><b>Timed Workouts (25m+):</b> ${selWorkouts.length ? esc(selWorkouts.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(" · ")) : `<span class="muted">No 25m+ timer workout logged</span>`}</p>
-    <p style="font-size:13.5px;margin-top:6px"><b>Meals Logged:</b> ${selMeals.length ? esc(selMeals.map(m => m.name + (m.note ? ` (${m.note})` : "")).join(" · ")) : `<span class="muted">No meals logged</span>`}</p>
-    <p style="font-size:13.5px;margin-top:6px"><b>Body / Calorie / Workout Media:</b> ${selMedia.length ? esc(selMedia.map(x => `[${x.type}] ${x.title}`).join(" · ")) : `<span class="muted">No media uploaded</span>`}</p>
+    <p class="muted" style="margin-top:4px">Subscription registered.</p>
   `;
+  unlockedBox.classList.toggle("hidden", !isActive);
 }
 
-/* ==================== BODY PHOTOS, CALORIE PHOTOS & WORKOUT VIDEOS ==================== */
-function setMediaLogFilter(filterKey) {
-  currentMediaFilter = filterKey || "all";
-  document.querySelectorAll("#mediaLogFilters .chip").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-media-filter") === currentMediaFilter);
-  });
-  renderProgressMediaGrid();
-}
-
-async function addProgressMediaEntry() {
+async function loadSubscriptionStatus() {
   if (!user) return;
-  const logType = $("mediaLogType")?.value || "body";
-  const title = ($("mediaLogTitle")?.value || "").trim();
-  const note = ($("mediaLogNote")?.value || "").trim();
-  const file = $("progressMediaFile")?.files?.[0];
+  const { data: row } = await db.from("pro_subscriptions").select("*").eq("user_id", user.id).maybeSingle();
+  mySubscription = row || null;
+  renderSubscriptionUI();
+}
 
-  if (!file) {
-    alert("Please choose a photo or video first.");
-    return;
-  }
-  if (file.size > 50 * 1024 * 1024) {
-    alert("File size must be 50 MB or less.");
-    return;
-  }
-
-  const btn = $("saveProgressMediaBtn");
-  if (btn) btn.disabled = true;
+async function subscribePro() {
+  if (!user) return;
+  const btn = $("subscribeBtn");
+  btn.disabled = true;
+  const memberName = data.name || user.email;
 
   try {
-    const ext = fileExt(file);
-    const path = `${user.id}/progress_${logType}_${Date.now()}.${ext}`;
-    const { error: upErr } = await db.storage.from("chat-media").upload(path, file, {
-      cacheControl: "3600",
-      upsert: false
+    const { data: savedRow, error } = await db.from("pro_subscriptions").upsert({
+      user_id: user.id,
+      email: user.email,
+      member_name: memberName,
+      plan_price: selectedPlan.label,
+      amount_usd: selectedPlan.amount,
+      status: "active",
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" }).select().single();
+
+    if (error) { alert("Could not save subscription: " + error.message); return; }
+    mySubscription = savedRow;
+
+    await db.from("admin_notifications").insert({
+      user_id: user.id,
+      user_email: user.email,
+      user_name: memberName,
+      event_type: "PRO Plan Registration",
+      details: `Selected ${selectedPlan.label} ($${selectedPlan.amount}/mo)`
     });
-    if (upErr) {
-      alert("Upload error: " + upErr.message);
-      return;
+
+    renderSubscriptionUI();
+    alert(`Registered for MR.GIIBYE PRO (${selectedPlan.label})! PRO features are now unlocked.`);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ==================== DIGITAL PRODUCTS ($3 CREATOR STUDIO) ==================== */
+function normalizeDigitalProduct(raw) {
+  return {
+    id: String(raw.id || ("dp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))),
+    title: raw.title || "Digital Product",
+    category: raw.category || raw.topic || "Digital Product",
+    access_link: raw.access_link || raw.digital_product || "",
+    price_tag: raw.price_tag || "$3 PRO Creator",
+    description: raw.description || raw.outline || "",
+    media_url: raw.media_url || raw.video_url || "",
+    media_type: raw.media_type || (/\.(mp4|webm|mov)(\?|$)/i.test(raw.media_url || raw.video_url || "") ? "video" : "image"),
+    author_id: raw.author_id || raw.creator_id || null,
+    author_name: raw.author_name || raw.creator_name || "PRO Creator",
+    created_at: raw.created_at || new Date().toISOString()
+  };
+}
+
+async function createDigitalProduct() {
+  if (!user) return;
+  if (!isThreeDollarPro()) {
+    alert("Publishing Digital Products is available on the $3/month PRO plan.");
+    page("premium");
+    return;
+  }
+
+  const title = $("courseTitle").value.trim();
+  const category = $("courseTopic").value.trim();
+  const accessLink = $("courseDigitalProduct").value.trim();
+  const priceTag = $("coursePriceTag").value.trim();
+  const description = $("courseOutline").value.trim();
+  const mediaFile = $("courseMedia").files[0];
+
+  if (!title || !description) {
+    alert("Please enter a Digital Product title and description.");
+    return;
+  }
+
+  const btn = $("createCourseBtn");
+  btn.disabled = true;
+
+  try {
+    let mediaUrl = "";
+    let mediaType = "";
+    if (mediaFile) {
+      const isVid = mediaFile.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(mediaFile.name);
+      mediaUrl = await uploadFile("course-videos", mediaFile, isVid ? "video" : "image");
+      if (!mediaUrl) return;
+      mediaType = isVid ? "video" : "image";
     }
-    const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
-    const mediaUrl = pub?.publicUrl || "";
-    const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
 
-    if (!Array.isArray(data.media_logs)) data.media_logs = [];
-    const defaultTitle = logType === "body"
-      ? "Body Check-In"
-      : (logType === "calorie" ? "Calorie / Meal Log" : "Workout Clip");
-
-    data.media_logs.unshift({
-      id: "mlog_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      type: logType,
-      media_kind: isVideo ? "video" : "image",
-      url: mediaUrl,
-      title: title || defaultTitle,
-      note,
+    const creatorName = data.name || user.email;
+    const productItem = normalizeDigitalProduct({
+      id: "dp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      title,
+      category: category || "Digital Product",
+      access_link: accessLink,
+      price_tag: priceTag || "$3 PRO Creator",
+      description,
+      media_url: mediaUrl,
+      media_type: mediaType,
+      author_id: user.id,
+      author_name: creatorName,
       created_at: new Date().toISOString()
     });
 
-    if ($("mediaLogTitle")) $("mediaLogTitle").value = "";
-    if ($("mediaLogNote")) $("mediaLogNote").value = "";
-    if ($("progressMediaFile")) $("progressMediaFile").value = "";
-    if ($("progressMediaFileName")) $("progressMediaFileName").textContent = "No file chosen";
-
-    renderProgressMediaGrid();
-    renderActivityCalendar();
+    if (!Array.isArray(data.published_digital_products)) data.published_digital_products = [];
+    data.published_digital_products.unshift(productItem);
     await save();
+
+    localDigitalProducts = [productItem, ...localDigitalProducts.filter(x => x.id !== productItem.id)];
+    writeStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, localDigitalProducts);
+
+    await db.from("admin_notifications").insert({
+      user_id: user.id,
+      user_email: user.email,
+      user_name: creatorName,
+      event_type: "Digital Product Published ($3 PRO)",
+      details: `Title: ${title} | Category: ${productItem.category}`
+    });
+
+    $("courseTitle").value = "";
+    $("courseTopic").value = "";
+    $("courseDigitalProduct").value = "";
+    $("coursePriceTag").value = "";
+    $("courseOutline").value = "";
+    $("courseMedia").value = "";
+    if ($("courseMediaName")) $("courseMediaName").textContent = "No file chosen";
+
+    await loadDigitalProducts();
+    alert("Digital product published! All members can view it now.");
   } finally {
-    if (btn) btn.disabled = false;
+    btn.disabled = false;
   }
 }
 
-async function deleteProgressMediaEntry(entryId) {
-  if (!Array.isArray(data.media_logs)) return;
-  data.media_logs = data.media_logs.filter(item => item.id !== entryId);
-  renderProgressMediaGrid();
-  renderActivityCalendar();
-  await save();
-}
+async function loadDigitalProducts() {
+  const listEl = $("courseList");
+  if (!listEl) return;
 
-function renderProgressMediaGrid() {
-  const grid = $("progressMediaGrid");
-  if (!grid) return;
-  const list = Array.isArray(data.media_logs) ? data.media_logs : [];
-  const filtered = currentMediaFilter === "all"
-    ? list
-    : list.filter(item => item.type === currentMediaFilter);
+  const combinedMap = new Map();
+  localDigitalProducts.forEach(item => {
+    const n = normalizeDigitalProduct(item);
+    combinedMap.set(n.id, n);
+  });
 
-  if (!filtered.length) {
-    grid.innerHTML = `<p class="muted" style="margin-top:8px">No uploaded entries in this category yet.</p>`;
+  if (Array.isArray(data.published_digital_products)) {
+    data.published_digital_products.forEach(item => {
+      const n = normalizeDigitalProduct(item);
+      combinedMap.set(n.id, n);
+    });
+  }
+
+  knownMembers.forEach(m => {
+    const mList = m.data?.published_digital_products;
+    if (Array.isArray(mList)) {
+      mList.forEach(item => {
+        const n = normalizeDigitalProduct({
+          ...item,
+          author_id: item.author_id || m.user_id,
+          author_name: item.author_name || m.name
+        });
+        combinedMap.set(n.id, n);
+      });
+    }
+  });
+
+  const items = Array.from(combinedMap.values()).sort(
+    (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
+  );
+
+  if (!items.length) {
+    listEl.innerHTML = `<p class="muted">No digital products published yet.</p>`;
     return;
   }
 
-  const labelMap = {
-    body: "BODY PHOTO",
-    calorie: "CALORIE PHOTO",
-    workout: "WORKOUT VIDEO"
-  };
+  listEl.innerHTML = items.map(item => {
+    let mediaHtml = "";
+    if (item.media_url) {
+      mediaHtml = item.media_type === "video"
+        ? `<video class="media" src="${esc(item.media_url)}" controls playsinline preload="metadata" style="max-height:240px"></video>`
+        : `<img class="media" src="${esc(item.media_url)}" alt="${esc(item.title)}" style="max-height:240px" onerror="this.style.display='none'">`;
+    }
 
-  grid.innerHTML = filtered.map(item => {
-    const isVid = item.media_kind === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(item.url || "");
-    const mediaHtml = isVid
-      ? `<video src="${esc(item.url)}" controls playsinline preload="metadata" class="media" style="margin-top:4px;max-height:220px"></video>`
-      : `<img src="${esc(item.url)}" alt="${esc(item.title)}" class="media" style="margin-top:4px;max-height:220px">`;
+    const linkHtml = item.access_link
+      ? `<div style="padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--line);font-size:13px"><b>Access / Bundle:</b> ${/^https?:\/\//i.test(item.access_link) ? `<a href="${esc(item.access_link)}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd">${esc(item.access_link)}</a>` : `<span>${esc(item.access_link)}</span>`}</div>`
+      : "";
+
+    const canDelete = user && item.author_id === user.id;
 
     return `
-      <div class="media-log-card">
-        <div class="verdict-head" style="margin-bottom:0">
-          <span class="pro-pill" style="font-size:10px">${esc(labelMap[item.type] || "PROGRESS")}</span>
-          <small class="muted" style="font-size:11.5px">${new Date(item.created_at).toLocaleDateString()}</small>
+      <article class="course-card">
+        <div class="verdict-head">
+          <span class="pro-pill">${esc(item.price_tag || "$3 PRO CREATOR")}</span>
+          <small class="muted">${item.created_at ? new Date(item.created_at).toLocaleDateString() : ""}</small>
         </div>
-        <b>${esc(item.title)}</b>
-        ${item.note ? `<p class="muted" style="font-size:13px">${esc(item.note)}</p>` : ""}
+        <h3 style="font-size:19px">${esc(item.title)}</h3>
+        <div class="muted" style="font-size:13px"><b>Category:</b> ${esc(item.category)} · <b>Creator:</b> ${esc(item.author_name)}</div>
+        <p style="font-size:14px;color:#e5e5e5;white-space:pre-line">${esc(item.description)}</p>
+        ${linkHtml}
         ${mediaHtml}
-        <button type="button" class="danger" style="padding:6px 10px;font-size:12px;margin-top:auto" onclick="deleteProgressMediaEntry('${esc(item.id)}')">Delete</button>
+        ${canDelete ? `<div><button type="button" class="danger" style="padding:6px 11px;font-size:12px" onclick="deleteDigitalProduct('${esc(item.id)}')">Delete</button></div>` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
+async function deleteDigitalProduct(productId) {
+  if (!user) return;
+  localDigitalProducts = localDigitalProducts.filter(x => x.id !== productId);
+  writeStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, localDigitalProducts);
+  if (Array.isArray(data.published_digital_products)) {
+    data.published_digital_products = data.published_digital_products.filter(x => x.id !== productId);
+    await save();
+  }
+  await loadDigitalProducts();
+}
+
+/* ==================== FRIENDS & FRIEND CHAT ==================== */
+async function loadKnownMembers() {
+  const { data: rows } = await db.from("user_data").select("user_id, email, data, updated_at");
+  knownMembers = (rows || []).map(r => {
+    const d = r.data && typeof r.data === "object" ? r.data : {};
+    return {
+      user_id: r.user_id,
+      email: r.email || "",
+      name: d.name || (r.email ? r.email.split("@")[0] : "Member"),
+      bio: d.bio || "",
+      custom_status: d.custom_status || "",
+      avatar_url: d.avatar_url || "",
+      banner_url: d.banner_url || "",
+      banner_type: d.banner_type || "",
+      rank_card_media_url: d.rank_card_media_url || "",
+      rank_card_media_type: d.rank_card_media_type || "",
+      avatar_deco: d.avatar_deco || "none",
+      card_theme: d.card_theme || "obsidian",
+      xp: computeTotalXp(d),
+      streak: computeStreak(d.done),
+      updated_at: r.updated_at || "",
+      data: d
+    };
+  });
+}
+
+async function refreshFriendsAndChat() {
+  if (!user) return;
+  await loadKnownMembers();
+
+  const { data: sentRows } = await db.from("friendships").select("*").eq("requester_id", user.id);
+  const { data: recvRows } = await db.from("friendships").select("*").eq("addressee_id", user.id);
+  const allRows = [...(sentRows || []), ...(recvRows || [])];
+
+  friendRequests = allRows.filter(r => r.status === "pending").map(r => {
+    const otherId = r.requester_id === user.id ? r.addressee_id : r.requester_id;
+    const other = knownMembers.find(m => m.user_id === otherId);
+    return {
+      id: r.id,
+      requester_id: r.requester_id,
+      addressee_id: r.addressee_id,
+      incoming: r.addressee_id === user.id,
+      other_id: otherId,
+      other_name: other?.name || other?.email || "Member",
+      other_avatar: other?.avatar_url || ""
+    };
+  });
+
+  acceptedFriends = allRows.filter(r => r.status === "accepted").map(r => {
+    const fid = r.requester_id === user.id ? r.addressee_id : r.requester_id;
+    const m = knownMembers.find(x => x.user_id === fid);
+    return {
+      friend_id: fid,
+      friend_name: m?.name || m?.email || "Friend",
+      friend_email: m?.email || "",
+      friend_avatar: m?.avatar_url || "",
+      friend_deco: m?.avatar_deco || "none",
+      friend_status: m?.custom_status || "",
+      friend_online: isMemberOnline(m)
+    };
+  });
+
+  renderFriendRequests();
+  renderFriendsList();
+
+  if (selectedFriendId && !acceptedFriends.some(f => f.friend_id === selectedFriendId)) {
+    selectedFriendId = null;
+  }
+  if (!selectedFriendId && acceptedFriends.length) {
+    selectedFriendId = acceptedFriends[0].friend_id;
+  }
+
+  if (selectedFriendId) {
+    await selectFriend(selectedFriendId);
+  } else {
+    $("activeFriendTitle").textContent = "Select a friend to start chatting";
+    $("viewActiveFriendProfileBtn").classList.add("hidden");
+    $("reportActiveFriendBtn").classList.add("hidden");
+    $("friendComposer").classList.add("hidden");
+    $("friendLockHint").classList.remove("hidden");
+    $("friendMessages").innerHTML = `<p class="muted">Add a friend above or accept a pending friend request to start chatting.</p>`;
+  }
+}
+
+function renderFriendRequests() {
+  const box = $("friendRequestsBox");
+  if (!box) return;
+  if (!friendRequests.length) {
+    box.innerHTML = "";
+    return;
+  }
+
+  box.innerHTML = friendRequests.map(req => {
+    if (req.incoming) {
+      return `
+        <div class="req-card">
+          <div class="inline">
+            <img class="avatar sm" src="${esc(req.other_avatar || FALLBACK_AVATAR)}" alt="">
+            <div><b>${esc(req.other_name)}</b> <span class="muted">wants to be friends</span></div>
+          </div>
+          <div class="inline">
+            <button onclick="respondFriendRequest('${esc(req.id)}', 'accepted')">Accept</button>
+            <button class="secondary" onclick="respondFriendRequest('${esc(req.id)}', 'declined')">Decline</button>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="req-card">
+        <div class="inline">
+          <img class="avatar sm" src="${esc(req.other_avatar || FALLBACK_AVATAR)}" alt="">
+          <div><b>${esc(req.other_name)}</b> <span class="muted">· Request pending</span></div>
+        </div>
       </div>
     `;
   }).join("");
 }
 
-function renderHabitManage() {
+function renderFriendsList() {
+  const list = $("friendsList");
+  if (!list) return;
+  if (!acceptedFriends.length) {
+    list.innerHTML = `<p class="muted">No friends yet. Send a friend request above.</p>`;
+    return;
+  }
+
+  list.innerHTML = acceptedFriends.map(f => {
+    const active = f.friend_id === selectedFriendId ? "active" : "";
+    return `
+      <div class="friend-item ${active}" onclick="selectFriend('${esc(f.friend_id)}')">
+        <div class="inline" style="gap:10px;min-width:0">
+          <span class="discord-avatar-slot">
+            ${renderAvatarWithDeco(f.friend_avatar || FALLBACK_AVATAR, f.friend_deco || "none", "sm")}
+            <span class="discord-presence-dot ${f.friend_online ? "online" : ""}" title="${f.friend_online ? "Online" : "Offline"}"></span>
+          </span>
+          <div style="min-width:0">
+            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.friend_name)}</div>
+            <div class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.friend_status || (f.friend_online ? "Online" : "Friend"))}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function sendFriendRequestToUser(targetUserId, targetName = "Member") {
+  if (!user || !targetUserId || targetUserId === user.id) return;
+
+  const { data: existing } = await db
+    .from("friendships")
+    .select("*")
+    .or(`and(requester_id.eq.${user.id},addressee_id.eq.${targetUserId}),and(requester_id.eq.${targetUserId},addressee_id.eq.${user.id})`);
+
+  if (existing && existing.length) {
+    const current = existing[0];
+    if (current.status === "accepted") {
+      alert(`You are already friends with ${targetName}.`);
+      return;
+    }
+    if (current.status === "pending") {
+      alert("A friend request is already pending.");
+      return;
+    }
+  }
+
+  const { error } = await db.from("friendships").insert({
+    requester_id: user.id,
+    addressee_id: targetUserId,
+    status: "pending"
+  });
+
+  if (error) {
+    alert("Could not send friend request: " + error.message);
+    return;
+  }
+
+  alert(`Friend request sent to ${targetName}!`);
+  await refreshFriendsAndChat();
+}
+
+async function sendFriendRequest() {
+  if (!user) return;
+  const q = $("friendQueryInput").value.trim().toLowerCase();
+  if (!q) { alert("Enter a member's email or display name."); return; }
+
+  await loadKnownMembers();
+  const target = knownMembers.find(m =>
+    m.user_id !== user.id &&
+    (m.email.toLowerCase() === q || m.name.toLowerCase() === q || m.email.toLowerCase().includes(q) || m.name.toLowerCase().includes(q))
+  );
+
+  if (!target) {
+    alert("No matching member found. Ask them to sign in once first.");
+    return;
+  }
+
+  $("friendQueryInput").value = "";
+  await sendFriendRequestToUser(target.user_id, target.name);
+}
+
+async function respondFriendRequest(requestId, status) {
+  if (!user || !requestId) return;
+  if (status === "declined") {
+    await db.from("friendships").delete().eq("id", requestId);
+  } else {
+    await db.from("friendships").update({ status: "accepted" }).eq("id", requestId);
+  }
+  await refreshFriendsAndChat();
+}
+
+async function selectFriend(friendId) {
+  selectedFriendId = friendId;
+  activeReplyState.friend = null;
+  renderReplyBanner("friend");
+  renderFriendsList();
+
+  const f = acceptedFriends.find(x => x.friend_id === friendId);
+  if (!f) return;
+
+  $("activeFriendTitle").textContent = "Chat with " + f.friend_name;
+  $("viewActiveFriendProfileBtn").classList.remove("hidden");
+  $("reportActiveFriendBtn").classList.remove("hidden");
+  $("friendComposer").classList.remove("hidden");
+  $("friendLockHint").classList.add("hidden");
+
+  await loadFriendMessages();
+  subscribeFriendTyping(friendId);
+}
+
+async function loadFriendMessages() {
+  if (!user || !selectedFriendId) return;
+  const box = $("friendMessages");
+  const { data: rows, error } = await db
+    .from("direct_messages")
+    .select("*")
+    .or(`and(sender_id.eq.${user.id},recipient_id.eq.${selectedFriendId}),and(sender_id.eq.${selectedFriendId},recipient_id.eq.${user.id})`)
+    .order("created_at", { ascending: true })
+    .limit(120);
+
+  if (error) {
+    box.innerHTML = `<p class="muted">Could not load friend messages: ${esc(error.message)}</p>`;
+    return;
+  }
+
+  cachedDirectRows = rows || [];
+  if (!cachedDirectRows.length) {
+    box.innerHTML = `<p class="muted">No messages yet. Say hello!</p>`;
+    return;
+  }
+
+  box.innerHTML = cachedDirectRows.map(m => renderChatMessageCard(m, "friend")).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendFriendMessage() {
+  if (!user || !selectedFriendId) return;
+  const text = $("friendMessageText").value.trim();
+  const file = $("friendMedia").files[0];
+  if (!text && !file) return;
+
+  const btn = $("sendFriendMsgBtn");
+  btn.disabled = true;
+
+  try {
+    let mediaUrl = null, mediaType = null;
+    if (file) {
+      const isVid = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+      mediaUrl = await uploadFile("chat-media", file, isVid ? "video" : "image");
+      if (!mediaUrl) return;
+      mediaType = isVid ? "video" : "image";
+    }
+
+    const replyInfo = activeReplyState.friend;
+    const composedContent = replyInfo
+      ? formatMessageWithReplyQuote(replyInfo.senderName, replyInfo.previewText, text, replyInfo.msgId)
+      : text;
+
+    const senderName = data.name || user.email;
+    const { data: insertedRow, error } = await db.from("direct_messages").insert({
+      sender_id: user.id,
+      recipient_id: selectedFriendId,
+      sender_name: senderName,
+      content: composedContent,
+      media_url: mediaUrl,
+      media_type: mediaType
+    }).select().single();
+
+    if (error) { alert("Could not send message: " + error.message); return; }
+
+    if (insertedRow && !cachedDirectRows.some(r => r.id === insertedRow.id)) {
+      cachedDirectRows.push(insertedRow);
+      const box = $("friendMessages");
+      if (box) {
+        if (box.querySelector("p.muted")) box.innerHTML = "";
+        box.insertAdjacentHTML("beforeend", renderChatMessageCard(insertedRow, "friend"));
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    $("friendMessageText").value = "";
+    $("friendMedia").value = "";
+    if ($("friendMediaName")) $("friendMediaName").textContent = "No file chosen";
+    activeReplyState.friend = null;
+    renderReplyBanner("friend");
+    await loadFriendMessages();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ==================== REPLY QUOTES, TYPING & MESSAGE REACTIONS ==================== */
+const REACTION_EMOJIS = ["👍", "❤️", "🔥", "😂", "👏"];
+const REPLY_PREFIX = "[[REPLY:";
+const REPLY_SUFFIX = "]]\n";
+
+function formatMessageWithReplyQuote(replyToSender, replyToSnippet, bodyText, replyToId = "") {
+  const payload = JSON.stringify({
+    id: String(replyToId || ""),
+    by: String(replyToSender || "Member").slice(0, 60),
+    quote: String(replyToSnippet || "Media attachment").replace(/\s+/g, " ").trim().slice(0, 140)
+  });
+  return `${REPLY_PREFIX}${payload}${REPLY_SUFFIX}${bodyText || ""}`;
+}
+
+function parseReplyFromContent(rawContent) {
+  const text = String(rawContent || "");
+  if (!text.startsWith(REPLY_PREFIX)) {
+    return { reply: null, body: text };
+  }
+  const endIdx = text.indexOf(REPLY_SUFFIX, REPLY_PREFIX.length);
+  if (endIdx === -1) {
+    return { reply: null, body: text };
+  }
+  const jsonStr = text.slice(REPLY_PREFIX.length, endIdx);
+  const body = text.slice(endIdx + REPLY_SUFFIX.length);
+  try {
+    const parsed = JSON.parse(jsonStr);
+    if (parsed && (parsed.by || parsed.quote)) {
+      return {
+        reply: {
+          id: String(parsed.id || ""),
+          by: String(parsed.by || "Member"),
+          quote: String(parsed.quote || "")
+        },
+        body
+      };
+    }
+  } catch {}
+  return { reply: null, body: text };
+}
+
+function renderReplyBanner(scope) {
+  const bar = $("friendReplyBar");
+  if (!bar) return;
+  const info = activeReplyState.friend;
+  if (!info) {
+    bar.classList.add("hidden");
+    bar.innerHTML = "";
+    return;
+  }
+  bar.classList.remove("hidden");
+  bar.innerHTML = `
+    <div style="min-width:0">
+      <div style="font-weight:700">Replying to ${esc(info.senderName)}</div>
+      <div class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(info.previewText)}</div>
+    </div>
+    <button type="button" class="secondary" style="padding:4px 9px;font-size:11.5px;margin:0" onclick="cancelReply('${scope}')">✕</button>
+  `;
+}
+
+function cancelReply(scope) {
+  if (scope === "friend") {
+    activeReplyState.friend = null;
+    renderReplyBanner("friend");
+  }
+}
+
+function startReplyToMessage(scope, msgId) {
+  const row = cachedDirectRows.find(r => String(r.id) === String(msgId));
+  if (!row) return;
+  const parsed = parseReplyFromContent(row.content || "");
+  const previewText = parsed.body
+    ? parsed.body
+    : (row.media_type === "video" ? "🎥 Video" : (row.media_type === "image" ? "🖼️ Photo" : "Message"));
+  const senderLabel = row.sender_name || (row.sender_id === user?.id ? (data.name || user.email) : "Member");
+
+  activeReplyState.friend = {
+    msgId: String(row.id),
+    senderName: senderLabel,
+    previewText
+  };
+  renderReplyBanner("friend");
+  const ta = $("friendMessageText");
+  if (ta) ta.focus();
+}
+
+function scrollToQuotedMessage(msgId) {
+  if (!msgId) return;
+  const target = document.getElementById("dm_msg_" + msgId);
+  if (!target) return;
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  target.classList.add("msg-highlight-flash");
+  setTimeout(() => target.classList.remove("msg-highlight-flash"), 1400);
+}
+
+function handleFriendComposerKeydown(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendFriendMessage();
+  }
+}
+
+function getReactionKey(scope, msgId) {
+  return `${scope}_${msgId}`;
+}
+
+function toggleMessageReaction(scope, msgId, emoji) {
+  if (!user || !msgId) return;
+  const key = getReactionKey(scope, msgId);
+  const msgReactions = chatReactionsMap[key] || {};
+  const usersForEmoji = Array.isArray(msgReactions[emoji]) ? msgReactions[emoji].slice() : [];
+  const idx = usersForEmoji.indexOf(user.id);
+
+  if (idx >= 0) usersForEmoji.splice(idx, 1);
+  else usersForEmoji.push(user.id);
+
+  if (usersForEmoji.length) msgReactions[emoji] = usersForEmoji;
+  else delete msgReactions[emoji];
+
+  if (Object.keys(msgReactions).length) chatReactionsMap[key] = msgReactions;
+  else delete chatReactionsMap[key];
+
+  writeStorageJson(LOCAL_REACTIONS_KEY, chatReactionsMap);
+  rerenderChatFromCache(scope);
+}
+
+function rerenderChatFromCache(scope) {
+  if (scope === "friend" && cachedDirectRows.length) {
+    const box = $("friendMessages");
+    if (box) {
+      box.innerHTML = cachedDirectRows.map(m => renderChatMessageCard(m, "friend")).join("");
+    }
+  }
+}
+
+function renderChatMessageCard(m, scope) {
+  const mine = m.sender_id === user.id;
+  const senderMember = knownMembers.find(x => x.user_id === m.sender_id);
+  const senderAvatar = mine ? (data.avatar_url || FALLBACK_AVATAR) : (senderMember?.avatar_url || FALLBACK_AVATAR);
+  const senderDeco = mine ? (data.avatar_deco || "none") : (senderMember?.avatar_deco || "none");
+  const senderDisplay = m.sender_name || (mine ? (data.name || user.email) : (senderMember?.name || "Member"));
+  const adminPill = isAdminIdentity(senderMember?.email, senderDisplay)
+    ? `<span class="admin-badge-pill">ADMIN · ${esc(ADMIN_HANDLE.toUpperCase())}</span>`
+    : "";
+
+  const parsed = parseReplyFromContent(m.content || "");
+  const quoteHtml = parsed.reply
+    ? `<div class="msg-reply-quote" onclick="scrollToQuotedMessage('${esc(parsed.reply.id)}')"><b>↩ ${esc(parsed.reply.by)}</b>: ${esc(parsed.reply.quote)}</div>`
+    : "";
+
+  let media = "";
+  if (m.media_url) {
+    media = m.media_type === "video"
+      ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video>`
+      : `<img class="media" src="${esc(m.media_url)}" alt="Shared media" onerror="this.style.display='none'">`;
+  }
+
+  const key = getReactionKey(scope, m.id);
+  const msgReactions = chatReactionsMap[key] || {};
+  const pillsHtml = REACTION_EMOJIS.map(emoji => {
+    const voters = Array.isArray(msgReactions[emoji]) ? msgReactions[emoji] : [];
+    const count = voters.length;
+    const reactedByMe = voters.includes(user.id);
+    if (!count && !mine && scope === "friend") return "";
+    return `<button type="button" class="vote-btn ${reactedByMe ? "active-like" : ""}" style="padding:3px 8px;font-size:12px" onclick="toggleMessageReaction('${scope}', '${esc(m.id)}', '${emoji}')">${emoji}${count > 0 ? ` ${count}` : ""}</button>`;
+  }).join("");
+
+  const quickPickerHtml = REACTION_EMOJIS.map(emoji => {
+    const voters = Array.isArray(msgReactions[emoji]) ? msgReactions[emoji] : [];
+    const reactedByMe = voters.includes(user.id);
+    return `<button type="button" class="vote-btn ${reactedByMe ? "active-like" : ""}" style="padding:2px 7px;font-size:11.5px" title="React ${emoji}" onclick="toggleMessageReaction('${scope}', '${esc(m.id)}', '${emoji}')">${emoji}</button>`;
+  }).join("");
+
+  const delBtn = mine ? `<button class="danger" style="padding:4px 9px;font-size:12px;margin:0" onclick="deleteDirectMessage('${esc(m.id)}')"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>` : "";
+  const replyBtn = `<button type="button" class="secondary" style="padding:4px 9px;font-size:12px;margin:0" onclick="startReplyToMessage('${scope}', '${esc(m.id)}')"><span class="btn-content"><span class="ico ico-sm" data-icon="reply"></span><span>Reply</span></span></button>`;
+
+  return `
+    <div id="dm_msg_${esc(m.id)}" class="msg ${mine ? "mine" : ""}">
+      <div class="inline" style="justify-content:space-between;margin-bottom:6px">
+        <div class="inline" style="gap:8px">
+          ${renderAvatarWithDeco(senderAvatar, senderDeco, "sm", "", `onclick="openMemberProfile('${esc(m.sender_id)}')" style="cursor:pointer"`)}
+          <b class="member-link" onclick="openMemberProfile('${esc(m.sender_id)}')">${esc(senderDisplay)}</b>
+          ${adminPill}
+          <small class="muted">${m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</small>
+        </div>
+        <div class="inline" style="gap:6px">${replyBtn}${delBtn}</div>
+      </div>
+      ${quoteHtml}
+      ${parsed.body ? `<div style="white-space:pre-line">${esc(parsed.body)}</div>` : ""}
+      ${media}
+      <div class="msg-reactions-row">
+        ${pillsHtml}
+        <span class="inline" style="gap:3px;opacity:0.85">${quickPickerHtml}</span>
+      </div>
+    </div>
+  `;
+}
+
+function getDirectPairChannelName(uidA, uidB) {
+  const sorted = [String(uidA), String(uidB)].sort();
+  return `dm_pair_${sorted[0]}_${sorted[1]}`;
+}
+
+function subscribeFriendTyping(friendId) {
+  if (!user || !friendId) return;
+  if (typingChannel) {
+    db.removeChannel(typingChannel);
+    typingChannel = null;
+  }
+  const chName = getDirectPairChannelName(user.id, friendId);
+  typingChannel = db.channel(chName)
+    .on("broadcast", { event: "typing" }, payload => {
+      const p = payload?.payload;
+      if (!p || p.senderId !== friendId) return;
+      showFriendTypingIndicator(p.senderName || "Friend");
+    })
+    .subscribe();
+}
+
+function showFriendTypingIndicator(senderName) {
+  const box = $("friendTypingBox");
+  const label = $("friendTypingText");
+  if (!box || !label) return;
+  label.textContent = `${senderName} is typing`;
+  box.classList.remove("hidden");
+  if (typingHideTimer) clearTimeout(typingHideTimer);
+  typingHideTimer = setTimeout(() => {
+    box.classList.add("hidden");
+  }, 2400);
+}
+
+function handleFriendTyping() {
+  if (!user || !selectedFriendId || !typingChannel) return;
+  const now = Date.now();
+  if (now - lastTypingSentAt < 900) return;
+  lastTypingSentAt = now;
+  typingChannel.send({
+    type: "broadcast",
+    event: "typing",
+    payload: {
+      senderId: user.id,
+      senderName: data.name || user.email || "Friend"
+    }
+  });
+}
+
+async function deleteDirectMessage(id) {
+  if (!user || !id) return;
+  await db.from("direct_messages").delete().eq("id", id).eq("sender_id", user.id);
+  await loadFriendMessages();
+}
+
+function subscribeRealtimeChannels() {
+  if (!user) return;
+  if (dmRealtimeChannel) db.removeChannel(dmRealtimeChannel);
+  if (reportsRealtimeChannel) db.removeChannel(reportsRealtimeChannel);
+  if (adminNotifRealtimeChannel) db.removeChannel(adminNotifRealtimeChannel);
+
+  dmRealtimeChannel = db.channel("dm_live_" + user.id)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, payload => {
+      const row = payload.new;
+      if (!row) return;
+      if (row.recipient_id === user.id && row.sender_id !== user.id) {
+        const senderMember = knownMembers.find(m => m.user_id === row.sender_id);
+        pushAppNotification({
+          id: "dm_" + (row.id || Date.now()),
+          kind: "message",
+          title: `Message from ${row.sender_name || senderMember?.name || "Member"}`,
+          body: row.content || (row.media_type === "video" ? "Sent a video" : "Sent media"),
+          targetPage: "friendchat",
+          senderEmail: senderMember?.email || "",
+          senderName: row.sender_name || senderMember?.name || "",
+          createdAt: row.created_at || new Date().toISOString()
+        });
+      }
+      const friendPageVisible = !$("friendchat").classList.contains("hidden");
+      if (friendPageVisible && selectedFriendId && ((row.sender_id === user.id && row.recipient_id === selectedFriendId) || (row.sender_id === selectedFriendId && row.recipient_id === user.id))) {
+        loadFriendMessages();
+      }
+    })
+    .subscribe();
+
+  reportsRealtimeChannel = db.channel("user_reports_live_" + user.id)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "user_reports" }, payload => {
+      const row = payload.new;
+      if (!row || row.reporter_id === user.id) return;
+      pushAppNotification({
+        id: "rep_db_" + (row.id || Date.now()),
+        kind: "report",
+        title: `Report against ${row.target_name || "Member"}`,
+        body: `${row.reason || "Violation"}${row.details ? ` — ${row.details}` : ""}`,
+        targetPage: "ranks",
+        createdAt: row.created_at || new Date().toISOString()
+      });
+    })
+    .subscribe();
+
+  adminNotifRealtimeChannel = db.channel("admin_notif_live_" + user.id)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "admin_notifications" }, payload => {
+      const row = payload.new;
+      if (!row) return;
+      if (row.event_type === "Premium Special Offer" || row.event_type === "Owner Request") {
+          }
+      if (row.user_id === user.id) return;
+      if (row.event_type === "Admin Announcement" || row.event_type === "Premium Special Offer" || isAdminIdentity(row.user_email, row.user_name)) {
+        pushAppNotification({
+          id: "adm_db_" + (row.id || Date.now()),
+          kind: "admin",
+          title: row.event_type || "Admin Update",
+          body: row.details || "",
+          targetPage: "premium",
+          senderEmail: OWNER_NOTIFY_EMAIL,
+          senderName: ADMIN_HANDLE,
+          createdAt: row.created_at || new Date().toISOString()
+        });
+      }
+    })
+    .subscribe();
+}
+
+/* ==================== IMPROVEMENT & FUN IDEAS (3-DAY EXPIRY + TIERED APPROVAL) ==================== */
+function saveImprovementIdeas() {
+  writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
+}
+
+function isIdeaExpired(idea) {
+  const createdMs = new Date(idea.created_at || 0).getTime();
+  if (!Number.isFinite(createdMs) || createdMs <= 0) return false;
+  return (Date.now() - createdMs) >= IDEA_TTL_MS;
+}
+
+function purgeExpiredIdeas() {
+  const before = improvementIdeas.length;
+  improvementIdeas = improvementIdeas.filter(idea => !isIdeaExpired(idea));
+  if (improvementIdeas.length !== before) saveImprovementIdeas();
+}
+
+function getRequiredLikesForDislikes(dislikes) {
+  const d = Math.max(0, Number(dislikes) || 0);
+  if (d >= 100) return 1000;
+  if (d >= 30) return 500;
+  if (d >= 10) return 200;
+  return 101;
+}
+
+function evaluateIdeaApproval(idea) {
+  const likes = Math.max(0, Number(idea.likes) || 0);
+  const dislikes = Math.max(0, Number(idea.dislikes) || 0);
+  const requiredLikes = getRequiredLikesForDislikes(dislikes);
+  const approved = likes >= requiredLikes;
+  return { approved, likes, dislikes, requiredLikes };
+}
+
+function formatRemainingLifespan(idea) {
+  const createdMs = new Date(idea.created_at || 0).getTime();
+  if (!Number.isFinite(createdMs) || createdMs <= 0) return "3d left";
+  const remMs = Math.max(0, IDEA_TTL_MS - (Date.now() - createdMs));
+  const remHours = Math.ceil(remMs / (60 * 60 * 1000));
+  if (remHours >= 24) {
+    const days = Math.floor(remHours / 24);
+    const hrs = remHours % 24;
+    return `${days}d ${hrs}h left (3d max)`;
+  }
+  return `${remHours}h left (3d max)`;
+}
+
+function createImprovementIdea() {
+  if (!user) return;
+  purgeExpiredIdeas();
+  const title = $("ideaTitleInput").value.trim();
+  const category = $("ideaCategoryInput").value;
+  const description = $("ideaDescInput").value.trim();
+  if (!title || !description) { alert("Please enter both an idea title and description."); return; }
+
+  const authorName = data.name || user.email;
+  const newIdea = {
+    id: "idea_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    author_id: user.id,
+    author_name: authorName,
+    title,
+    category,
+    description,
+    likes: 1,
+    dislikes: 0,
+    votes: { [user.id]: "like" },
+    created_at: new Date().toISOString()
+  };
+
+  improvementIdeas.unshift(newIdea);
+  saveImprovementIdeas();
+  $("ideaTitleInput").value = "";
+  $("ideaDescInput").value = "";
+  renderImprovementIdeas();
+}
+
+function voteImprovementIdea(ideaId, voteType) {
+  if (!user) return;
+  purgeExpiredIdeas();
+  const idea = improvementIdeas.find(item => item.id === ideaId);
+  if (!idea) return;
+
+  if (!idea.votes || typeof idea.votes !== "object") idea.votes = {};
+  const prev = idea.votes[user.id] || null;
+
+  if (prev === "like") idea.likes = Math.max(0, (Number(idea.likes) || 0) - 1);
+  if (prev === "dislike") idea.dislikes = Math.max(0, (Number(idea.dislikes) || 0) - 1);
+
+  if (prev === voteType) {
+    delete idea.votes[user.id];
+  } else {
+    idea.votes[user.id] = voteType;
+    if (voteType === "like") idea.likes = (Number(idea.likes) || 0) + 1;
+    if (voteType === "dislike") idea.dislikes = (Number(idea.dislikes) || 0) + 1;
+  }
+
+  saveImprovementIdeas();
+  renderImprovementIdeas();
+}
+
+function deleteImprovementIdea(ideaId) {
+  if (!user) return;
+  const idea = improvementIdeas.find(item => item.id === ideaId);
+  if (!idea || idea.author_id !== user.id) return;
+  improvementIdeas = improvementIdeas.filter(item => item.id !== ideaId);
+  saveImprovementIdeas();
+  renderImprovementIdeas();
+}
+
+function renderImprovementIdeas() {
+  purgeExpiredIdeas();
+  const listEl = $("ideaList");
+  const countEl = $("ideaCountLabel");
+  if (!listEl) return;
+
+  if (countEl) countEl.textContent = `${improvementIdeas.length} active post(s) · Auto-deletes after 3 days`;
+
+  if (!improvementIdeas.length) {
+    listEl.innerHTML = `<p class="muted">No active suggestions yet. Post the first idea above!</p>`;
+    return;
+  }
+
+  listEl.innerHTML = improvementIdeas.map(idea => {
+    const verdict = evaluateIdeaApproval(idea);
+    const myVote = user && idea.votes ? idea.votes[user.id] : null;
+    const canDelete = user && idea.author_id && idea.author_id === user.id;
+
+    return `
+      <article class="idea-card ${verdict.approved ? "approved" : ""}">
+        <div class="verdict-head">
+          <div class="inline" style="gap:8px">
+            <span class="pro-pill">${esc(idea.category || "Improvement")}</span>
+            <span class="${verdict.approved ? "status-approved" : "status-pending"}">${verdict.approved ? "APPROVED" : "VOTING"}</span>
+          </div>
+          <div class="inline" style="gap:8px">
+            <small class="muted">${esc(formatRemainingLifespan(idea))}</small>
+            ${canDelete ? `<button type="button" class="danger" style="padding:4px 9px;font-size:11.5px;margin:0" onclick="deleteImprovementIdea('${esc(idea.id)}')">Delete</button>` : ""}
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size:18px">${esc(idea.title)}</h3>
+          <div class="muted" style="font-size:12.5px;margin-top:2px">By <b>${esc(idea.author_name || "Member")}</b></div>
+        </div>
+
+        <p style="font-size:14px;color:#e5e5e5;white-space:pre-line">${esc(idea.description)}</p>
+
+        <div class="vote-bar">
+          <div class="inline" style="gap:8px">
+            <button type="button" class="vote-btn ${myVote === "like" ? "active-like" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'like')">👍 Like (${verdict.likes})</button>
+            <button type="button" class="vote-btn ${myVote === "dislike" ? "active-dislike" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'dislike')">👎 Dislike (${verdict.dislikes})</button>
+          </div>
+          <small class="muted">
+            ${verdict.approved ? `Reached ${verdict.likes} likes (req: ${verdict.requiredLikes})` : `Needs ${verdict.requiredLikes} likes (${verdict.dislikes} dislikes)`}
+          </small>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+/* ==================== STORAGE UPLOAD ==================== */
+async function uploadFile(bucket, file, kind) {
+  const maxBytes = kind === "video" ? 50 * 1024 * 1024 : 8 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    alert(kind === "video" ? "Video must be 50 MB or smaller." : "Image must be 8 MB or smaller.");
+    return null;
+  }
+  const path = `${user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${fileExt(file)}`;
+  const { error } = await db.storage.from(bucket).upload(path, file, { contentType: file.type || undefined, upsert: false });
+  if (error) { alert("Upload failed: " + error.message); return null; }
+  return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+/* ==================== RENDER HOME, HABITS, EXERCISES & LEADERBOARD ==================== */
+function renderAll() {
+  const name = data.name || user.email.split("@")[0];
+  $("homeName").textContent = name;
+
+  const totalXp = computeTotalXp(data);
+  const rankInfo = getRankInfoFromXp(totalXp);
+  const streak = computeStreak(data.done);
+
+  $("rankBadge").innerHTML = `${rankCrestHtml(rankInfo.crestKey, "lg")}<span>${esc(rankInfo.badgeLabel)}</span>`;
+  $("xpStatValue").textContent = `${rankInfo.totalXp} XP (${streak}d streak)`;
+  $("rank").textContent = rankInfo.tierName;
+
+  if ($("rankProgressTitle")) {
+    $("rankProgressTitle").textContent = `Rank ${rankInfo.rankLevel} → Rank ${rankInfo.rankLevel + 1} (1,000 XP per Rank)`;
+  }
+  if ($("xpLabel")) {
+    $("xpLabel").textContent = `${rankInfo.xpInCurrentRank} / ${rankInfo.xpForNext} XP · Total ${rankInfo.totalXp} XP`;
+  }
+  if ($("xpBarFill")) {
+    $("xpBarFill").style.width = `${rankInfo.pct}%`;
+  }
+  if ($("rankSubHint")) {
+    const needed = Math.max(0, rankInfo.xpForNext - rankInfo.xpInCurrentRank);
+    $("rankSubHint").textContent = `${needed} XP remaining to reach Rank ${rankInfo.rankLevel + 1} (+${XP_PER_HABIT} XP per habit).`;
+  }
+
+  const qIdx = (new Date().getDate() + new Date().getMonth() * 31) % quotes.length;
+  $("dailyQuoteText").textContent = quotes[qIdx];
+
+  renderAchievementsPanel();
+  renderHabits();
+  renderWeeklySummary();
+  renderActivityCalendar();
+  renderProgressMediaLogs();
+  renderMealPresets();
+  renderMeals();
+  renderProfilePreview();
+  updateTodayWorkoutBadge();
+}
+
+function renderHabits() {
+  const t = today(), doneToday = data.done[t] || [];
+  $("doneCount").textContent = doneToday.length;
+  $("habitList").innerHTML = data.habits.map((h, i) => `
+    <div class="habit">
+      <label class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${XP_PER_HABIT} XP</span></label>
+      <input class="habit-check" type="checkbox" ${doneToday.includes(i) ? "checked" : ""} onchange="toggleHabit(${i})">
+    </div>`).join("") || `<p class="muted">No habits yet. Add one in Stats &amp; Habits.</p>`;
+
   $("habitManage").innerHTML = data.habits.map((h, i) => `
     <div class="habit">
       <span class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${XP_PER_HABIT} XP</span></span>
       <button class="danger" onclick="delHabit(${i})"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>
-    </div>
-  `).join("");
-  renderIcons();
+    </div>`).join("");
+}
+
+async function toggleHabit(i) {
+  const t = today();
+  data.done[t] = data.done[t] || [];
+  const idx = data.done[t].indexOf(i);
+  if (idx >= 0) data.done[t].splice(idx, 1);
+  else data.done[t].push(i);
+
+  const evalNow = evaluateAchievements(data);
+  if (evalNow.godUnlocked) data.god_unlocked_permanent = true;
+
+  renderAll();
+  await save();
+  await loadLeaderboard();
 }
 
 async function addHabit() {
@@ -5179,730 +6345,181 @@ async function addHabit() {
   if (!v) return;
   data.habits.push(v);
   $("newHabit").value = "";
-  render();
+  renderAll();
   await save();
 }
 
 async function delHabit(i) {
   data.habits.splice(i, 1);
-  render();
-  await save();
-}
-
-function renderMealPresets() {
-  const grid = $("quickMealGrid");
-  if (!grid) return;
-  const presets = Array.isArray(data.meal_presets) && data.meal_presets.length
-    ? data.meal_presets
-    : DEFAULT_MEAL_PRESETS;
-
-  grid.innerHTML = presets.map(p => `
-    <div class="quick-meal-card">
-      <div class="quick-meal-head">
-        <div>
-          <b style="font-size:14.5px;display:block">${esc(p.name)}</b>
-          ${p.note ? `<small class="muted">${esc(p.note)}</small>` : ""}
-        </div>
-      </div>
-      <div class="quick-meal-actions">
-        <button type="button" style="padding:8px 12px;font-size:12.5px;margin:0;flex:1" onclick="quickLogMealPreset('${esc(p.id)}')">+ Log Now</button>
-        <button type="button" class="danger" style="padding:8px 10px;font-size:12px;margin:0" onclick="deleteMealPreset('${esc(p.id)}')" title="Remove preset">✕</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-async function quickLogMealPreset(presetId) {
-  const presets = Array.isArray(data.meal_presets) ? data.meal_presets : DEFAULT_MEAL_PRESETS;
-  const found = presets.find(p => p.id === presetId);
-  if (!found) return;
-  data.meals.unshift({
-    name: found.name,
-    note: found.note || "",
-    date: new Date().toLocaleString()
-  });
-  renderMeals();
-  renderActivityCalendar();
-  await save();
-}
-
-async function addMealPreset() {
-  const name = $("presetNameInput")?.value.trim() || "";
-  const note = $("presetNoteInput")?.value.trim() || "";
-  if (!name) return;
-  if (!Array.isArray(data.meal_presets)) data.meal_presets = DEFAULT_MEAL_PRESETS.slice();
-  data.meal_presets.push({
-    id: "preset_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    name,
-    note
-  });
-  if ($("presetNameInput")) $("presetNameInput").value = "";
-  if ($("presetNoteInput")) $("presetNoteInput").value = "";
-  renderMealPresets();
-  await save();
-}
-
-async function deleteMealPreset(presetId) {
-  if (!Array.isArray(data.meal_presets)) return;
-  data.meal_presets = data.meal_presets.filter(p => p.id !== presetId);
-  renderMealPresets();
+  Object.keys(data.done).forEach(d => { data.done[d] = (data.done[d] || []).filter(x => x !== i).map(x => (x > i ? x - 1 : x)); });
+  renderAll();
   await save();
 }
 
 async function addMeal() {
-  const name = $("mealName").value.trim();
-  const note = $("mealNote").value.trim();
+  const name = $("mealName").value.trim(), note = $("mealNote").value.trim();
   if (!name) return;
   data.meals.unshift({ name, note, date: new Date().toLocaleString() });
-  $("mealName").value = "";
-  $("mealNote").value = "";
+  $("mealName").value = ""; $("mealNote").value = "";
   renderMeals();
   renderActivityCalendar();
   await save();
 }
 
 function renderMeals() {
-  $("meals").innerHTML = data.meals.map(m => `
+  $("meals").innerHTML = data.meals.map((m, idx) => `
     <div class="habit">
-      <div><b>${esc(m.name)}</b><div class="muted">${esc(m.note)}</div></div>
-      <small class="muted">${esc(m.date)}</small>
-    </div>
-  `).join("");
+      <div><b>${esc(m.name)}</b> <small class="muted">· ${esc(m.date)}</small>${m.note ? `<div class="muted">${esc(m.note)}</div>` : ""}</div>
+      <button type="button" class="danger" style="padding:6px 10px;font-size:12px;margin:0" onclick="deleteMealEntry(${idx})">Delete</button>
+    </div>`).join("") || `<p class="muted">No meals logged yet.</p>`;
+}
+
+async function deleteMealEntry(idx) {
+  if (!Array.isArray(data.meals)) return;
+  data.meals.splice(idx, 1);
+  renderMeals();
+  renderActivityCalendar();
+  await save();
 }
 
 async function saveProfile() {
   const btn = $("saveProfileBtn");
-  if (btn) btn.disabled = true;
-
+  btn.disabled = true;
   try {
     data.name = $("displayName").value.trim();
-    data.custom_status = $("customStatusInput").value.trim();
+    if ($("customStatusInput")) data.custom_status = $("customStatusInput").value.trim();
     data.bio = $("bio").value.trim();
-    data.card_theme = $("profileCardThemeSelect")?.value || data.card_theme || "obsidian";
+    if ($("profileCardThemeSelect")) data.card_theme = $("profileCardThemeSelect").value || "obsidian";
 
-    const avFile = $("avatarFile").files[0];
-    if (avFile) {
-      if (avFile.size > 5 * 1024 * 1024) {
-        alert("Avatar must be 5 MB or less.");
-        return;
-      }
-      const ext = fileExt(avFile);
-      const path = `${user.id}/avatar_${Date.now()}.${ext}`;
-      const { error: upErr } = await db.storage.from("avatars").upload(path, avFile, {
-        cacheControl: "3600",
-        upsert: true
-      });
-      if (upErr) {
-        alert("Avatar upload error: " + upErr.message);
-        return;
-      }
-      const { data: pub } = db.storage.from("avatars").getPublicUrl(path);
-      data.avatar_url = pub.publicUrl + "?t=" + Date.now();
+    const av = $("avatarFile").files[0];
+    if (av) {
+      const url = await uploadFile("avatars", av, "image");
+      if (url) data.avatar_url = url;
     }
 
-    const bnFile = $("bannerFile").files[0];
-    if (bnFile) {
-      if (bnFile.size > 30 * 1024 * 1024) {
-        alert("Banner file must be 30 MB or less.");
-        return;
+    const bn = $("bannerFile").files[0];
+    if (bn) {
+      const isVid = bn.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(bn.name);
+      const bUrl = await uploadFile("avatars", bn, isVid ? "video" : "image");
+      if (bUrl) {
+        data.banner_url = bUrl;
+        data.banner_type = isVid ? "video" : "image";
       }
-      const ext = fileExt(bnFile);
-      const isVideo = bnFile.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(bnFile.name);
-      const path = `${user.id}/banner_${Date.now()}.${ext}`;
-      const { error: upErr } = await db.storage.from("chat-media").upload(path, bnFile, {
-        cacheControl: "3600",
-        upsert: false
-      });
-      if (upErr) {
-        alert("Banner upload error: " + upErr.message);
-        return;
-      }
-      const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
-      data.banner_url = pub.publicUrl;
-      data.banner_type = isVideo ? "video" : "image";
     }
 
-    const rkFile = $("rankCardMediaFile").files[0];
-    if (rkFile) {
-      if (rkFile.size > 30 * 1024 * 1024) {
-        alert("Rank card media must be 30 MB or less.");
-        return;
+    const rk = $("rankCardMediaFile").files[0];
+    if (rk) {
+      const isVid = rk.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(rk.name);
+      const rUrl = await uploadFile("avatars", rk, isVid ? "video" : "image");
+      if (rUrl) {
+        data.rank_card_media_url = rUrl;
+        data.rank_card_media_type = isVid ? "video" : "image";
       }
-      const ext = fileExt(rkFile);
-      const isVideo = rkFile.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(rkFile.name);
-      const path = `${user.id}/rankcard_${Date.now()}.${ext}`;
-      const { error: upErr } = await db.storage.from("chat-media").upload(path, rkFile, {
-        cacheControl: "3600",
-        upsert: false
-      });
-      if (upErr) {
-        alert("Rank card media upload error: " + upErr.message);
-        return;
-      }
-      const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
-      data.rank_card_media_url = pub.publicUrl;
-      data.rank_card_media_type = isVideo ? "video" : "image";
     }
 
     await save();
-    if ($("avatarFile")) $("avatarFile").value = "";
-    if ($("bannerFile")) $("bannerFile").value = "";
-    if ($("rankCardMediaFile")) $("rankCardMediaFile").value = "";
+    await loadKnownMembers();
+    renderAll();
+    await loadLeaderboard();
+    $("avatarFile").value = "";
+    $("bannerFile").value = "";
+    $("rankCardMediaFile").value = "";
     if ($("avatarFileName")) $("avatarFileName").textContent = "No file chosen";
     if ($("bannerFileName")) $("bannerFileName").textContent = "No file chosen";
     if ($("rankCardMediaName")) $("rankCardMediaName").textContent = "No file chosen";
-
-    render();
-    renderProfilePreview();
-    await loadLeaderboard();
     alert("Profile saved!");
   } finally {
-    if (btn) btn.disabled = false;
+    btn.disabled = false;
   }
-}
-
-function getMemberKey(row) {
-  return row.sender_id || row.user_id || row.user_email || row.sender_name || "member";
-}
-
-function isRowOnline(updatedAtIso) {
-  if (!updatedAtIso) return false;
-  const ts = new Date(updatedAtIso).getTime();
-  if (!Number.isFinite(ts)) return false;
-  return (Date.now() - ts) < 15 * 60 * 1000;
-}
-
-function buildMemberDirectory(rows) {
-  const map = new Map();
-
-  knownMembers.forEach(m => {
-    const key = m.user_id || m.email || m.name;
-    if (!key) return;
-    const xp = Number(m.xp) || 0;
-    map.set(key, {
-      key,
-      user_id: m.user_id || null,
-      email: m.email || "",
-      name: m.name || (m.email ? m.email.split("@")[0] : "Member"),
-      bio: m.bio || "",
-      custom_status: m.custom_status || "",
-      avatar_url: m.avatar_url || "",
-      banner_url: m.banner_url || "",
-      banner_type: m.banner_type || "",
-      rank_card_media_url: m.rank_card_media_url || "",
-      rank_card_media_type: m.rank_card_media_type || "",
-      avatar_deco: m.avatar_deco || "none",
-      card_theme: m.card_theme || "obsidian",
-      xp,
-      rank: getRank(xp).name,
-      achievements: Array.isArray(m.achievements) ? m.achievements : [],
-      habits_snapshot: Array.isArray(m.habits_snapshot) ? m.habits_snapshot : [],
-      done_snapshot: (m.done_snapshot && typeof m.done_snapshot === "object") ? m.done_snapshot : {},
-      workout_logs_snapshot: Array.isArray(m.workout_logs_snapshot) ? m.workout_logs_snapshot : [],
-      god_unlocked_permanent: Boolean(m.god_unlocked_permanent),
-      updated_at: m.updated_at || null
-    });
-  });
-
-  if (user) {
-    const myXp = getTotalXp(data);
-    const myAch = evaluateAchievements(data);
-    const prev = map.get(user.id) || {};
-    map.set(user.id, {
-      ...prev,
-      key: user.id,
-      user_id: user.id,
-      email: user.email,
-      name: data.name || user.email.split("@")[0],
-      bio: data.bio || "",
-      custom_status: data.custom_status || "",
-      avatar_url: data.avatar_url || "",
-      banner_url: data.banner_url || "",
-      banner_type: data.banner_type || "",
-      rank_card_media_url: data.rank_card_media_url || "",
-      rank_card_media_type: data.rank_card_media_type || "",
-      avatar_deco: data.avatar_deco || "none",
-      card_theme: data.card_theme || "obsidian",
-      xp: myXp,
-      rank: getRank(myXp).name,
-      achievements: myAch.unlockedList.map(a => a.name),
-      habits_snapshot: data.habits,
-      done_snapshot: data.done,
-      workout_logs_snapshot: getWorkoutLogsList(data).slice(0, 60),
-      god_unlocked_permanent: Boolean(myAch.godUnlocked),
-      updated_at: new Date().toISOString()
-    });
-  }
-
-  rows.forEach(r => {
-    const key = getMemberKey(r);
-    const prev = map.get(key);
-    const name = r.sender_name || prev?.name || (r.user_email ? r.user_email.split("@")[0] : "Member");
-    const avatar = r.sender_avatar || prev?.avatar_url || "";
-    const xp = prev ? prev.xp : 0;
-    const rankInfo = getRank(xp);
-
-    map.set(key, {
-      key,
-      user_id: r.sender_id || prev?.user_id || null,
-      email: r.user_email || prev?.email || "",
-      name,
-      bio: prev?.bio || "",
-      custom_status: prev?.custom_status || "",
-      avatar_url: avatar,
-      banner_url: prev?.banner_url || "",
-      banner_type: prev?.banner_type || "",
-      rank_card_media_url: prev?.rank_card_media_url || "",
-      rank_card_media_type: prev?.rank_card_media_type || "",
-      avatar_deco: prev?.avatar_deco || "none",
-      card_theme: prev?.card_theme || "obsidian",
-      xp,
-      rank: rankInfo.name,
-      achievements: prev?.achievements || [],
-      habits_snapshot: prev?.habits_snapshot || [],
-      done_snapshot: prev?.done_snapshot || {},
-      workout_logs_snapshot: prev?.workout_logs_snapshot || [],
-      god_unlocked_permanent: Boolean(prev?.god_unlocked_permanent),
-      updated_at: r.created_at || prev?.updated_at || null
-    });
-  });
-
-  return Array.from(map.values()).sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name));
 }
 
 async function loadLeaderboard() {
   const statusEl = $("rankBoardStatus");
   const listEl = $("leaderboardList");
-  if (statusEl) statusEl.textContent = "Loading...";
-
-  const { data: dirRows } = await db
-    .from("admin_notifications")
-    .select("created_at,event_type,details")
-    .eq("event_type", "Member Directory Sync")
-    .order("created_at", { ascending: false })
-    .limit(120);
-
-  const dirMap = new Map();
-  (dirRows || []).forEach(row => {
-    try {
-      const parsed = JSON.parse(row.details || "{}");
-      const k = parsed.user_id || parsed.email;
-      if (!k || dirMap.has(k)) return;
-      const xpVal = Number(parsed.xp) || 0;
-      dirMap.set(k, {
-        ...parsed,
-        xp: xpVal,
-        rank: getRank(xpVal).name,
-        updated_at: parsed.updated_at || row.created_at
-      });
-    } catch {}
-  });
-  knownMembers = Array.from(dirMap.values());
-
-  const members = buildMemberDirectory(cachedDirectRows);
-  if (statusEl) {
-    statusEl.textContent = `${members.length} member${members.length === 1 ? "" : "s"} · +10 XP/habit · 1,000 XP/Rank`;
-  }
   if (!listEl) return;
+  if (statusEl) statusEl.textContent = "Syncing...";
 
-  if (!members.length) {
-    listEl.innerHTML = `<p class="muted">No members found yet.</p>`;
+  const { data: rows, error } = await db.from("user_data").select("user_id, email, data, updated_at");
+  if (error) {
+    if (statusEl) statusEl.textContent = "Could not load ranks";
+    listEl.innerHTML = `<p class="muted">Error loading member ranks: ${esc(error.message)}</p>`;
     return;
   }
 
-  listEl.innerHTML = members.map((m, idx) => {
-    const r = getRank(m.xp);
-    const isMe = user && (m.user_id === user.id || m.key === user.id);
-    const online = isMe ? true : isRowOnline(m.updated_at);
-    const bgMedia = m.rank_card_media_url
-      ? renderBannerMediaHtml(m.rank_card_media_url, m.rank_card_media_type)
-      : renderBannerMediaHtml(m.banner_url, m.banner_type);
+  knownMembers = (rows || []).map(r => {
+    const d = r.data && typeof r.data === "object" ? r.data : {};
+    const xp = computeTotalXp(d);
+    const streak = computeStreak(d.done);
+    const rankInfo = getRankInfoFromXp(xp);
+    const achEval = evaluateAchievements(d);
+    return {
+      user_id: r.user_id,
+      email: r.email || "",
+      name: d.name || (r.email ? r.email.split("@")[0] : "Member"),
+      bio: d.bio || "",
+      custom_status: d.custom_status || "",
+      avatar_url: d.avatar_url || "",
+      banner_url: d.banner_url || "",
+      banner_type: d.banner_type || "",
+      rank_card_media_url: d.rank_card_media_url || "",
+      rank_card_media_type: d.rank_card_media_type || "",
+      avatar_deco: d.avatar_deco || "none",
+      card_theme: d.card_theme || "obsidian",
+      xp,
+      streak,
+      rankInfo,
+      achievements: achEval.unlockedList,
+      updated_at: r.updated_at || "",
+      data: d
+    };
+  });
 
-    const achBadgesHtml = (m.achievements || []).map(aName => {
-      const key = String(aName).toLowerCase().includes("health") ? "healthy"
-        : String(aName).toLowerCase().includes("grind") ? "grind"
-        : String(aName).toLowerCase().includes("legend") ? "legend"
-        : String(aName).toLowerCase().includes("goggins") ? "goggins" : "god";
-      return `<span class="ach-mini-pill">${ACHIEVEMENT_LOGOS[key] || ""}<span>${esc(aName)}</span></span>`;
-    }).join("");
+  const members = knownMembers.slice().sort((a, b) => (b.xp - a.xp) || (b.streak - a.streak) || a.name.localeCompare(b.name));
+
+  if (statusEl) statusEl.textContent = `${members.length} member(s) · 1,000 XP per Rank`;
+  if (!members.length) { listEl.innerHTML = `<p class="muted">No members found yet.</p>`; return; }
+
+  listEl.innerHTML = members.map((m, idx) => {
+    const isMe = user && m.user_id === user.id;
+    const online = isMemberOnline(m);
+    const bgMediaHtml = m.rank_card_media_url
+      ? `<div class="rank-row-bg-media">${renderBannerMedia(m.rank_card_media_url, m.rank_card_media_type)}</div>`
+      : "";
+    const tagPillHtml = m.custom_status
+      ? `<span class="discord-tag-pill">${esc(m.custom_status)}</span>`
+      : "";
+    const adminPillHtml = isAdminIdentity(m.email, m.name)
+      ? `<span class="admin-badge-pill">ADMIN · ${esc(ADMIN_HANDLE.toUpperCase())}</span>`
+      : "";
+    const achMiniHtml = Array.isArray(m.achievements) && m.achievements.length
+      ? m.achievements.map(a => `<span class="ach-mini-pill">${a.logo}<span>${esc(a.name)}</span></span>`).join("")
+      : "";
 
     return `
       <div class="rank-row ${isMe ? "is-me" : ""}">
-        ${bgMedia ? `<div class="rank-row-bg-media">${bgMedia}</div>` : ""}
+        ${bgMediaHtml}
         <div class="rank-row-left">
           <span class="rank-pos ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
-          ${renderAvatarWithDeco(m.avatar_url, m.avatar_deco, "md", "", m.name, online)}
+          <span class="discord-avatar-slot">
+            ${renderAvatarWithDeco(m.avatar_url || FALLBACK_AVATAR, m.avatar_deco || "none", "md", "", `onclick="openMemberProfile('${esc(m.user_id)}')" style="cursor:pointer"`)}
+            <span class="discord-presence-dot ${online ? "online" : ""}" title="${online ? "Online" : "Offline"}"></span>
+          </span>
           <div class="rank-user-meta">
             <div class="rank-user-name-line">
-              <span class="rank-user-name member-link" onclick="openMemberProfileByKey('${esc(m.key)}')" title="Click to inspect habits, workouts &amp; achievements">${esc(m.name)}</span>
-              ${isAdminIdentity(m.email, m.name) ? `<span class="admin-badge-pill">ADMIN</span>` : ""}
-              ${m.custom_status ? `<span class="discord-tag-pill">${esc(m.custom_status)}</span>` : ""}
+              <span class="rank-user-name member-link" onclick="openMemberProfile('${esc(m.user_id)}')">${esc(m.name)}</span>
+              ${tagPillHtml}
+              ${adminPillHtml}
               ${isMe ? `<span class="pro-pill">YOU</span>` : ""}
             </div>
-            ${achBadgesHtml ? `<div class="inline" style="gap:5px;margin-top:5px">${achBadgesHtml}</div>` : ""}
-            <div class="muted" style="margin-top:3px">${esc(m.bio || "Click name to inspect habits & workout log")}</div>
+            <div class="muted" style="font-size:13px">${esc(m.bio || "Disciplined member")}</div>
+            ${achMiniHtml ? `<div class="inline" style="gap:5px;margin-top:6px">${achMiniHtml}</div>` : ""}
           </div>
         </div>
         <div class="rank-row-right">
-          <span class="rank-chip"><span class="mg-crest">${r.crest}</span><span>${esc(r.name)} · LV.${r.rankNum}</span></span>
-          <span style="font-weight:800;font-size:15px">${Number(m.xp || 0).toLocaleString()} XP</span>
+          <span class="rank-chip">${rankCrestHtml(m.rankInfo.crestKey)}<span>${esc(m.rankInfo.tierName)}</span></span>
+          <div style="font-weight:800;font-size:16px">${m.xp} XP <small class="muted" style="font-weight:600">· ${m.streak}d streak</small></div>
         </div>
-      </div>
-    `;
-  }).join("");
-}
-
-function openMemberProfileByKey(memberKey) {
-  const members = buildMemberDirectory(cachedDirectRows);
-  const found = members.find(m => m.key === memberKey || m.user_id === memberKey);
-  if (found) openMemberProfile(found);
-}
-
-function openMemberProfile(member) {
-  if (!member) return;
-  const r = getRank(member.xp || 0);
-  const isMe = user && (member.user_id === user.id || member.key === user.id);
-  const online = isMe ? true : isRowOnline(member.updated_at);
-  const bannerHtml = renderBannerMediaHtml(member.banner_url, member.banner_type);
-
-  const snapshotHabits = Array.isArray(member.habits_snapshot) ? member.habits_snapshot : [];
-  const snapshotDone = (member.done_snapshot && typeof member.done_snapshot === "object") ? member.done_snapshot : {};
-  const snapshotWorkouts = Array.isArray(member.workout_logs_snapshot) ? member.workout_logs_snapshot : [];
-  const evalMember = evaluateAchievements({
-    habits: snapshotHabits,
-    done: snapshotDone,
-    workout_logs: snapshotWorkouts,
-    god_unlocked_permanent: Boolean(member.god_unlocked_permanent)
-  });
-
-  const todayDoneIndices = Array.isArray(snapshotDone[today()]) ? snapshotDone[today()] : [];
-  const todayHabitChecklistHtml = snapshotHabits.length
-    ? snapshotHabits.map((h, i) => {
-      const checked = todayDoneIndices.includes(i);
-      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px">
-        <span>${esc(h)}</span>
-        <span class="${checked ? "status-approved" : "status-pending"}" style="font-size:10px">${checked ? "DONE TODAY" : "UNCHECKED"}</span>
       </div>`;
-    }).join("")
-    : `<p class="muted" style="font-size:12.5px">No habit snapshot synced yet.</p>`;
-
-  const workoutHistoryHtml = snapshotWorkouts.length
-    ? snapshotWorkouts.slice(0, 6).map(w => `
-      <div style="font-size:12.5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
-        <b>${esc(w.exercise_name || "Workout")}</b> · <span class="muted">${esc(w.date_key || "")} · ${esc(w.period || "")} · ${formatDurationClock(w.duration_sec || 1500)}</span>
-      </div>
-    `).join("")
-    : `<p class="muted" style="font-size:12.5px">No timed workout sessions logged yet.</p>`;
-
-  const achSummaryHtml = evalMember.unlockedList.length
-    ? evalMember.unlockedList.map(a => `<span class="ach-mini-pill">${a.logo}<span>${esc(a.name)}</span></span>`).join(" ")
-    : `<span class="muted" style="font-size:12.5px">No badges unlocked yet</span>`;
-
-  $("memberProfileBody").innerHTML = `
-    <div class="profile-showcase-card" data-card-theme="${esc(member.card_theme || "obsidian")}">
-      <div class="profile-banner-box">${bannerHtml}</div>
-      <div class="profile-card-body">
-        <div class="profile-card-top-row">
-          ${renderAvatarWithDeco(member.avatar_url, member.avatar_deco, "lg", "big", member.name, online)}
-          ${member.custom_status ? `<div class="profile-status-pill"><span>${esc(member.custom_status)}</span></div>` : ""}
-        </div>
-        <div class="inline" style="gap:8px">
-          <h3 id="modalMemberName" style="font-size:22px;font-weight:900">${esc(member.name)}</h3>
-          ${isAdminIdentity(member.email, member.name) ? `<span class="admin-badge-pill">ADMIN</span>` : ""}
-        </div>
-        <div class="inline" style="gap:6px;margin-top:8px">${achSummaryHtml}</div>
-        <div class="profile-modal-bio">${esc(member.bio || "No bio provided.")}</div>
-        <div class="profile-modal-stats">
-          <div class="stat-card" style="margin:0;padding:14px">
-            <div class="label">Rank &amp; XP</div>
-            <div class="value" style="font-size:18px;display:flex;align-items:center;gap:8px;margin-top:4px"><span class="mg-crest">${r.crest}</span><span>${esc(r.name)} (${Number(member.xp || 0).toLocaleString()} XP)</span></div>
-          </div>
-          <div class="stat-card" style="margin:0;padding:14px">
-            <div class="label">Hard Streak / Status</div>
-            <div class="value" style="font-size:18px;margin-top:4px">${evalMember.currentHardStreak}d streak · ${online ? "Online" : "Offline"}</div>
-          </div>
-        </div>
-
-        <div class="advice-note-card" style="margin-top:10px">
-          <b>Today's Habit Audit (${esc(today())})</b>
-          <div style="margin-top:6px">${todayHabitChecklistHtml}</div>
-        </div>
-
-        <div class="advice-note-card" style="margin-top:10px">
-          <b>Recent Timed Workouts (25m+ Verified)</b>
-          <div style="margin-top:6px">${workoutHistoryHtml}</div>
-        </div>
-
-        ${!isMe && member.user_id ? `
-          <div class="inline" style="justify-content:flex-end;margin-top:14px">
-            <button type="button" class="danger" onclick="openReportModal({ targetUserId: '${esc(member.user_id)}', targetName: '${esc(member.name)}', targetEmail: '${esc(member.email)}', source: 'Member Ranks Audit', defaultReason: 'Achievement / Habit Cheating' })">Report Cheating / User</button>
-          </div>
-        ` : ""}
-      </div>
-    </div>
-  `;
-  $("memberProfileModal").classList.remove("hidden");
-}
-
-function closeMemberProfile() {
-  $("memberProfileModal").classList.add("hidden");
-}
-
-function closeMemberProfileOnBackdrop(event) {
-  if (event.target === $("memberProfileModal")) closeMemberProfile();
-}
-
-function selectPlan(label, amount) {
-  selectedPlan = { label, amount };
-  $("planCard1")?.classList.toggle("selected", amount === 1);
-  $("planCard2")?.classList.toggle("selected", amount === 3);
-  if ($("subscribeBtnText")) $("subscribeBtnText").textContent = `Subscribe — ${label}`;
-}
-
-async function loadSubscription() {
-  if (!user) return;
-  const { data: subRow } = await db
-    .from("subscriptions")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  mySubscription = subRow || null;
-  if (mySubscription?.plan_price) {
-    const isThree = String(mySubscription.plan_price).includes("3") || Number(mySubscription.amount_usd) >= 3;
-    selectPlan(isThree ? "$3/month" : "$1/month", isThree ? 3 : 1);
-  }
-  renderSubscriptionStatus();
-  updateProNavigation();
-}
-
-function renderSubscriptionStatus() {
-  const statusBox = $("mySubStatus");
-  const unlockedBox = $("unlockedProBox");
-  if (!statusBox) return;
-
-  if (!mySubscription) {
-    statusBox.innerHTML = `<b>Subscription Status:</b> <span class="muted">Not registered yet.</span>`;
-    unlockedBox?.classList.add("hidden");
-    return;
-  }
-
-  const active = mySubscription.status === "active";
-  statusBox.innerHTML = `
-    <div class="verdict-head">
-      <b>Subscription Status:</b>
-      <span class="${active ? "status-approved" : "status-pending"}">${esc((mySubscription.status || "pending").toUpperCase())}</span>
-    </div>
-    <p class="muted" style="margin-top:4px">Plan: <b>${esc(mySubscription.plan_price || "$1/month")}</b> · Registered: ${new Date(mySubscription.created_at || Date.now()).toLocaleDateString()}</p>
-  `;
-
-  if (active) unlockedBox?.classList.remove("hidden");
-  else unlockedBox?.classList.add("hidden");
-}
-
-async function subscribePro() {
-  if (!user) return;
-  const btn = $("subscribeBtn");
-  if (btn) btn.disabled = true;
-
-  try {
-    const payload = {
-      user_id: user.id,
-      user_email: user.email,
-      plan_name: selectedPlan.amount === 3 ? "PRO Creator ($3/mo)" : "PRO ($1/mo)",
-      plan_price: selectedPlan.label,
-      amount_usd: selectedPlan.amount,
-      status: "active",
-      updated_at: new Date().toISOString()
-    };
-
-    const { data: savedSub, error } = await db
-      .from("subscriptions")
-      .upsert(payload, { onConflict: "user_id" })
-      .select()
-      .maybeSingle();
-
-    if (error) {
-      alert("Could not activate subscription: " + error.message);
-      return;
-    }
-
-    mySubscription = savedSub || payload;
-    await db.from("admin_notifications").insert({
-      user_id: user.id,
-      user_email: user.email,
-      user_name: data.name || user.email.split("@")[0],
-      event_type: "PRO Subscription Activated",
-      details: `Plan: ${selectedPlan.label} (${selectedPlan.amount} USD/mo)`
-    });
-
-    renderSubscriptionStatus();
-    updateProNavigation();
-    alert(`PRO (${selectedPlan.label}) is now active!`);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-/* ==================== DIGITAL PRODUCTS ($3 CREATOR TIER) ==================== */
-async function loadDigitalProducts() {
-  const { data: rows } = await db
-    .from("admin_notifications")
-    .select("created_at,event_type,details")
-    .eq("event_type", "Digital Product Published")
-    .order("created_at", { ascending: false })
-    .limit(60);
-
-  const map = new Map();
-  (rows || []).forEach(r => {
-    try {
-      const p = JSON.parse(r.details || "{}");
-      if (p && p.id && !map.has(p.id)) {
-        map.set(p.id, { ...p, created_at: p.created_at || r.created_at });
-      }
-    } catch {}
-  });
-  localDigitalProducts.forEach(p => {
-    if (p && p.id && !map.has(p.id)) map.set(p.id, p);
-  });
-  (data.published_digital_products || []).forEach(p => {
-    if (p && p.id && !map.has(p.id)) map.set(p.id, p);
-  });
-
-  const allProducts = Array.from(map.values()).sort(
-    (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
-  );
-  renderDigitalProducts(allProducts);
-}
-
-async function createDigitalProduct() {
-  if (!user) return;
-  if (!isThreeDollarPro()) {
-    alert("Publishing digital products requires the $3/month PRO tier.");
-    page("premium");
-    return;
-  }
-
-  const title = ($("courseTitle")?.value || "").trim();
-  const topic = ($("courseTopic")?.value || "").trim();
-  const productLink = ($("courseDigitalProduct")?.value || "").trim();
-  const priceTag = ($("coursePriceTag")?.value || "").trim();
-  const outline = ($("courseOutline")?.value || "").trim();
-  const mediaFile = $("courseMedia")?.files?.[0];
-
-  if (!title || !outline) {
-    alert("Please enter a digital product title and description.");
-    return;
-  }
-
-  const btn = $("createCourseBtn");
-  if (btn) btn.disabled = true;
-
-  try {
-    let mediaUrl = "";
-    let mediaType = "";
-
-    if (mediaFile) {
-      if (mediaFile.size > 50 * 1024 * 1024) {
-        alert("Preview file must be 50 MB or less.");
-        return;
-      }
-      const ext = fileExt(mediaFile);
-      const isVid = mediaFile.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(mediaFile.name);
-      const path = `${user.id}/product_${Date.now()}.${ext}`;
-      const { error: upErr } = await db.storage.from("chat-media").upload(path, mediaFile, {
-        cacheControl: "3600",
-        upsert: false
-      });
-      if (upErr) {
-        alert("Media upload failed: " + upErr.message);
-        return;
-      }
-      const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
-      mediaUrl = pub?.publicUrl || "";
-      mediaType = isVid ? "video" : "image";
-    }
-
-    const productObj = {
-      id: "prod_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      creator_id: user.id,
-      creator_name: data.name || user.email.split("@")[0],
-      title,
-      topic: topic || "Digital Product",
-      product_link: productLink,
-      price_tag: priceTag || "$3 PRO Creator",
-      outline,
-      media_url: mediaUrl,
-      media_type: mediaType,
-      created_at: new Date().toISOString()
-    };
-
-    if (!Array.isArray(data.published_digital_products)) data.published_digital_products = [];
-    data.published_digital_products.unshift(productObj);
-    localDigitalProducts = [productObj, ...localDigitalProducts.filter(p => p.id !== productObj.id)];
-    writeStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, localDigitalProducts);
-
-    await db.from("admin_notifications").insert({
-      user_id: user.id,
-      user_email: user.email,
-      user_name: productObj.creator_name,
-      event_type: "Digital Product Published",
-      details: JSON.stringify(productObj)
-    });
-
-    await save();
-
-    if ($("courseTitle")) $("courseTitle").value = "";
-    if ($("courseTopic")) $("courseTopic").value = "";
-    if ($("courseDigitalProduct")) $("courseDigitalProduct").value = "";
-    if ($("coursePriceTag")) $("coursePriceTag").value = "";
-    if ($("courseOutline")) $("courseOutline").value = "";
-    if ($("courseMedia")) $("courseMedia").value = "";
-    if ($("courseMediaName")) $("courseMediaName").textContent = "No file chosen";
-
-    await loadDigitalProducts();
-    alert("Digital product published! All members can now view it.");
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-function renderDigitalProducts(items) {
-  const listEl = $("courseList");
-  if (!listEl) return;
-
-  if (!items || !items.length) {
-    listEl.innerHTML = `<p class="muted">No digital products published yet. $3/month PRO creators can publish products above.</p>`;
-    return;
-  }
-
-  listEl.innerHTML = items.map(item => {
-    const safeLink = item.product_link && /^https?:\/\//i.test(item.product_link.trim())
-      ? item.product_link.trim()
-      : "";
-    const linkHtml = safeLink
-      ? `<a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;font-size:13.5px;word-break:break-all">Open Product Link ↗</a>`
-      : (item.product_link ? `<div class="muted" style="font-size:13px"><b>Package:</b> ${esc(item.product_link)}</div>` : "");
-
-    const mediaHtml = item.media_url
-      ? (item.media_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(item.media_url)
-        ? `<video src="${esc(item.media_url)}" controls playsinline preload="metadata" class="media" style="max-height:240px"></video>`
-        : `<img src="${esc(item.media_url)}" alt="${esc(item.title)}" class="media" style="max-height:240px">`)
-      : "";
-
-    return `
-      <article class="course-card">
-        <div class="verdict-head" style="margin-bottom:0">
-          <span class="pro-pill">${esc(item.price_tag || "$3 PRO")}</span>
-          <small class="muted">By <b>${esc(item.creator_name || "PRO Creator")}</b></small>
-        </div>
-        <h4 style="font-size:18px;font-weight:800">${esc(item.title)}</h4>
-        ${item.topic ? `<div class="muted" style="font-size:13px"><b>Includes:</b> ${esc(item.topic)}</div>` : ""}
-        <p style="font-size:14px;color:#e4e4e7;white-space:pre-line">${esc(item.outline)}</p>
-        ${linkHtml}
-        ${mediaHtml}
-      </article>
-    `;
   }).join("");
 }
 
@@ -5916,19 +6533,14 @@ function setExerciseGroup(group) {
 
 function renderExercises() {
   const q = ($("exerciseSearch")?.value || "").trim().toLowerCase();
-  const listEl = $("exerciseList");
-  if (!listEl) return;
-
   const filtered = EXERCISES.filter(ex => {
     const matchGroup = currentExerciseGroup === "all" || ex.group === currentExerciseGroup;
-    const matchText = !q ||
-      ex.name.toLowerCase().includes(q) ||
-      ex.target.toLowerCase().includes(q) ||
-      ex.groupLabel.toLowerCase().includes(q) ||
-      ex.steps.some(s => s.toLowerCase().includes(q));
+    const matchText = !q || ex.name.toLowerCase().includes(q) || ex.target.toLowerCase().includes(q) || ex.groupLabel.toLowerCase().includes(q);
     return matchGroup && matchText;
   });
 
+  const listEl = $("exerciseList");
+  if (!listEl) return;
   if (!filtered.length) {
     listEl.innerHTML = `<p class="muted">No matching exercises found.</p>`;
     return;
@@ -5936,819 +6548,40 @@ function renderExercises() {
 
   listEl.innerHTML = filtered.map(ex => {
     const tState = exerciseTimers[ex.id] || { elapsedSec: 0, running: false };
-    const reachedGoal = tState.elapsedSec >= MIN_WORKOUT_SECONDS;
-    const remSec = Math.max(0, MIN_WORKOUT_SECONDS - tState.elapsedSec);
+    const meetsMinDuration = tState.elapsedSec >= MIN_WORKOUT_SECONDS;
+    const remainingMinSec = Math.max(0, MIN_WORKOUT_SECONDS - tState.elapsedSec);
 
     return `
       <article class="exercise-card">
         <div class="exercise-top">
           <div>
-            <h4>${esc(ex.name)}</h4>
-            <div class="exercise-meta">${esc(ex.groupLabel)} · ${esc(ex.target)}</div>
+            <h3 style="font-size:18px">${esc(ex.name)}</h3>
+            <div class="exercise-meta"><b>Target:</b> ${esc(ex.target)}</div>
           </div>
-          <span class="pro-pill">3D</span>
+          <span class="pro-pill">${esc(ex.groupLabel)}</span>
         </div>
         <div class="exercise-illus">
           ${EXERCISE_DIAGRAMS[ex.diagram] || EXERCISE_DIAGRAMS.push}
           <span class="exercise-3d-badge">3D</span>
         </div>
-        <ol class="exercise-steps">
-          ${ex.steps.map(st => `<li>${esc(st)}</li>`).join("")}
-        </ol>
-        <div class="exercise-note"><b>Common mistake:</b> ${esc(ex.mistake)}</div>
-
+        <ol class="exercise-steps">${ex.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+        <div class="exercise-note"><b>Common Mistake:</b> ${esc(ex.mistake)}</div>
         <div class="workout-timer-box">
           <div class="workout-timer-top">
-            <div>
-              <small class="muted" style="font-size:11px;display:block">WORKOUT TIMER (MIN 25:00)</small>
-              <span id="timer_clock_${esc(ex.id)}" class="workout-clock">${formatDurationClock(tState.elapsedSec)}</span>
-            </div>
-            <span class="${reachedGoal ? "status-approved" : "status-pending"}" style="font-size:10px">
-              ${reachedGoal ? "25M+ READY" : `${formatDurationClock(remSec)} LEFT`}
-            </span>
+            <span class="muted" style="font-size:12px"><b>Workout Timer</b> (${tState.running ? "Running" : (meetsMinDuration ? "25:00+ Ready" : `Need ${formatDurationClock(remainingMinSec)} more`)})</span>
+            <span id="timer_clock_${esc(ex.id)}" class="workout-clock">${formatDurationClock(tState.elapsedSec)}</span>
           </div>
           <div class="workout-timer-actions">
             ${tState.running
               ? `<button type="button" class="secondary" onclick="pauseExerciseTimer('${esc(ex.id)}')">Pause</button>`
-              : `<button type="button" class="secondary" onclick="startExerciseTimer('${esc(ex.id)}')">${tState.elapsedSec > 0 ? "Resume" : "Start"}</button>`
+              : `<button type="button" onclick="startExerciseTimer('${esc(ex.id)}')">Start</button>`
             }
-            <button type="button" ${reachedGoal ? "" : "disabled"} onclick="finishExerciseWorkout('${esc(ex.id)}')">Finish &amp; Log</button>
+            <button type="button" class="secondary" ${meetsMinDuration ? "" : "disabled"} title="${meetsMinDuration ? "Finish & log workout" : "Minimum 25:00 required to finish workout"}" onclick="finishExerciseWorkout('${esc(ex.id)}')">Finish &amp; Log</button>
           </div>
         </div>
-      </article>
-    `;
+      </article>`;
   }).join("");
 }
-
-function renderFoodGrid(targetId, items) {
-  const el = $(targetId);
-  if (!el) return;
-  el.innerHTML = items.map(f => `
-    <div class="food-item-card">
-      <div class="food-illus-box">
-        <img src="${f.img}" alt="${esc(f.name)}">
-      </div>
-      <div class="food-item-top">
-        <b>${esc(f.name)}</b>
-        <span class="kcal-tag">${esc(f.kcal)}</span>
-      </div>
-      <p class="muted">${esc(f.note)}</p>
-    </div>
-  `).join("");
-}
-
-function renderFoodAdvice() {
-  renderFoodGrid("foodPart1", FOOD_FRUITS);
-  renderFoodGrid("foodPart2", FOOD_MEATS);
-  renderFoodGrid("foodPart3", FOOD_DRINKS);
-}
-
-function isIdeaExpired(idea) {
-  const createdMs = new Date(idea.created_at || Date.now()).getTime();
-  return !Number.isFinite(createdMs) || (Date.now() - createdMs) > IDEA_TTL_MS;
-}
-
-function pruneExpiredIdeas() {
-  const before = improvementIdeas.length;
-  improvementIdeas = improvementIdeas.filter(i => !isIdeaExpired(i));
-  if (improvementIdeas.length !== before) writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
-}
-
-function getRequiredLikesForIdea(dislikes) {
-  const d = Math.max(0, Number(dislikes) || 0);
-  if (d >= 100) return 1000;
-  if (d >= 30) return 500;
-  if (d >= 10) return 200;
-  return 101;
-}
-
-function isIdeaApproved(idea) {
-  const likes = Math.max(0, Number(idea.likes) || 0);
-  const dislikes = Math.max(0, Number(idea.dislikes) || 0);
-  return likes >= getRequiredLikesForIdea(dislikes);
-}
-
-function formatRemainingLifespan(createdAtIso) {
-  const createdMs = new Date(createdAtIso || Date.now()).getTime();
-  const remMs = Math.max(0, (createdMs + IDEA_TTL_MS) - Date.now());
-  const totalHours = Math.ceil(remMs / (60 * 60 * 1000));
-  if (totalHours >= 24) {
-    const days = Math.floor(totalHours / 24);
-    const hrs = totalHours % 24;
-    return `${days}d ${hrs}h left`;
-  }
-  return `${totalHours}h left`;
-}
-
-async function createImprovementIdea() {
-  if (!user) return;
-  pruneExpiredIdeas();
-  const title = $("ideaTitleInput").value.trim();
-  const category = $("ideaCategoryInput").value;
-  const description = $("ideaDescInput").value.trim();
-  if (!title || !description) return;
-
-  const newIdea = {
-    id: "idea_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-    author_id: user.id,
-    author_name: data.name || user.email.split("@")[0],
-    title,
-    category,
-    description,
-    likes: 1,
-    dislikes: 0,
-    votes: { [user.id]: "like" },
-    created_at: new Date().toISOString()
-  };
-
-  improvementIdeas.unshift(newIdea);
-  writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
-
-  await db.from("admin_notifications").insert({
-    user_id: user.id,
-    user_email: user.email,
-    user_name: newIdea.author_name,
-    event_type: "Improvement Idea",
-    details: JSON.stringify(newIdea)
-  });
-
-  $("ideaTitleInput").value = "";
-  $("ideaDescInput").value = "";
-  renderIdeas();
-}
-
-function voteIdea(ideaId, voteType) {
-  if (!user) return;
-  pruneExpiredIdeas();
-  const idea = improvementIdeas.find(i => i.id === ideaId);
-  if (!idea) return;
-
-  idea.votes = (idea.votes && typeof idea.votes === "object") ? idea.votes : {};
-  const prevVote = idea.votes[user.id] || null;
-  let likes = Math.max(0, Number(idea.likes) || 0);
-  let dislikes = Math.max(0, Number(idea.dislikes) || 0);
-
-  if (prevVote === voteType) {
-    if (voteType === "like") likes = Math.max(0, likes - 1);
-    if (voteType === "dislike") dislikes = Math.max(0, dislikes - 1);
-    delete idea.votes[user.id];
-  } else {
-    if (prevVote === "like") likes = Math.max(0, likes - 1);
-    if (prevVote === "dislike") dislikes = Math.max(0, dislikes - 1);
-    if (voteType === "like") likes += 1;
-    if (voteType === "dislike") dislikes += 1;
-    idea.votes[user.id] = voteType;
-  }
-
-  idea.likes = likes;
-  idea.dislikes = dislikes;
-  writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
-  renderIdeas();
-}
-
-function renderIdeas() {
-  pruneExpiredIdeas();
-  const listEl = $("ideaList");
-  if (!listEl) return;
-
-  if ($("ideaCountLabel")) {
-    $("ideaCountLabel").textContent = `${improvementIdeas.length} active post${improvementIdeas.length === 1 ? "" : "s"} (3-day limit)`;
-  }
-
-  if (!improvementIdeas.length) {
-    listEl.innerHTML = `<p class="muted">No active suggestions right now. Post the first one above!</p>`;
-    return;
-  }
-
-  listEl.innerHTML = improvementIdeas.map(idea => {
-    const likes = Math.max(0, Number(idea.likes) || 0);
-    const dislikes = Math.max(0, Number(idea.dislikes) || 0);
-    const reqLikes = getRequiredLikesForIdea(dislikes);
-    const approved = isIdeaApproved(idea);
-    const myVote = user && idea.votes ? idea.votes[user.id] : null;
-
-    return `
-      <article class="idea-card ${approved ? "approved" : ""}">
-        <div class="verdict-head">
-          <div class="inline" style="gap:8px">
-            <span class="pro-pill">${esc(idea.category || "Improvement")}</span>
-            <b>${esc(idea.title)}</b>
-          </div>
-          <div class="inline" style="gap:8px">
-            <span class="muted" style="font-size:12px">${esc(formatRemainingLifespan(idea.created_at))}</span>
-            <span class="${approved ? "status-approved" : "status-pending"}">${approved ? "APPROVED" : "VOTING"}</span>
-          </div>
-        </div>
-        <p style="font-size:14px;color:#e4e4e7">${esc(idea.description)}</p>
-        <div class="vote-bar">
-          <div class="inline" style="gap:8px">
-            <button type="button" class="vote-btn ${myVote === "like" ? "active-like" : ""}" onclick="voteIdea('${esc(idea.id)}', 'like')">👍 Like (${likes})</button>
-            <button type="button" class="vote-btn ${myVote === "dislike" ? "active-dislike" : ""}" onclick="voteIdea('${esc(idea.id)}', 'dislike')">👎 Dislike (${dislikes})</button>
-          </div>
-          <small class="muted">By <b>${esc(idea.author_name || "Member")}</b> · Needs <b>${reqLikes} likes</b> (${dislikes} dislikes)</small>
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
-function getMessageReactionKey(msg) {
-  return "dm_" + (msg.id || `${msg.sender_id}_${msg.created_at}`);
-}
-
-function toggleMessageReaction(msgKey, emoji) {
-  if (!user || !msgKey || !emoji) return;
-  const entry = chatReactionsMap[msgKey] || {};
-  const list = Array.isArray(entry[emoji]) ? entry[emoji].slice() : [];
-  const idx = list.indexOf(user.id);
-  if (idx >= 0) list.splice(idx, 1);
-  else list.push(user.id);
-
-  if (list.length) entry[emoji] = list;
-  else delete entry[emoji];
-
-  if (Object.keys(entry).length) chatReactionsMap[msgKey] = entry;
-  else delete chatReactionsMap[msgKey];
-
-  writeStorageJson(LOCAL_REACTIONS_KEY, chatReactionsMap);
-  renderFriendMessages();
-}
-
-function renderReactionsBar(msg) {
-  const msgKey = getMessageReactionKey(msg);
-  const entry = chatReactionsMap[msgKey] || {};
-  const emojis = ["🔥", "💪", "👍", "😂"];
-
-  const pillsHtml = emojis.map(emo => {
-    const usersList = Array.isArray(entry[emo]) ? entry[emo] : [];
-    const count = usersList.length;
-    const reactedByMe = user && usersList.includes(user.id);
-    return `
-      <button type="button" class="vote-btn ${reactedByMe ? "active-like" : ""}" style="padding:3px 8px;font-size:11.5px" onclick="toggleMessageReaction('${esc(msgKey)}', '${emo}')">
-        ${emo}${count > 0 ? ` ${count}` : ""}
-      </button>
-    `;
-  }).join("");
-
-  return `<div class="msg-reactions-row">${pillsHtml}</div>`;
-}
-
-function setReplyTarget(scope, payload) {
-  activeReplyState[scope] = payload;
-  renderReplyPreviewBar(scope);
-  if (scope === "friend") $("friendMessageText")?.focus();
-}
-
-function clearReplyTarget(scope) {
-  activeReplyState[scope] = null;
-  renderReplyPreviewBar(scope);
-}
-
-function renderReplyPreviewBar(scope) {
-  const bar = $("friendReplyBar");
-  if (!bar) return;
-  const target = activeReplyState[scope];
-  if (!target) {
-    bar.classList.add("hidden");
-    bar.innerHTML = "";
-    return;
-  }
-  bar.classList.remove("hidden");
-  bar.innerHTML = `
-    <div style="min-width:0">
-      <div class="muted" style="font-size:11.5px">Replying to <b>${esc(target.senderName)}</b></div>
-      <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e5e5e5">${esc(target.previewText || "Media attachment")}</div>
-    </div>
-    <button type="button" class="secondary" style="padding:4px 9px;font-size:11.5px;margin:0" onclick="clearReplyTarget('${scope}')">✕</button>
-  `;
-}
-
-function scrollToQuotedMessage(containerId, quoteId) {
-  if (!quoteId) return;
-  const container = $(containerId);
-  if (!container) return;
-  const targetEl = container.querySelector(`[data-msg-id="${CSS.escape(String(quoteId))}"]`);
-  if (!targetEl) return;
-  targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-  targetEl.classList.add("msg-highlight-flash");
-  setTimeout(() => targetEl.classList.remove("msg-highlight-flash"), 1200);
-}
-
-function parseContentWithReply(rawContent) {
-  const text = String(rawContent || "");
-  const match = text.match(/^\[REPLY:([^|]*)\|([^\]]*)\]\n?([\s\S]*)$/);
-  if (!match) {
-    return { replyToId: "", replyPreview: "", bodyText: text };
-  }
-  return {
-    replyToId: match[1] || "",
-    replyPreview: match[2] || "Quoted message",
-    bodyText: match[3] || ""
-  };
-}
-
-function encodeContentWithReply(bodyText, replyObj) {
-  const cleanBody = String(bodyText || "").trim();
-  if (!replyObj) return cleanBody;
-  const safePreview = String(replyObj.previewText || "Media").replace(/[\[\]\n\r|]/g, " ").slice(0, 90);
-  const safeSender = String(replyObj.senderName || "Member").replace(/[\[\]\n\r|]/g, " ").slice(0, 40);
-  return `[REPLY:${replyObj.msgId || ""}|${safeSender}: ${safePreview}]\n${cleanBody}`;
-}
-
-function handleFriendComposerKeydown(event) {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendFriendMessage();
-  }
-}
-
-async function handleFriendTyping() {
-  if (!user || !selectedFriendId || !typingChannel) return;
-  const now = Date.now();
-  if (now - lastTypingSentAt < 900) return;
-  lastTypingSentAt = now;
-  try {
-    await typingChannel.send({
-      type: "broadcast",
-      event: "typing",
-      payload: {
-        senderId: user.id,
-        senderName: data.name || user.email.split("@")[0],
-        recipientId: selectedFriendId
-      }
-    });
-  } catch {}
-}
-
-function showFriendTypingIndicator(senderName) {
-  const box = $("friendTypingBox");
-  const txt = $("friendTypingText");
-  if (!box || !txt) return;
-  txt.textContent = `${senderName || "Friend"} is typing`;
-  box.classList.remove("hidden");
-  if (typingHideTimer) clearTimeout(typingHideTimer);
-  typingHideTimer = setTimeout(() => {
-    box.classList.add("hidden");
-  }, 2400);
-}
-
-async function loadFriendsState() {
-  if (!user) return;
-  const { data: rows } = await db
-    .from("friendships")
-    .select("*")
-    .or(`requester_id.eq.${user.id},addressee_id.eq.${user.id}`)
-    .order("created_at", { ascending: false });
-
-  const allRows = rows || [];
-  friendRequests = allRows.filter(r => r.addressee_id === user.id && r.status === "pending");
-
-  const acceptedRows = allRows.filter(
-    r => (r.requester_id === user.id || r.addressee_id === user.id) && r.status === "accepted"
-  );
-
-  const memberById = new Map(knownMembers.map(m => [m.user_id, m]));
-  acceptedFriends = acceptedRows.map(r => {
-    const otherId = r.requester_id === user.id ? r.addressee_id : r.requester_id;
-    const isReq = r.requester_id === user.id;
-    const otherName = (isReq ? r.addressee_name : r.requester_name) || memberById.get(otherId)?.name || "Friend";
-    const otherEmail = (isReq ? r.addressee_email : r.requester_email) || memberById.get(otherId)?.email || "";
-    const otherAvatar = (isReq ? r.addressee_avatar : r.requester_avatar) || memberById.get(otherId)?.avatar_url || "";
-    const otherDeco = memberById.get(otherId)?.avatar_deco || "none";
-    const otherUpdated = memberById.get(otherId)?.updated_at || null;
-    return {
-      friendship_id: r.id,
-      friend_id: otherId,
-      friend_name: otherName,
-      friend_email: otherEmail,
-      friend_avatar: otherAvatar,
-      friend_deco: otherDeco,
-      online: isRowOnline(otherUpdated)
-    };
-  });
-
-  if (!acceptedFriends.some(f => f.friend_id === selectedFriendId)) {
-    selectedFriendId = acceptedFriends[0]?.friend_id || null;
-  }
-
-  renderFriendRequests();
-  renderFriendsList();
-  await loadFriendMessages();
-}
-
-function renderFriendRequests() {
-  const box = $("friendRequestsBox");
-  if (!box) return;
-  if (!friendRequests.length) {
-    box.innerHTML = "";
-    return;
-  }
-  box.innerHTML = friendRequests.map(req => `
-    <div class="req-card">
-      <div>
-        <b>${esc(req.requester_name || req.requester_email || "Member")}</b>
-        <div class="muted">${esc(req.requester_email || "")}</div>
-      </div>
-      <div class="inline">
-        <button onclick="respondFriendRequest('${req.id}', 'accepted')">Accept</button>
-        <button class="danger" onclick="respondFriendRequest('${req.id}', 'declined')">Decline</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-function renderFriendsList() {
-  const listEl = $("friendsList");
-  const composer = $("friendComposer");
-  const lockHint = $("friendLockHint");
-  const titleEl = $("activeFriendTitle");
-  const viewProfileBtn = $("viewActiveFriendProfileBtn");
-  const reportBtn = $("reportActiveFriendBtn");
-  if (!listEl) return;
-
-  if (!acceptedFriends.length) {
-    listEl.innerHTML = `<p class="muted">No friends yet. Send a friend request above to start 1-on-1 chat.</p>`;
-    composer?.classList.add("hidden");
-    lockHint?.classList.remove("hidden");
-    viewProfileBtn?.classList.add("hidden");
-    reportBtn?.classList.add("hidden");
-    if (titleEl) titleEl.textContent = "Select a friend to start chatting";
-    return;
-  }
-
-  listEl.innerHTML = acceptedFriends.map(f => `
-    <div class="friend-item ${f.friend_id === selectedFriendId ? "active" : ""}" onclick="selectFriend('${f.friend_id}')">
-      <div class="inline" style="gap:10px">
-        ${renderAvatarWithDeco(f.friend_avatar, f.friend_deco, "sm", "", f.friend_name, f.online)}
-        <div>
-          <div style="font-weight:700">${esc(f.friend_name)}</div>
-          <div class="muted" style="font-size:12px">${f.online ? "Online" : "Offline"} · ${esc(f.friend_email || "Friend")}</div>
-        </div>
-      </div>
-      <span class="free-pill">CHAT</span>
-    </div>
-  `).join("");
-
-  const activeFriend = acceptedFriends.find(f => f.friend_id === selectedFriendId);
-  if (activeFriend) {
-    if (titleEl) titleEl.textContent = `Chatting with ${activeFriend.friend_name}`;
-    composer?.classList.remove("hidden");
-    lockHint?.classList.add("hidden");
-    viewProfileBtn?.classList.remove("hidden");
-    reportBtn?.classList.remove("hidden");
-  } else {
-    composer?.classList.add("hidden");
-    lockHint?.classList.remove("hidden");
-    viewProfileBtn?.classList.add("hidden");
-    reportBtn?.classList.add("hidden");
-  }
-}
-
-function openSelectedFriendProfile() {
-  if (!selectedFriendId) return;
-  const f = acceptedFriends.find(item => item.friend_id === selectedFriendId);
-  if (!f) return;
-  const members = buildMemberDirectory(cachedDirectRows);
-  const fullMember = members.find(m => m.user_id === f.friend_id || m.key === f.friend_id) || {
-    key: f.friend_id,
-    user_id: f.friend_id,
-    name: f.friend_name,
-    email: f.friend_email,
-    avatar_url: f.friend_avatar,
-    avatar_deco: f.friend_deco,
-    xp: 0,
-    rank: "STARTER"
-  };
-  openMemberProfile(fullMember);
-}
-
-async function selectFriend(friendId) {
-  selectedFriendId = friendId;
-  clearReplyTarget("friend");
-  renderFriendsList();
-  await loadFriendMessages();
-}
-
-async function sendFriendRequest() {
-  if (!user) return;
-  const q = $("friendQueryInput").value.trim().toLowerCase();
-  if (!q) return;
-
-  const target = knownMembers.find(
-    m => m.user_id && m.user_id !== user.id &&
-      ((m.email && m.email.toLowerCase() === q) || (m.name && m.name.toLowerCase() === q))
-  );
-
-  if (!target) {
-    alert("Member not found yet. Ask that member to open the app once so their profile appears in the directory.");
-    return;
-  }
-
-  const { data: existing } = await db
-    .from("friendships")
-    .select("*")
-    .or(`and(requester_id.eq.${user.id},addressee_id.eq.${target.user_id}),and(requester_id.eq.${target.user_id},addressee_id.eq.${user.id})`);
-
-  if (existing && existing.length) {
-    alert("A friend request or friendship already exists with this member.");
-    return;
-  }
-
-  const { error } = await db.from("friendships").insert({
-    requester_id: user.id,
-    requester_name: data.name || user.email.split("@")[0],
-    requester_email: user.email,
-    requester_avatar: data.avatar_url || "",
-    addressee_id: target.user_id,
-    addressee_name: target.name,
-    addressee_email: target.email || "",
-    addressee_avatar: target.avatar_url || "",
-    status: "pending"
-  });
-
-  if (error) {
-    alert("Could not send friend request: " + error.message);
-    return;
-  }
-
-  $("friendQueryInput").value = "";
-  alert(`Friend request sent to ${target.name}!`);
-  await loadFriendsState();
-}
-
-async function respondFriendRequest(requestId, nextStatus) {
-  const { error } = await db
-    .from("friendships")
-    .update({ status: nextStatus })
-    .eq("id", requestId)
-    .eq("addressee_id", user.id);
-
-  if (error) {
-    alert("Could not update request: " + error.message);
-    return;
-  }
-  await loadFriendsState();
-}
-
-async function loadFriendMessages() {
-  if (!user || !selectedFriendId) {
-    if ($("friendMessages")) $("friendMessages").innerHTML = "";
-    return;
-  }
-
-  const { data: rows } = await db
-    .from("direct_messages")
-    .select("*")
-    .or(`and(sender_id.eq.${user.id},recipient_id.eq.${selectedFriendId}),and(sender_id.eq.${selectedFriendId},recipient_id.eq.${user.id})`)
-    .order("created_at", { ascending: true })
-    .limit(120);
-
-  cachedDirectRows = rows || [];
-  renderFriendMessages();
-}
-
-function renderFriendMessages() {
-  const box = $("friendMessages");
-  if (!box) return;
-  if (!selectedFriendId) {
-    box.innerHTML = "";
-    return;
-  }
-
-  const msgs = cachedDirectRows.filter(
-    m => (m.sender_id === user.id && m.recipient_id === selectedFriendId) ||
-      (m.sender_id === selectedFriendId && m.recipient_id === user.id)
-  );
-
-  const memberById = new Map(knownMembers.map(m => [m.user_id, m]));
-
-  box.innerHTML = msgs.map(m => {
-    const mine = m.sender_id === user.id;
-    const senderInfo = memberById.get(m.sender_id);
-    const senderName = mine ? (data.name || user.email.split("@")[0]) : (m.sender_name || senderInfo?.name || "Friend");
-    const senderEmail = mine ? user.email : (senderInfo?.email || "");
-    const senderDeco = mine ? (data.avatar_deco || "none") : (senderInfo?.avatar_deco || "none");
-    const avatar = mine ? (data.avatar_url || FALLBACK_AVATAR) : (m.sender_avatar || senderInfo?.avatar_url || FALLBACK_AVATAR);
-    const parsed = parseContentWithReply(m.content || "");
-    const plainPreview = parsed.bodyText || (m.media_type === "video" ? "Video" : "Media");
-    const msgUniqueId = String(m.id || `${m.sender_id}_${m.created_at}`);
-
-    let mediaHtml = "";
-    if (m.media_url) {
-      mediaHtml = m.media_type === "video"
-        ? `<video class="media" controls playsinline preload="metadata" src="${esc(m.media_url)}"></video>`
-        : `<img class="media" src="${esc(m.media_url)}" alt="Shared media">`;
-    }
-
-    const quoteHtml = parsed.replyPreview
-      ? `<div class="msg-reply-quote" onclick="scrollToQuotedMessage('friendMessages', '${esc(parsed.replyToId)}')">↩ <b>${esc(parsed.replyPreview)}</b></div>`
-      : "";
-
-    return `
-      <div class="msg ${mine ? "mine" : ""}" data-msg-id="${esc(msgUniqueId)}">
-        <div class="inline" style="gap:8px;margin-bottom:6px">
-          ${renderAvatarWithDeco(avatar, senderDeco, "sm", "", senderName, null)}
-          <b class="member-link" onclick="openMemberProfileByKey('${esc(m.sender_id)}')">${esc(senderName)}</b>
-          ${isAdminIdentity(senderEmail, senderName) ? `<span class="admin-badge-pill">ADMIN</span>` : ""}
-          <small class="muted">${new Date(m.created_at || Date.now()).toLocaleTimeString()}</small>
-          <button type="button" class="vote-btn" style="padding:2px 7px;font-size:11px;margin-left:auto" onclick="setReplyTarget('friend', { msgId: '${esc(msgUniqueId)}', senderName: '${esc(senderName)}', previewText: '${esc(plainPreview.slice(0, 80))}' })">Reply</button>
-        </div>
-        ${quoteHtml}
-        <div>${esc(parsed.bodyText)}</div>
-        ${mediaHtml}
-        ${renderReactionsBar(m)}
-      </div>
-    `;
-  }).join("");
-
-  box.scrollTop = box.scrollHeight;
-}
-
-async function sendFriendMessage() {
-  if (!user || !selectedFriendId) return;
-  const isFriend = acceptedFriends.some(f => f.friend_id === selectedFriendId);
-  if (!isFriend) {
-    alert("You can only send messages to accepted friends.");
-    return;
-  }
-
-  const rawText = $("friendMessageText").value.trim();
-  const file = $("friendMedia").files[0];
-  if (!rawText && !file) return;
-
-  const btn = $("sendFriendMsgBtn");
-  if (btn) btn.disabled = true;
-
-  try {
-    let mediaUrl = null;
-    let mediaType = null;
-
-    if (file) {
-      if (file.size > 50 * 1024 * 1024) {
-        alert("File must be 50 MB or less.");
-        return;
-      }
-      const ext = fileExt(file);
-      const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
-      const path = `${user.id}/dm_${Date.now()}.${ext}`;
-      const { error: upErr } = await db.storage.from("chat-media").upload(path, file, {
-        cacheControl: "3600",
-        upsert: false
-      });
-      if (upErr) {
-        alert("Upload failed: " + upErr.message);
-        return;
-      }
-      const { data: pub } = db.storage.from("chat-media").getPublicUrl(path);
-      mediaUrl = pub.publicUrl;
-      mediaType = isVideo ? "video" : "image";
-    }
-
-    const finalContent = encodeContentWithReply(rawText, activeReplyState.friend);
-    const { data: insertedRow, error } = await db.from("direct_messages").insert({
-      sender_id: user.id,
-      recipient_id: selectedFriendId,
-      sender_name: data.name || user.email.split("@")[0],
-      sender_avatar: data.avatar_url || "",
-      content: finalContent,
-      media_url: mediaUrl,
-      media_type: mediaType
-    }).select().maybeSingle();
-
-    if (error) {
-      alert("Could not send message: " + error.message);
-      return;
-    }
-
-    if (insertedRow && !cachedDirectRows.some(r => r.id === insertedRow.id)) {
-      cachedDirectRows.push(insertedRow);
-      renderFriendMessages();
-    }
-
-    $("friendMessageText").value = "";
-    $("friendMedia").value = "";
-    if ($("friendMediaName")) $("friendMediaName").textContent = "No file chosen";
-    clearReplyTarget("friend");
-    await loadFriendMessages();
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-async function refreshFriendsAndChat() {
-  await loadLeaderboard();
-  await loadFriendsState();
-}
-
-function subscribeRealtime() {
-  if (!user) return;
-  if (dmRealtimeChannel) db.removeChannel(dmRealtimeChannel);
-  if (reportsRealtimeChannel) db.removeChannel(reportsRealtimeChannel);
-  if (adminNotifRealtimeChannel) db.removeChannel(adminNotifRealtimeChannel);
-  if (typingChannel) db.removeChannel(typingChannel);
-
-  dmRealtimeChannel = db
-    .channel("dm-live-channel")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "direct_messages" }, payload => {
-      const row = payload.new;
-      if (!row) return;
-      if (row.sender_id === user.id || row.recipient_id === user.id) {
-        if (!cachedDirectRows.some(r => r.id === row.id)) {
-          cachedDirectRows.push(row);
-        }
-        renderFriendMessages();
-      }
-      if (row.recipient_id === user.id && row.sender_id !== user.id) {
-        const senderMember = knownMembers.find(m => m.user_id === row.sender_id);
-        const parsed = parseContentWithReply(row.content || "");
-        pushAppNotification({
-          id: "dm_" + (row.id || Date.now()),
-          kind: "message",
-          title: `Message from ${row.sender_name || senderMember?.name || "Member"}`,
-          body: parsed.bodyText || (row.media_type === "video" ? "Sent a video" : "Sent media"),
-          targetPage: "friendchat",
-          senderEmail: senderMember?.email || "",
-          senderName: row.sender_name || senderMember?.name || "",
-          createdAt: row.created_at
-        });
-      }
-    })
-    .subscribe();
-
-  adminNotifRealtimeChannel = db
-    .channel("admin-notif-live")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "admin_notifications" }, payload => {
-      const row = payload.new;
-      if (!row || row.user_id === user.id) return;
-      if (row.event_type === "Admin Announcement" || row.event_type === "Premium Special Offer" || isAdminIdentity(row.user_email, row.user_name)) {
-        pushAppNotification({
-          id: "adm_" + (row.id || Date.now()),
-          kind: "admin",
-          title: row.event_type || "Admin Update",
-          body: row.details || "",
-          targetPage: "premium",
-          senderEmail: OWNER_NOTIFY_EMAIL,
-          senderName: ADMIN_HANDLE,
-          createdAt: row.created_at
-        });
-      }
-      if (row.event_type === "Digital Product Published") {
-        loadDigitalProducts();
-      }
-    })
-    .subscribe();
-
-  reportsRealtimeChannel = db
-    .channel("mg-user-reports-broadcast")
-    .on("broadcast", { event: "user_report" }, payload => {
-      const rep = payload.payload;
-      if (!rep) return;
-      if (!userReportsList.some(r => r.id === rep.id)) {
-        userReportsList = [rep, ...userReportsList];
-        writeStorageJson(LOCAL_REPORTS_KEY, userReportsList);
-      }
-      if (rep.reporter_id !== user.id) {
-        pushAppNotification({
-          id: "rep_" + (rep.id || Date.now()),
-          kind: "report",
-          title: `Report: ${rep.target_name || "Member"} (${rep.reason})`,
-          body: rep.details || `Reported from ${rep.source || "Community"}`,
-          targetPage: "ranks",
-          createdAt: rep.created_at
-        });
-      }
-    })
-    .subscribe();
-
-  typingChannel = db
-    .channel("mg-chat-typing-broadcast")
-    .on("broadcast", { event: "typing" }, payload => {
-      const p = payload.payload;
-      if (!p || p.senderId === user.id) return;
-      if (p.recipientId === user.id && p.senderId === selectedFriendId) {
-        showFriendTypingIndicator(p.senderName);
-      }
-    })
-    .subscribe();
-}
-
-function initApp() {
-  renderIcons();
-  setDailyQuote();
-  renderAchievementsPanel();
-  renderWeeklySummary();
-  renderActivityCalendar();
-  renderProgressMediaGrid();
-  renderMealPresets();
-  renderExercises();
-  renderFoodAdvice();
-  renderIdeas();
-  renderNotificationsUI();
-  renderOwnerPremiumMessages();
-}
-
-initApp();
 </script>
-
 </body>
-</html>
+  </html>
