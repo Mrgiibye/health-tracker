@@ -2256,17 +2256,44 @@ input:focus, textarea:focus, select:focus {
   from { width: 0; }
   to { width: 100%; }
 }
+
+/* ===== LOW-MB WEB BACKGROUND VIDEO & COMPRESSION ===== */
+.web-bg-video-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.web-bg-video-layer video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.28;
+  filter: contrast(1.06) saturate(1.05);
+}
+.web-bg-video-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(8, 8, 8, 0.35), rgba(8, 8, 8, 0.78));
+}
+.ambient-bg.has-web-video {
+  opacity: 0.35;
+}
+
 </style>
 </head>
 
 <body data-theme="obsidian">
 
-<div class="ambient-bg" aria-hidden="true">
+<div id="ambientBgLayer" class="ambient-bg" aria-hidden="true">
   <div class="ambient-orb one"></div>
   <div class="ambient-orb two"></div>
   <div class="ambient-orb three"></div>
   <div class="ambient-grid"></div>
 </div>
+<div id="webBgVideoLayer" class="web-bg-video-layer hidden" aria-hidden="true"></div>
 
 <!-- Exclusive Intro — MR.GIIBYE -->
 <div id="gymIntro" role="dialog" aria-label="Welcome animation" aria-modal="true">
@@ -2731,9 +2758,18 @@ input:focus, textarea:focus, select:focus {
             <span id="rankCardMediaName" class="file-name-text">No file chosen</span>
           </div>
 
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="video"></span><span>Web Background Video (Auto-compressed to ultra-low MB for smooth full-screen background)</span></label>
+          <input id="webBgVideoFile" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime" onchange="syncFileName('webBgVideoFile', 'webBgVideoName')">
+          <div class="file-picker">
+            <label for="webBgVideoFile" class="file-choose-btn">Choose Web BG Video</label>
+            <span id="webBgVideoName" class="file-name-text">No file chosen</span>
+          </div>
+          <div id="videoCompressStatus" class="muted" style="font-size:12.5px;margin:4px 0 6px"></div>
+
           <div class="inline" style="margin-top:6px">
             <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearProfileBanner()">Remove Profile Banner</button>
             <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearRankCardMedia()">Remove Rank Card Media</button>
+            <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearWebBgVideo()">Remove Web BG Video</button>
           </div>
 
           <h3 style="margin:16px 0 6px">Animated Avatar Decoration</h3>
@@ -3790,6 +3826,7 @@ let data = {
   banner_type: "",
   rank_card_media_url: "",
   rank_card_media_type: "",
+  web_bg_video_url: "",
   avatar_deco: "none",
   card_theme: "obsidian",
   theme: "obsidian",
@@ -5375,6 +5412,7 @@ async function boot() {
   } else {
     applyColorPalettePreset(data.theme || "obsidian", false);
   }
+  applyWebBgVideo(data.web_bg_video_url || "");
 
   $("displayName").value = data.name || "";
   if ($("customStatusInput")) $("customStatusInput").value = data.custom_status || "";
@@ -6443,6 +6481,146 @@ function renderImprovementIdeas() {
   }).join("");
 }
 
+/* ==================== ULTRA-LOW MB VIDEO COMPRESSOR & WEB BG VIDEO ==================== */
+function applyWebBgVideo(url) {
+  const layer = $("webBgVideoLayer");
+  const ambient = $("ambientBgLayer");
+  if (!layer) return;
+  const cleanUrl = String(url || "").trim();
+  if (!cleanUrl) {
+    layer.innerHTML = "";
+    layer.classList.add("hidden");
+    if (ambient) ambient.classList.remove("has-web-video");
+    return;
+  }
+  layer.innerHTML = `<video src="${esc(cleanUrl)}" autoplay muted loop playsinline preload="metadata"></video>`;
+  layer.classList.remove("hidden");
+  if (ambient) ambient.classList.add("has-web-video");
+}
+
+async function clearWebBgVideo() {
+  if (!user) return;
+  data.web_bg_video_url = "";
+  if ($("webBgVideoFile")) $("webBgVideoFile").value = "";
+  if ($("webBgVideoName")) $("webBgVideoName").textContent = "No file chosen";
+  applyWebBgVideo("");
+  await save();
+}
+
+async function compressVideoToLowMb(file, opts = {}) {
+  const maxWidth = opts.maxWidth || 640;
+  const targetBps = opts.videoBitsPerSecond || 420000;
+  const maxDurationSec = opts.maxDurationSec || 18;
+  const statusEl = $("videoCompressStatus");
+
+  if (file.size <= 1.2 * 1024 * 1024) {
+    if (statusEl) statusEl.textContent = `Video already ultra-light (${(file.size / 1048576).toFixed(2)} MB).`;
+    return file;
+  }
+
+  if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
+    return file;
+  }
+
+  const mimeCandidates = [
+    "video/webm;codecs=vp9",
+    "video/webm;codecs=vp8",
+    "video/webm",
+    "video/mp4"
+  ];
+  const chosenMime = mimeCandidates.find(m => {
+    try { return MediaRecorder.isTypeSupported(m); } catch { return false; }
+  });
+  if (!chosenMime) return file;
+
+  if (statusEl) {
+    statusEl.textContent = `Compressing video (${(file.size / 1048576).toFixed(2)} MB) to low-MB...`;
+  }
+
+  return new Promise(resolve => {
+    const objectUrl = URL.createObjectURL(file);
+    const vid = document.createElement("video");
+    vid.src = objectUrl;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.crossOrigin = "anonymous";
+
+    let finished = false;
+    const cleanup = (outFile) => {
+      if (finished) return;
+      finished = true;
+      try { vid.pause(); } catch {}
+      URL.revokeObjectURL(objectUrl);
+      resolve(outFile);
+    };
+
+    const safetyTimeout = setTimeout(() => cleanup(file), (maxDurationSec + 8) * 1000);
+
+    vid.onerror = () => {
+      clearTimeout(safetyTimeout);
+      cleanup(file);
+    };
+
+    vid.onloadedmetadata = async () => {
+      try {
+        const origW = vid.videoWidth || 640;
+        const origH = vid.videoHeight || 360;
+        const scale = Math.min(1, maxWidth / Math.max(origW, origH));
+        const targetW = Math.max(2, Math.round((origW * scale) / 2) * 2);
+        const targetH = Math.max(2, Math.round((origH * scale) / 2) * 2);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+
+        const stream = canvas.captureStream(24);
+        const chunks = [];
+        const recorder = new MediaRecorder(stream, {
+          mimeType: chosenMime,
+          videoBitsPerSecond: targetBps
+        });
+
+        recorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          clearTimeout(safetyTimeout);
+          const ext = chosenMime.includes("mp4") ? "mp4" : "webm";
+          const blob = new Blob(chunks, { type: chosenMime.split(";")[0] });
+          const compressed = new File([blob], `compressed_${Date.now()}.${ext}`, { type: blob.type });
+          const finalFile = compressed.size > 0 && compressed.size < file.size ? compressed : file;
+          if (statusEl) {
+            statusEl.textContent = `Compressed: ${(file.size / 1048576).toFixed(2)} MB → ${(finalFile.size / 1048576).toFixed(2)} MB`;
+          }
+          cleanup(finalFile);
+        };
+
+        vid.currentTime = 0;
+        await vid.play();
+        recorder.start(250);
+
+        const startedAt = performance.now();
+        const drawLoop = () => {
+          if (finished) return;
+          const elapsedSec = (performance.now() - startedAt) / 1000;
+          if (vid.ended || vid.paused || elapsedSec >= maxDurationSec) {
+            if (recorder.state === "recording") recorder.stop();
+            return;
+          }
+          ctx.drawImage(vid, 0, 0, targetW, targetH);
+          requestAnimationFrame(drawLoop);
+        };
+        requestAnimationFrame(drawLoop);
+      } catch {
+        clearTimeout(safetyTimeout);
+        cleanup(file);
+      }
+    };
+  });
+}
+
 /* ==================== STORAGE UPLOAD ==================== */
 async function uploadFile(bucket, file, kind) {
   const maxBytes = kind === "video" ? 50 * 1024 * 1024 : 8 * 1024 * 1024;
@@ -6598,10 +6776,23 @@ async function saveProfile() {
     const rk = $("rankCardMediaFile").files[0];
     if (rk) {
       const isVid = rk.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(rk.name);
-      const rUrl = await uploadFile("avatars", rk, isVid ? "video" : "image");
+      const rkUploadFile = isVid
+        ? await compressVideoToLowMb(rk, { maxWidth: 540, videoBitsPerSecond: 320000, maxDurationSec: 12 })
+        : rk;
+      const rUrl = await uploadFile("avatars", rkUploadFile, isVid ? "video" : "image");
       if (rUrl) {
         data.rank_card_media_url = rUrl;
         data.rank_card_media_type = isVid ? "video" : "image";
+      }
+    }
+
+    const wbg = $("webBgVideoFile") ? $("webBgVideoFile").files[0] : null;
+    if (wbg) {
+      const wbgCompressed = await compressVideoToLowMb(wbg, { maxWidth: 640, videoBitsPerSecond: 400000, maxDurationSec: 18 });
+      const wUrl = await uploadFile("avatars", wbgCompressed, "video");
+      if (wUrl) {
+        data.web_bg_video_url = wUrl;
+        applyWebBgVideo(wUrl);
       }
     }
 
@@ -6612,9 +6803,11 @@ async function saveProfile() {
     $("avatarFile").value = "";
     $("bannerFile").value = "";
     $("rankCardMediaFile").value = "";
+    if ($("webBgVideoFile")) $("webBgVideoFile").value = "";
     if ($("avatarFileName")) $("avatarFileName").textContent = "No file chosen";
     if ($("bannerFileName")) $("bannerFileName").textContent = "No file chosen";
     if ($("rankCardMediaName")) $("rankCardMediaName").textContent = "No file chosen";
+    if ($("webBgVideoName")) $("webBgVideoName").textContent = "No file chosen";
     alert("Profile saved!");
   } finally {
     btn.disabled = false;
@@ -6818,4 +7011,4 @@ function renderExercises() {
 })();
 </script>
 </body>
-</html>
+  </html>
