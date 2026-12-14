@@ -2089,6 +2089,173 @@ input:focus, textarea:focus, select:focus {
   .rank-row { flex-direction: column; align-items: flex-start; }
   .rank-row-right { align-items: flex-start; width: 100%; }
 }
+
+/* ===== EXCLUSIVE INTRO — MR.GIIBYE ===== */
+#gymIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #030303;
+  overflow: hidden;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
+  cursor: pointer;
+}
+#gymIntro.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#gymIntro .ei-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,255,255,0.04), transparent 70%),
+    linear-gradient(180deg, #020202 0%, #0a0a0a 100%);
+}
+#gymIntro .ei-ring {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.08);
+  opacity: 0;
+}
+#gymIntro .ei-ring.r1 {
+  width: 180px; height: 180px;
+  animation: eiRing 2.8s 0.2s ease-out forwards;
+}
+#gymIntro .ei-ring.r2 {
+  width: 280px; height: 280px;
+  animation: eiRing 2.8s 0.45s ease-out forwards;
+}
+#gymIntro .ei-ring.r3 {
+  width: 400px; height: 400px;
+  animation: eiRing 2.8s 0.7s ease-out forwards;
+}
+#gymIntro .ei-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+}
+#gymIntro .ei-logo {
+  width: 92px;
+  height: 92px;
+  border-radius: 24px;
+  background: #fff;
+  color: #050505;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 34px;
+  letter-spacing: -1.5px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.25),
+    0 0 40px rgba(255,255,255,0.12),
+    0 24px 60px rgba(0,0,0,0.7);
+  animation: eiLogoIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#gymIntro .ei-brand {
+  margin-top: 22px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  color: rgba(255,255,255,0.4);
+  animation: eiUp 0.7s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#gymIntro .ei-line1 {
+  margin-top: 14px;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  color: #f5f5f5;
+  line-height: 1.15;
+  animation: eiUp 0.75s 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#gymIntro .ei-line2 {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.55);
+  animation: eiUp 0.7s 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#gymIntro .ei-stats {
+  display: flex;
+  gap: 28px;
+  margin-top: 36px;
+  animation: eiUp 0.7s 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#gymIntro .ei-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+#gymIntro .ei-stat b {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+#gymIntro .ei-stat span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+}
+#gymIntro .ei-bar-wrap {
+  width: min(240px, 65vw);
+  margin-top: 32px;
+  animation: eiUp 0.6s 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#gymIntro .ei-bar {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.1);
+  overflow: hidden;
+}
+#gymIntro .ei-bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+  border-radius: 999px;
+  animation: eiFill 2.6s 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#gymIntro .ei-skip {
+  margin-top: 20px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.35);
+  animation: eiUp 0.6s 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes eiLogoIn {
+  from { opacity: 0; transform: scale(0.55) translateY(20px); filter: blur(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
+@keyframes eiUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes eiRing {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  30% { opacity: 0.7; }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+}
+@keyframes eiFill {
+  from { width: 0; }
+  to { width: 100%; }
+}
 </style>
 </head>
 
@@ -2099,6 +2266,27 @@ input:focus, textarea:focus, select:focus {
   <div class="ambient-orb two"></div>
   <div class="ambient-orb three"></div>
   <div class="ambient-grid"></div>
+</div>
+
+<!-- Exclusive Intro — MR.GIIBYE -->
+<div id="gymIntro" role="dialog" aria-label="Welcome animation" aria-modal="true">
+  <div class="ei-bg"></div>
+  <div class="ei-ring r1"></div>
+  <div class="ei-ring r2"></div>
+  <div class="ei-ring r3"></div>
+  <div class="ei-core">
+    <div class="ei-logo mg-wordmark">MG</div>
+    <div class="ei-brand">MR.GIIBYE FITNESS</div>
+    <div class="ei-line1">STAY HARD</div>
+    <div class="ei-line2">NO EXCUSES · JUST WORK</div>
+    <div class="ei-stats">
+      <div class="ei-stat"><b id="eiXp">0</b><span>XP</span></div>
+      <div class="ei-stat"><b id="eiStreak">0</b><span>STREAK</span></div>
+      <div class="ei-stat"><b id="eiRank">0</b><span>RANK</span></div>
+    </div>
+    <div class="ei-bar-wrap"><div class="ei-bar"><i></i></div></div>
+    <div class="ei-skip">Tap to enter the grind</div>
+  </div>
 </div>
 
 <div id="auth" class="auth">
@@ -6582,6 +6770,52 @@ function renderExercises() {
       </article>`;
   }).join("");
 }
+
+/* ===== GYM INTRO CONTROLLER (pure CSS mock screens) ===== */
+(function initGymIntro() {
+  const intro = document.getElementById("gymIntro");
+  if (!intro) return;
+
+  let closed = false;
+  const xpEl = document.getElementById("eiXp");
+  const streakEl = document.getElementById("eiStreak");
+  const rankEl = document.getElementById("eiRank");
+
+  // Count-up animation
+  const animateNum = (el, target, duration) => {
+    if (!el) return;
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(target * eased);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  setTimeout(() => {
+    animateNum(xpEl, 1000, 1800);
+    animateNum(streakEl, 7, 1600);
+    animateNum(rankEl, 1, 1400);
+  }, 900);
+
+  const closeIntro = () => {
+    if (closed) return;
+    closed = true;
+    intro.classList.add("hide");
+    setTimeout(() => {
+      if (intro && intro.parentNode) intro.remove();
+    }, 900);
+  };
+
+  intro.addEventListener("click", closeIntro);
+  intro.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " " || e.key === "Escape") closeIntro();
+  });
+
+  setTimeout(closeIntro, 4200);
+})();
 </script>
 </body>
-  </html>
+</html>
