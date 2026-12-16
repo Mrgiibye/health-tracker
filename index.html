@@ -2724,7 +2724,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="profile"></span></span>
           <h1>Profile &amp; Theme Studio</h1>
         </div>
-        <p class="muted">Customize your rank card (photo/video banner, avatar ring, status tag), upload photos/videos, and mix web colors.</p>
+        <p class="muted">Customize your rank card (photo background, avatar ring, status tag), upload photos/videos, and mix web colors.</p>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between;margin-bottom:10px">
@@ -2735,7 +2735,7 @@ input:focus, textarea:focus, select:focus {
         </div>
 
         <div class="panel">
-          <h3 style="margin-bottom:10px">Avatar, Banner &amp; Rank Card Media (Photo or Video)</h3>
+          <h3 style="margin-bottom:10px">Avatar, Banner &amp; Rank Card Photo</h3>
 
           <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Profile Picture (JPG/PNG/WEBP/GIF)</span></label>
           <input id="avatarFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('avatarFile', 'avatarFileName')">
@@ -2751,10 +2751,10 @@ input:focus, textarea:focus, select:focus {
             <span id="bannerFileName" class="file-name-text">No file chosen</span>
           </div>
 
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Rank Card Background Media (Upload Photo or Video for Member Ranks)</span></label>
-          <input id="rankCardMediaFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('rankCardMediaFile', 'rankCardMediaName')">
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Rank Card Background (Upload Photo only for Member Ranks)</span></label>
+          <input id="rankCardMediaFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('rankCardMediaFile', 'rankCardMediaName')">
           <div class="file-picker">
-            <label for="rankCardMediaFile" class="file-choose-btn">Choose Rank Video/Photo</label>
+            <label for="rankCardMediaFile" class="file-choose-btn">Choose Rank Photo</label>
             <span id="rankCardMediaName" class="file-name-text">No file chosen</span>
           </div>
 
@@ -6775,14 +6775,15 @@ async function saveProfile() {
 
     const rk = $("rankCardMediaFile").files[0];
     if (rk) {
-      const isVid = rk.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(rk.name);
-      const rkUploadFile = isVid
-        ? await compressVideoToLowMb(rk, { maxWidth: 540, videoBitsPerSecond: 320000, maxDurationSec: 12 })
-        : rk;
-      const rUrl = await uploadFile("avatars", rkUploadFile, isVid ? "video" : "image");
-      if (rUrl) {
-        data.rank_card_media_url = rUrl;
-        data.rank_card_media_type = isVid ? "video" : "image";
+      const isImage = rk.type.startsWith("image/") || /\.(jpe?g|png|webp|gif)$/i.test(rk.name);
+      if (!isImage) {
+        alert("Rank Card only accepts photos (JPG/PNG/WEBP/GIF).");
+      } else {
+        const rUrl = await uploadFile("avatars", rk, "image");
+        if (rUrl) {
+          data.rank_card_media_url = rUrl;
+          data.rank_card_media_type = "image";
+        }
       }
     }
 
