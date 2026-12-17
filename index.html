@@ -2468,43 +2468,11 @@ input:focus, textarea:focus, select:focus {
             <h3>Activity Calendar (Last 28 Days)</h3>
             <span id="selectedCalDateLabel" class="muted"></span>
           </div>
-          <p class="muted">Click any day to inspect completed habits, timed workouts, logged meals, and uploaded media.</p>
+          <p class="muted">Click any day to inspect completed habits, timed workouts, and logged meals.</p>
           <div id="activityCalendarGrid" class="activity-cal-grid"></div>
           <div id="activityDayDetail" class="advice-note-card" style="margin-top:14px"></div>
         </div>
 
-        <div class="panel">
-          <h3 style="margin-bottom:6px">Body Photos, Calorie Photos &amp; Workout Videos</h3>
-          <p class="muted">Upload body check-ins, calorie/meal photos, or workout clips to track real progress over time.</p>
-
-          <div class="inline" style="margin-top:10px">
-            <select id="mediaLogType" style="margin:0;flex:1;min-width:170px">
-              <option value="body">Body Photo</option>
-              <option value="calorie">Calorie / Meal Photo</option>
-              <option value="workout">Workout Video</option>
-            </select>
-            <input id="mediaLogTitle" maxlength="80" placeholder="Title (e.g. Day 14 Physique, 620 kcal Lunch, Push Set)" style="margin:0;flex:1.5;min-width:200px">
-          </div>
-
-          <textarea id="mediaLogNote" rows="2" maxlength="250" placeholder="Optional note (weight, calories, reps, RPE...)"></textarea>
-
-          <input id="progressMediaFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('progressMediaFile', 'progressMediaFileName')">
-          <div class="file-picker">
-            <label for="progressMediaFile" class="file-choose-btn">Choose Photo / Video</label>
-            <span id="progressMediaFileName" class="file-name-text">No file chosen</span>
-          </div>
-
-          <button id="saveProgressMediaBtn" type="button" onclick="addProgressMediaEntry()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Upload to Log</span></span></button>
-
-          <div class="filter-bar" id="mediaLogFilters">
-            <button type="button" class="chip active" data-media-filter="all" onclick="setMediaLogFilter('all')">All</button>
-            <button type="button" class="chip" data-media-filter="body" onclick="setMediaLogFilter('body')">Body Photos</button>
-            <button type="button" class="chip" data-media-filter="calorie" onclick="setMediaLogFilter('calorie')">Calorie Photos</button>
-            <button type="button" class="chip" data-media-filter="workout" onclick="setMediaLogFilter('workout')">Workout Videos</button>
-          </div>
-
-          <div id="progressMediaGrid" class="media-log-grid"></div>
-        </div>
       </section>
 
       <section id="ranks" class="page hidden">
