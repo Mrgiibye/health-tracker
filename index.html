@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -2388,19 +2388,19 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="home"></span></span>
           <h1>Health Tracker — <span id="homeName">G</span></h1>
         </div>
-        <p class="muted">+10 XP per habit · 1,000 XP to level up each Rank · Complete timed workouts (at least 25+ minutes per session) in Exercise Guides to auto-log workout days.</p>
+        <p class="muted">Up to +10 XP per day from habits (shared across all habits) · 200 XP to level up each Rank · Complete timed workouts (at least 25+ minutes per session) in Exercise Guides to auto-log workout days.</p>
 
         <div class="rank-badge" id="rankBadge" style="cursor:pointer" onclick="page('ranks')" title="View all member ranks"><span class="mg-crest lg"></span><span>RANK: STARTER</span></div>
 
         <div class="xp-box">
           <div class="xp-top">
-            <span id="rankProgressTitle">Rank Progress (1,000 XP per Rank)</span>
-            <span id="xpLabel">0 / 1,000 XP · Rank 0</span>
+            <span id="rankProgressTitle">Rank Progress (200 XP per Rank)</span>
+            <span id="xpLabel">0 / 200 XP · Rank 0</span>
           </div>
           <div class="xp-track">
             <div id="xpBarFill" class="xp-fill"></div>
           </div>
-          <p id="rankSubHint" class="muted" style="margin-top:6px">Each habit gives +10 XP. Reach 1,000 XP to advance to the next rank!</p>
+          <p id="rankSubHint" class="muted" style="margin-top:6px">Max +10 XP/day from habits (split evenly). Reach 200 XP to advance to the next rank!</p>
         </div>
 
         <div class="panel">
@@ -2459,7 +2459,7 @@ input:focus, textarea:focus, select:focus {
         </div>
 
         <div class="panel">
-          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits (+10 XP each)</span></h3>
+          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits (max +10 XP/day total)</span></h3>
           <div id="habitList"></div>
         </div>
 
@@ -2480,7 +2480,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="trophy"></span></span>
           <h1>Member Ranks &amp; Achievement Audit</h1>
         </div>
-        <p class="muted">+10 XP per habit · 1,000 XP per Rank. Click any member to inspect their habits &amp; workout logs and report cheating.</p>
+        <p class="muted">Up to +10 XP/day from habits · 200 XP per Rank. Click any member to inspect their habits &amp; workout logs and report cheating.</p>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between">
@@ -2644,7 +2644,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="stats"></span></span>
           <h1>Stats &amp; Habits</h1>
         </div>
-        <p class="muted">Manage your daily habits (+10 XP per habit · 1,000 XP per Rank).</p>
+        <p class="muted">Manage your daily habits (max +10 XP/day shared · 200 XP per Rank).</p>
 
         <div class="panel">
           <input id="newHabit" placeholder="New Habit (e.g. Morning Workout, Evening Run, Read 20 Pages)">
@@ -2890,7 +2890,7 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Daily habits (+10 XP · 1,000 XP/Rank), achievements, friend chat &amp; custom profile</span>
+              <span>Daily habits (max +10 XP/day · 200 XP/Rank), achievements, friend chat &amp; custom profile</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
@@ -3079,8 +3079,9 @@ const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
 
 /* XP, RANK & WORKOUT DURATION CONSTANTS */
-const XP_PER_HABIT = 10;
-const XP_PER_RANK = 1000;
+const XP_PER_DAY_CAP = 10;   // max XP from habits in one day (shared across all habits)
+const XP_PER_RANK = 200;     // XP needed to level up each Rank
+const XP_PER_HABIT = 10;     // legacy alias — real per-habit XP is XP_PER_DAY_CAP / habitCount
 const IDEA_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 const MIN_WORKOUT_SECONDS = 25 * 60;
 
@@ -4611,15 +4612,32 @@ function renderFoodAdvice() {
   renderFoodSection("foodPart3", FOOD_DRINKS);
 }
 
-/* ==================== XP & RANK SYSTEM (+10 XP / HABIT · 1,000 XP / RANK) ==================== */
+/* ==================== XP & RANK SYSTEM (max +10 XP / day shared · 200 XP / RANK) ==================== */
+function getHabitCount(sourceData = data) {
+  const habits = sourceData && Array.isArray(sourceData.habits) ? sourceData.habits : [];
+  return Math.max(1, habits.length);
+}
+
+/** XP awarded for one habit check based on how many habits exist (e.g. 5 habits → 2 XP each). */
+function getXpPerHabitUnit(sourceData = data) {
+  return XP_PER_DAY_CAP / getHabitCount(sourceData);
+}
+
+function computeDayHabitXp(doneArr, sourceData = data) {
+  const n = getHabitCount(sourceData);
+  const doneCount = Array.isArray(doneArr) ? doneArr.length : 0;
+  if (!doneCount) return 0;
+  return Math.min(XP_PER_DAY_CAP, (doneCount / n) * XP_PER_DAY_CAP);
+}
+
 function computeTotalXp(sourceData = data) {
-  let completedHabitsTotal = 0;
+  let total = 0;
   if (sourceData && sourceData.done && typeof sourceData.done === "object") {
     Object.values(sourceData.done).forEach(arr => {
-      if (Array.isArray(arr)) completedHabitsTotal += arr.length;
+      total += computeDayHabitXp(arr, sourceData);
     });
   }
-  return completedHabitsTotal * XP_PER_HABIT;
+  return Math.round(total);
 }
 
 function computeStreak(doneMap = data.done) {
@@ -4748,7 +4766,11 @@ function renderWeeklySummary() {
   if ($("weeklyRateBadge")) $("weeklyRateBadge").textContent = `${weeklyRate}% Weekly`;
   if ($("weeklyDaysBadge")) $("weeklyDaysBadge").textContent = `${activeDaysCount}/7 Days Active`;
   if ($("weeklySummaryCaption")) {
-    $("weeklySummaryCaption").textContent = `${totalCompletedWeek} of ${totalPossibleWeek} habit check-ins completed over the past 7 days (+${totalCompletedWeek * XP_PER_HABIT} XP).`;
+    let weekXp = 0;
+    for (let offset = -6; offset <= 0; offset++) {
+      weekXp += computeDayHabitXp(data.done?.[dateOffsetKey(offset)], data);
+    }
+    $("weeklySummaryCaption").textContent = `${totalCompletedWeek} of ${totalPossibleWeek} habit check-ins completed over the past 7 days (+${Math.round(weekXp)} XP).`;
   }
 }
 
@@ -4798,7 +4820,7 @@ function renderActivityCalendar() {
   detail.innerHTML = `
     <div class="verdict-head">
       <b>Log for ${esc(selectedCalendarDate)}</b>
-      <span class="weekly-pill">${selDone.length} Habits (+${selDone.length * XP_PER_HABIT} XP) · ${selWorkouts.length} Workouts</span>
+      <span class="weekly-pill">${selDone.length} Habits (+${Math.round(computeDayHabitXp(selDone, data))} XP) · ${selWorkouts.length} Workouts</span>
     </div>
     <p class="muted" style="margin-top:6px"><b>Completed Habits:</b> ${completedNames.length ? esc(completedNames.join(", ")) : "None logged"}</p>
     <p class="muted" style="margin-top:4px"><b>Timed Workouts:</b> ${selWorkouts.length ? esc(selWorkouts.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(" | ")) : "None recorded"}</p>
@@ -5109,7 +5131,7 @@ function renderMemberAuditDetails(member) {
       <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--line);margin-top:6px;font-size:12.5px">
         <div class="verdict-head" style="margin-bottom:2px">
           <b>${esc(dk)}</b>
-          <span class="muted">${idxList.length} habits (+${idxList.length * XP_PER_HABIT} XP) · ${wList.length} workouts</span>
+          <span class="muted">${idxList.length} habits (+${Math.round(computeDayHabitXp(idxList, member.data || data))} XP) · ${wList.length} workouts</span>
         </div>
         <div class="muted">${hNames.length ? esc(hNames.join(", ")) : "No habits checked"}</div>
         ${wList.length ? `<div style="color:#7dd3fc;margin-top:2px">Workouts: ${esc(wList.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(", "))}</div>` : ""}
@@ -6658,7 +6680,7 @@ function renderAll() {
   $("rank").textContent = rankInfo.tierName;
 
   if ($("rankProgressTitle")) {
-    $("rankProgressTitle").textContent = `Rank ${rankInfo.rankLevel} → Rank ${rankInfo.rankLevel + 1} (1,000 XP per Rank)`;
+    $("rankProgressTitle").textContent = `Rank ${rankInfo.rankLevel} → Rank ${rankInfo.rankLevel + 1} (200 XP per Rank)`;
   }
   if ($("xpLabel")) {
     $("xpLabel").textContent = `${rankInfo.xpInCurrentRank} / ${rankInfo.xpForNext} XP · Total ${rankInfo.totalXp} XP`;
@@ -6668,7 +6690,9 @@ function renderAll() {
   }
   if ($("rankSubHint")) {
     const needed = Math.max(0, rankInfo.xpForNext - rankInfo.xpInCurrentRank);
-    $("rankSubHint").textContent = `${needed} XP remaining to reach Rank ${rankInfo.rankLevel + 1} (+${XP_PER_HABIT} XP per habit).`;
+    const perHabit = getXpPerHabitUnit(data);
+    const perHabitLabel = Number.isInteger(perHabit) ? String(perHabit) : perHabit.toFixed(1);
+    $("rankSubHint").textContent = `${needed} XP remaining to reach Rank ${rankInfo.rankLevel + 1} (+${perHabitLabel} XP per habit · max ${XP_PER_DAY_CAP}/day).`;
   }
 
   const qIdx = (new Date().getDate() + new Date().getMonth() * 31) % quotes.length;
@@ -6688,15 +6712,17 @@ function renderAll() {
 function renderHabits() {
   const t = today(), doneToday = data.done[t] || [];
   $("doneCount").textContent = doneToday.length;
+  const perHabitXp = getXpPerHabitUnit(data);
+  const perHabitLabel = Number.isInteger(perHabitXp) ? String(perHabitXp) : perHabitXp.toFixed(1);
   $("habitList").innerHTML = data.habits.map((h, i) => `
     <div class="habit">
-      <label class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${XP_PER_HABIT} XP</span></label>
+      <label class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${perHabitLabel} XP</span></label>
       <input class="habit-check" type="checkbox" ${doneToday.includes(i) ? "checked" : ""} onchange="toggleHabit(${i})">
     </div>`).join("") || `<p class="muted">No habits yet. Add one in Stats &amp; Habits.</p>`;
 
   $("habitManage").innerHTML = data.habits.map((h, i) => `
     <div class="habit">
-      <span class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${XP_PER_HABIT} XP</span></span>
+      <span class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${perHabitLabel} XP</span></span>
       <button class="danger" onclick="delHabit(${i})"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>
     </div>`).join("");
 }
@@ -6868,7 +6894,7 @@ async function loadLeaderboard() {
 
   const members = knownMembers.slice().sort((a, b) => (b.xp - a.xp) || (b.streak - a.streak) || a.name.localeCompare(b.name));
 
-  if (statusEl) statusEl.textContent = `${members.length} member(s) · 1,000 XP per Rank`;
+  if (statusEl) statusEl.textContent = `${members.length} member(s) · 200 XP per Rank`;
   if (!members.length) { listEl.innerHTML = `<p class="muted">No members found yet.</p>`; return; }
 
   listEl.innerHTML = members.map((m, idx) => {
