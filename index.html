@@ -5306,6 +5306,8 @@ function page(id) {
     target.classList.add("fade-in");
   }
 
+  try { sessionStorage.setItem("mg_last_page", id); } catch (_) {}
+
   document.querySelectorAll(".side button").forEach(b => {
     b.classList.toggle("active", b.getAttribute("data-nav") === id);
   });
@@ -5431,7 +5433,13 @@ async function boot() {
   renderOwnerPremiumMessages();
   subscribeRealtimeChannels();
   startNotificationBackgroundSync();
-  page("home");
+
+  let lastPage = "home";
+  try { lastPage = sessionStorage.getItem("mg_last_page") || "home"; } catch (_) {}
+  const validPages = ["home", "stats", "meal", "ranks", "friendchat", "ideas", "profile", "premium", "courses", "exercises", "advice"];
+  if (!validPages.includes(lastPage)) lastPage = "home";
+  if (PRO_PAGES.includes(lastPage) && !hasActivePro()) lastPage = "home";
+  page(lastPage);
 }
 
 function save() {
