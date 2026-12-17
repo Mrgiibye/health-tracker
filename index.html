@@ -2584,11 +2584,12 @@ input:focus, textarea:focus, select:focus {
                 <textarea id="friendMessageText" rows="2" maxlength="1500" placeholder="Write a message to your friend..." oninput="handleFriendTyping()" onkeydown="handleFriendComposerKeydown(event)"></textarea>
 
                 <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a video or photo (optional)</span></label>
-                <input id="friendMedia" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('friendMedia', 'friendMediaName')">
+                <input id="friendMedia" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif" onchange="onFriendMediaPicked()">
                 <div class="file-picker">
                   <label for="friendMedia" class="file-choose-btn">Choose Video / Media</label>
                   <span id="friendMediaName" class="file-name-text">No file chosen</span>
                 </div>
+                <p id="friendMediaExpireHint" class="muted" style="font-size:12.5px;margin:6px 0 2px;color:#fbbf24">⏱ Chat photos &amp; videos auto-disappear after 24 hours.</p>
 
                 <button id="sendFriendMsgBtn" onclick="sendFriendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
               </div>
@@ -5921,11 +5922,37 @@ async function loadFriendMessages() {
   box.scrollTop = box.scrollHeight;
 }
 
+function onFriendMediaPicked() {
+  syncFileName("friendMedia", "friendMediaName");
+  const file = $("friendMedia")?.files?.[0];
+  const hint = $("friendMediaExpireHint");
+  if (!hint) return;
+  if (file) {
+    hint.style.color = "#fbbf24";
+    hint.innerHTML = `⏱ <b>${esc(file.name)}</b> will disappear from chat after <b>24 hours</b>.`;
+  } else {
+    hint.style.color = "#fbbf24";
+    hint.innerHTML = "⏱ Chat photos &amp; videos auto-disappear after 24 hours.";
+  }
+}
+
+function isChatMediaExpired(msg) {
+  if (!msg || !msg.media_url) return false;
+  const created = new Date(msg.created_at || 0).getTime();
+  if (!created) return false;
+  return (Date.now() - created) >= 24 * 60 * 60 * 1000;
+}
+
 async function sendFriendMessage() {
   if (!user || !selectedFriendId) return;
   const text = $("friendMessageText").value.trim();
   const file = $("friendMedia").files[0];
   if (!text && !file) return;
+
+  if (file) {
+    const ok = confirm("This photo/video will automatically disappear from chat after 24 hours.\n\nSend anyway?");
+    if (!ok) return;
+  }
 
   const btn = $("sendFriendMsgBtn");
   btn.disabled = true;
@@ -5969,6 +5996,9 @@ async function sendFriendMessage() {
     $("friendMessageText").value = "";
     $("friendMedia").value = "";
     if ($("friendMediaName")) $("friendMediaName").textContent = "No file chosen";
+    if ($("friendMediaExpireHint")) {
+      $("friendMediaExpireHint").innerHTML = "⏱ Chat photos &amp; videos auto-disappear after 24 hours.";
+    }
     activeReplyState.friend = null;
     renderReplyBanner("friend");
     await loadFriendMessages();
@@ -6129,9 +6159,13 @@ function renderChatMessageCard(m, scope) {
 
   let media = "";
   if (m.media_url) {
-    media = m.media_type === "video"
-      ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video>`
-      : `<img class="media" src="${esc(m.media_url)}" alt="Shared media" onerror="this.style.display='none'">`;
+    if (isChatMediaExpired(m)) {
+      media = `<div class="muted" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);font-size:13px">⏱ Media expired (auto-removed after 24 hours)</div>`;
+    } else {
+      media = m.media_type === "video"
+        ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video><div class="muted" style="font-size:11.5px;margin-top:4px">⏱ Disappears in 24h</div>`
+        : `<img class="media" src="${esc(m.media_url)}" alt="Shared media" onerror="this.style.display='none'"><div class="muted" style="font-size:11.5px;margin-top:4px">⏱ Disappears in 24h</div>`;
+    }
   }
 
   const key = getReactionKey(scope, m.id);
