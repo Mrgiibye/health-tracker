@@ -4,16 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>MR.GIIBYE FITNESS</title>
-
-<!-- PWA & Mobile Home Screen -->
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#080808">
-<meta name="msapplication-TileColor" content="#080808">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Stay Hard">
-<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -2386,7 +2376,7 @@ input:focus, textarea:focus, select:focus {
 
       <div class="side-group-label">Premium</div>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
-      <button data-nav="courses" onclick="page('courses')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Digital Products</span></span><span class="pro-pill">$3</span></button>
+      <button data-nav="courses" onclick="page('courses')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Digital Products</span></span></button>
       <button class="pro-only-nav hidden" data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">TIMER</span></button>
       <button class="pro-only-nav hidden" data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
     </nav>
@@ -2398,19 +2388,19 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="home"></span></span>
           <h1>Health Tracker — <span id="homeName">G</span></h1>
         </div>
-        <p class="muted">+10 XP per habit · 1,000 XP to level up each Rank · Complete timed workouts (at least 25+ minutes per session) in Exercise Guides to auto-log workout days.</p>
+        <p class="muted">Up to +10 XP per day from habits (shared across all habits) · 200 XP to level up each Rank · Complete timed workouts (at least 25+ minutes per session) in Exercise Guides to auto-log workout days.</p>
 
         <div class="rank-badge" id="rankBadge" style="cursor:pointer" onclick="page('ranks')" title="View all member ranks"><span class="mg-crest lg"></span><span>RANK: STARTER</span></div>
 
         <div class="xp-box">
           <div class="xp-top">
-            <span id="rankProgressTitle">Rank Progress (1,000 XP per Rank)</span>
-            <span id="xpLabel">0 / 1,000 XP · Rank 0</span>
+            <span id="rankProgressTitle">Rank Progress (200 XP per Rank)</span>
+            <span id="xpLabel">0 / 200 XP · Rank 0</span>
           </div>
           <div class="xp-track">
             <div id="xpBarFill" class="xp-fill"></div>
           </div>
-          <p id="rankSubHint" class="muted" style="margin-top:6px">Each habit gives +10 XP. Reach 1,000 XP to advance to the next rank!</p>
+          <p id="rankSubHint" class="muted" style="margin-top:6px">Max +10 XP/day from habits (split evenly). Reach 200 XP to advance to the next rank!</p>
         </div>
 
         <div class="panel">
@@ -2469,7 +2459,7 @@ input:focus, textarea:focus, select:focus {
         </div>
 
         <div class="panel">
-          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits (+10 XP each)</span></h3>
+          <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits (max +10 XP/day total)</span></h3>
           <div id="habitList"></div>
         </div>
 
@@ -2478,43 +2468,11 @@ input:focus, textarea:focus, select:focus {
             <h3>Activity Calendar (Last 28 Days)</h3>
             <span id="selectedCalDateLabel" class="muted"></span>
           </div>
-          <p class="muted">Click any day to inspect completed habits, timed workouts, logged meals, and uploaded media.</p>
+          <p class="muted">Click any day to inspect completed habits, timed workouts, and logged meals.</p>
           <div id="activityCalendarGrid" class="activity-cal-grid"></div>
           <div id="activityDayDetail" class="advice-note-card" style="margin-top:14px"></div>
         </div>
 
-        <div class="panel">
-          <h3 style="margin-bottom:6px">Body Photos, Calorie Photos &amp; Workout Videos</h3>
-          <p class="muted">Upload body check-ins, calorie/meal photos, or workout clips to track real progress over time.</p>
-
-          <div class="inline" style="margin-top:10px">
-            <select id="mediaLogType" style="margin:0;flex:1;min-width:170px">
-              <option value="body">Body Photo</option>
-              <option value="calorie">Calorie / Meal Photo</option>
-              <option value="workout">Workout Video</option>
-            </select>
-            <input id="mediaLogTitle" maxlength="80" placeholder="Title (e.g. Day 14 Physique, 620 kcal Lunch, Push Set)" style="margin:0;flex:1.5;min-width:200px">
-          </div>
-
-          <textarea id="mediaLogNote" rows="2" maxlength="250" placeholder="Optional note (weight, calories, reps, RPE...)"></textarea>
-
-          <input id="progressMediaFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('progressMediaFile', 'progressMediaFileName')">
-          <div class="file-picker">
-            <label for="progressMediaFile" class="file-choose-btn">Choose Photo / Video</label>
-            <span id="progressMediaFileName" class="file-name-text">No file chosen</span>
-          </div>
-
-          <button id="saveProgressMediaBtn" type="button" onclick="addProgressMediaEntry()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Upload to Log</span></span></button>
-
-          <div class="filter-bar" id="mediaLogFilters">
-            <button type="button" class="chip active" data-media-filter="all" onclick="setMediaLogFilter('all')">All</button>
-            <button type="button" class="chip" data-media-filter="body" onclick="setMediaLogFilter('body')">Body Photos</button>
-            <button type="button" class="chip" data-media-filter="calorie" onclick="setMediaLogFilter('calorie')">Calorie Photos</button>
-            <button type="button" class="chip" data-media-filter="workout" onclick="setMediaLogFilter('workout')">Workout Videos</button>
-          </div>
-
-          <div id="progressMediaGrid" class="media-log-grid"></div>
-        </div>
       </section>
 
       <section id="ranks" class="page hidden">
@@ -2522,7 +2480,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="trophy"></span></span>
           <h1>Member Ranks &amp; Achievement Audit</h1>
         </div>
-        <p class="muted">+10 XP per habit · 1,000 XP per Rank. Click any member to inspect their habits &amp; workout logs and report cheating.</p>
+        <p class="muted">Up to +10 XP/day from habits · 200 XP per Rank. Click any member to inspect their habits &amp; workout logs and report cheating.</p>
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between">
@@ -2626,11 +2584,12 @@ input:focus, textarea:focus, select:focus {
                 <textarea id="friendMessageText" rows="2" maxlength="1500" placeholder="Write a message to your friend..." oninput="handleFriendTyping()" onkeydown="handleFriendComposerKeydown(event)"></textarea>
 
                 <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><span class="ico ico-sm" data-icon="image"></span><span>Attach a video or photo (optional)</span></label>
-                <input id="friendMedia" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('friendMedia', 'friendMediaName')">
+                <input id="friendMedia" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif" onchange="onFriendMediaPicked()">
                 <div class="file-picker">
                   <label for="friendMedia" class="file-choose-btn">Choose Video / Media</label>
                   <span id="friendMediaName" class="file-name-text">No file chosen</span>
                 </div>
+                <p id="friendMediaExpireHint" class="muted" style="font-size:12.5px;margin:6px 0 2px;color:#fbbf24">⏱ Chat photos &amp; videos auto-disappear after 24 hours.</p>
 
                 <button id="sendFriendMsgBtn" onclick="sendFriendMessage()"><span class="btn-content"><span class="ico ico-sm" data-icon="send"></span><span>Send Message</span></span></button>
               </div>
@@ -2685,7 +2644,7 @@ input:focus, textarea:focus, select:focus {
           <span class="page-title-icon"><span class="ico" data-icon="stats"></span></span>
           <h1>Stats &amp; Habits</h1>
         </div>
-        <p class="muted">Manage your daily habits (+10 XP per habit · 1,000 XP per Rank).</p>
+        <p class="muted">Manage your daily habits (max +10 XP/day shared · 200 XP per Rank).</p>
 
         <div class="panel">
           <input id="newHabit" placeholder="New Habit (e.g. Morning Workout, Evening Run, Read 20 Pages)">
@@ -2931,7 +2890,7 @@ input:focus, textarea:focus, select:focus {
             </div>
 
             <div class="pro-row">
-              <span>Daily habits (+10 XP · 1,000 XP/Rank), achievements, friend chat &amp; custom profile</span>
+              <span>Daily habits (max +10 XP/day · 200 XP/Rank), achievements, friend chat &amp; custom profile</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
@@ -2961,7 +2920,7 @@ input:focus, textarea:focus, select:focus {
         <div class="page-title">
           <span class="page-title-icon"><span class="ico" data-icon="dumbbell"></span></span>
           <h1>Digital Products</h1>
-          <span class="pro-pill">$3 CREATOR</span>
+          <span class="pro-pill">CREATOR</span>
         </div>
         <p class="muted">Digital products, Notion trackers, PDF guides, and video packs published by $3/month PRO members.</p>
 
@@ -3120,8 +3079,9 @@ const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
 const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
 
 /* XP, RANK & WORKOUT DURATION CONSTANTS */
-const XP_PER_HABIT = 10;
-const XP_PER_RANK = 1000;
+const XP_PER_DAY_CAP = 10;   // max XP from habits in one day (shared across all habits)
+const XP_PER_RANK = 200;     // XP needed to level up each Rank
+const XP_PER_HABIT = 10;     // legacy alias — real per-habit XP is XP_PER_DAY_CAP / habitCount
 const IDEA_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 const MIN_WORKOUT_SECONDS = 25 * 60;
 
@@ -4652,15 +4612,32 @@ function renderFoodAdvice() {
   renderFoodSection("foodPart3", FOOD_DRINKS);
 }
 
-/* ==================== XP & RANK SYSTEM (+10 XP / HABIT · 1,000 XP / RANK) ==================== */
+/* ==================== XP & RANK SYSTEM (max +10 XP / day shared · 200 XP / RANK) ==================== */
+function getHabitCount(sourceData = data) {
+  const habits = sourceData && Array.isArray(sourceData.habits) ? sourceData.habits : [];
+  return Math.max(1, habits.length);
+}
+
+/** XP awarded for one habit check based on how many habits exist (e.g. 5 habits → 2 XP each). */
+function getXpPerHabitUnit(sourceData = data) {
+  return XP_PER_DAY_CAP / getHabitCount(sourceData);
+}
+
+function computeDayHabitXp(doneArr, sourceData = data) {
+  const n = getHabitCount(sourceData);
+  const doneCount = Array.isArray(doneArr) ? doneArr.length : 0;
+  if (!doneCount) return 0;
+  return Math.min(XP_PER_DAY_CAP, (doneCount / n) * XP_PER_DAY_CAP);
+}
+
 function computeTotalXp(sourceData = data) {
-  let completedHabitsTotal = 0;
+  let total = 0;
   if (sourceData && sourceData.done && typeof sourceData.done === "object") {
     Object.values(sourceData.done).forEach(arr => {
-      if (Array.isArray(arr)) completedHabitsTotal += arr.length;
+      total += computeDayHabitXp(arr, sourceData);
     });
   }
-  return completedHabitsTotal * XP_PER_HABIT;
+  return Math.round(total);
 }
 
 function computeStreak(doneMap = data.done) {
@@ -4789,7 +4766,11 @@ function renderWeeklySummary() {
   if ($("weeklyRateBadge")) $("weeklyRateBadge").textContent = `${weeklyRate}% Weekly`;
   if ($("weeklyDaysBadge")) $("weeklyDaysBadge").textContent = `${activeDaysCount}/7 Days Active`;
   if ($("weeklySummaryCaption")) {
-    $("weeklySummaryCaption").textContent = `${totalCompletedWeek} of ${totalPossibleWeek} habit check-ins completed over the past 7 days (+${totalCompletedWeek * XP_PER_HABIT} XP).`;
+    let weekXp = 0;
+    for (let offset = -6; offset <= 0; offset++) {
+      weekXp += computeDayHabitXp(data.done?.[dateOffsetKey(offset)], data);
+    }
+    $("weeklySummaryCaption").textContent = `${totalCompletedWeek} of ${totalPossibleWeek} habit check-ins completed over the past 7 days (+${Math.round(weekXp)} XP).`;
   }
 }
 
@@ -4839,7 +4820,7 @@ function renderActivityCalendar() {
   detail.innerHTML = `
     <div class="verdict-head">
       <b>Log for ${esc(selectedCalendarDate)}</b>
-      <span class="weekly-pill">${selDone.length} Habits (+${selDone.length * XP_PER_HABIT} XP) · ${selWorkouts.length} Workouts</span>
+      <span class="weekly-pill">${selDone.length} Habits (+${Math.round(computeDayHabitXp(selDone, data))} XP) · ${selWorkouts.length} Workouts</span>
     </div>
     <p class="muted" style="margin-top:6px"><b>Completed Habits:</b> ${completedNames.length ? esc(completedNames.join(", ")) : "None logged"}</p>
     <p class="muted" style="margin-top:4px"><b>Timed Workouts:</b> ${selWorkouts.length ? esc(selWorkouts.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(" | ")) : "None recorded"}</p>
@@ -5150,7 +5131,7 @@ function renderMemberAuditDetails(member) {
       <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--line);margin-top:6px;font-size:12.5px">
         <div class="verdict-head" style="margin-bottom:2px">
           <b>${esc(dk)}</b>
-          <span class="muted">${idxList.length} habits (+${idxList.length * XP_PER_HABIT} XP) · ${wList.length} workouts</span>
+          <span class="muted">${idxList.length} habits (+${Math.round(computeDayHabitXp(idxList, member.data || data))} XP) · ${wList.length} workouts</span>
         </div>
         <div class="muted">${hNames.length ? esc(hNames.join(", ")) : "No habits checked"}</div>
         ${wList.length ? `<div style="color:#7dd3fc;margin-top:2px">Workouts: ${esc(wList.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(", "))}</div>` : ""}
@@ -5316,6 +5297,8 @@ function page(id) {
     target.classList.add("fade-in");
   }
 
+  try { sessionStorage.setItem("mg_last_page", id); } catch (_) {}
+
   document.querySelectorAll(".side button").forEach(b => {
     b.classList.toggle("active", b.getAttribute("data-nav") === id);
   });
@@ -5441,7 +5424,13 @@ async function boot() {
   renderOwnerPremiumMessages();
   subscribeRealtimeChannels();
   startNotificationBackgroundSync();
-  page("home");
+
+  let lastPage = "home";
+  try { lastPage = sessionStorage.getItem("mg_last_page") || "home"; } catch (_) {}
+  const validPages = ["home", "stats", "meal", "ranks", "friendchat", "ideas", "profile", "premium", "courses", "exercises", "advice"];
+  if (!validPages.includes(lastPage)) lastPage = "home";
+  if (PRO_PAGES.includes(lastPage) && !hasActivePro()) lastPage = "home";
+  page(lastPage);
 }
 
 function save() {
@@ -5955,11 +5944,37 @@ async function loadFriendMessages() {
   box.scrollTop = box.scrollHeight;
 }
 
+function onFriendMediaPicked() {
+  syncFileName("friendMedia", "friendMediaName");
+  const file = $("friendMedia")?.files?.[0];
+  const hint = $("friendMediaExpireHint");
+  if (!hint) return;
+  if (file) {
+    hint.style.color = "#fbbf24";
+    hint.innerHTML = `⏱ <b>${esc(file.name)}</b> will disappear from chat after <b>24 hours</b>.`;
+  } else {
+    hint.style.color = "#fbbf24";
+    hint.innerHTML = "⏱ Chat photos &amp; videos auto-disappear after 24 hours.";
+  }
+}
+
+function isChatMediaExpired(msg) {
+  if (!msg || !msg.media_url) return false;
+  const created = new Date(msg.created_at || 0).getTime();
+  if (!created) return false;
+  return (Date.now() - created) >= 24 * 60 * 60 * 1000;
+}
+
 async function sendFriendMessage() {
   if (!user || !selectedFriendId) return;
   const text = $("friendMessageText").value.trim();
   const file = $("friendMedia").files[0];
   if (!text && !file) return;
+
+  if (file) {
+    const ok = confirm("This photo/video will automatically disappear from chat after 24 hours.\n\nSend anyway?");
+    if (!ok) return;
+  }
 
   const btn = $("sendFriendMsgBtn");
   btn.disabled = true;
@@ -6003,6 +6018,9 @@ async function sendFriendMessage() {
     $("friendMessageText").value = "";
     $("friendMedia").value = "";
     if ($("friendMediaName")) $("friendMediaName").textContent = "No file chosen";
+    if ($("friendMediaExpireHint")) {
+      $("friendMediaExpireHint").innerHTML = "⏱ Chat photos &amp; videos auto-disappear after 24 hours.";
+    }
     activeReplyState.friend = null;
     renderReplyBanner("friend");
     await loadFriendMessages();
@@ -6163,9 +6181,13 @@ function renderChatMessageCard(m, scope) {
 
   let media = "";
   if (m.media_url) {
-    media = m.media_type === "video"
-      ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video>`
-      : `<img class="media" src="${esc(m.media_url)}" alt="Shared media" onerror="this.style.display='none'">`;
+    if (isChatMediaExpired(m)) {
+      media = `<div class="muted" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);font-size:13px">⏱ Media expired (auto-removed after 24 hours)</div>`;
+    } else {
+      media = m.media_type === "video"
+        ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video><div class="muted" style="font-size:11.5px;margin-top:4px">⏱ Disappears in 24h</div>`
+        : `<img class="media" src="${esc(m.media_url)}" alt="Shared media" onerror="this.style.display='none'"><div class="muted" style="font-size:11.5px;margin-top:4px">⏱ Disappears in 24h</div>`;
+    }
   }
 
   const key = getReactionKey(scope, m.id);
@@ -6658,7 +6680,7 @@ function renderAll() {
   $("rank").textContent = rankInfo.tierName;
 
   if ($("rankProgressTitle")) {
-    $("rankProgressTitle").textContent = `Rank ${rankInfo.rankLevel} → Rank ${rankInfo.rankLevel + 1} (1,000 XP per Rank)`;
+    $("rankProgressTitle").textContent = `Rank ${rankInfo.rankLevel} → Rank ${rankInfo.rankLevel + 1} (200 XP per Rank)`;
   }
   if ($("xpLabel")) {
     $("xpLabel").textContent = `${rankInfo.xpInCurrentRank} / ${rankInfo.xpForNext} XP · Total ${rankInfo.totalXp} XP`;
@@ -6668,7 +6690,9 @@ function renderAll() {
   }
   if ($("rankSubHint")) {
     const needed = Math.max(0, rankInfo.xpForNext - rankInfo.xpInCurrentRank);
-    $("rankSubHint").textContent = `${needed} XP remaining to reach Rank ${rankInfo.rankLevel + 1} (+${XP_PER_HABIT} XP per habit).`;
+    const perHabit = getXpPerHabitUnit(data);
+    const perHabitLabel = Number.isInteger(perHabit) ? String(perHabit) : perHabit.toFixed(1);
+    $("rankSubHint").textContent = `${needed} XP remaining to reach Rank ${rankInfo.rankLevel + 1} (+${perHabitLabel} XP per habit · max ${XP_PER_DAY_CAP}/day).`;
   }
 
   const qIdx = (new Date().getDate() + new Date().getMonth() * 31) % quotes.length;
@@ -6688,15 +6712,17 @@ function renderAll() {
 function renderHabits() {
   const t = today(), doneToday = data.done[t] || [];
   $("doneCount").textContent = doneToday.length;
+  const perHabitXp = getXpPerHabitUnit(data);
+  const perHabitLabel = Number.isInteger(perHabitXp) ? String(perHabitXp) : perHabitXp.toFixed(1);
   $("habitList").innerHTML = data.habits.map((h, i) => `
     <div class="habit">
-      <label class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${XP_PER_HABIT} XP</span></label>
+      <label class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${perHabitLabel} XP</span></label>
       <input class="habit-check" type="checkbox" ${doneToday.includes(i) ? "checked" : ""} onchange="toggleHabit(${i})">
     </div>`).join("") || `<p class="muted">No habits yet. Add one in Stats &amp; Habits.</p>`;
 
   $("habitManage").innerHTML = data.habits.map((h, i) => `
     <div class="habit">
-      <span class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${XP_PER_HABIT} XP</span></span>
+      <span class="habit-label"><span class="habit-dot"></span><span>${esc(h)}</span><span class="habit-xp-pill">+${perHabitLabel} XP</span></span>
       <button class="danger" onclick="delHabit(${i})"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>
     </div>`).join("");
 }
@@ -6868,7 +6894,7 @@ async function loadLeaderboard() {
 
   const members = knownMembers.slice().sort((a, b) => (b.xp - a.xp) || (b.streak - a.streak) || a.name.localeCompare(b.name));
 
-  if (statusEl) statusEl.textContent = `${members.length} member(s) · 1,000 XP per Rank`;
+  if (statusEl) statusEl.textContent = `${members.length} member(s) · 200 XP per Rank`;
   if (!members.length) { listEl.innerHTML = `<p class="muted">No members found yet.</p>`; return; }
 
   listEl.innerHTML = members.map((m, idx) => {
@@ -7020,13 +7046,6 @@ function renderExercises() {
 
   setTimeout(closeIntro, 4200);
 })();
-</script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-    });
-  }
 </script>
 </body>
   </html>
