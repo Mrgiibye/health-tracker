@@ -2,8 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>MR.GIIBYE FITNESS</title>
+<meta name="description" content="MR.GIIBYE FITNESS — discipline tracker, ranks, workouts, STAY HARD.">
+<meta name="theme-color" content="#080808">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MR.GIIBYE">
+<meta name="application-name" content="MR.GIIBYE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -33,6 +46,11 @@ body {
   color: var(--white);
   font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   min-height: 100vh;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior-y: contain;
   position: relative;
   overflow-x: hidden;
 }
@@ -1971,6 +1989,58 @@ input:focus, textarea:focus, select:focus {
 .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .exercise-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 
+/* ===== MUSCLE HEAT MAP (MR.GIIBYE style) ===== */
+.muscle-map-wrap {
+  display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; justify-content: center;
+}
+.muscle-map-card {
+  flex: 1 1 220px; max-width: 280px; text-align: center;
+}
+.muscle-map-card h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.04em; color: var(--muted); text-transform: uppercase; }
+.muscle-svg {
+  width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.45));
+}
+.muscle-svg .m-base { fill: #141414; stroke: #3a3a3a; stroke-width: 1.5; }
+.muscle-svg .m-zone { stroke: #2e2e2e; stroke-width: 1.2; transition: fill 0.35s ease; }
+.muscle-svg .m-zone.lv0 { fill: #1a1a1a; }
+.muscle-svg .m-zone.lv1 { fill: #3d4a5c; }
+.muscle-svg .m-zone.lv2 { fill: #c4a035; }
+.muscle-svg .m-zone.lv3 { fill: #e85d2a; }
+.muscle-svg .m-zone.lv4 { fill: #ff2d55; }
+.muscle-legend {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; font-size: 11.5px; color: var(--muted);
+}
+.muscle-legend span {
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.muscle-legend i {
+  width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,0.15);
+}
+.muscle-legend i.lv0 { background: #1a1a1a; }
+.muscle-legend i.lv1 { background: #3d4a5c; }
+.muscle-legend i.lv2 { background: #c4a035; }
+.muscle-legend i.lv3 { background: #e85d2a; }
+.muscle-legend i.lv4 { background: #ff2d55; }
+.muscle-hit-list { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.muscle-hit-pill {
+  font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+}
+.muscle-modal-backdrop {
+  position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.72);
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+  backdrop-filter: blur(6px);
+}
+.muscle-modal-backdrop.hidden { display: none !important; }
+.muscle-modal {
+  width: min(420px, 100%); background: #121212; border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 18px; padding: 18px 16px 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+}
+.muscle-modal h3 { margin: 0 0 4px; font-size: 18px; }
+.muscle-modal .muted { font-size: 13px; }
+
+
 .exercise-card {
   background: rgba(20, 20, 20, 0.82);
   border: 1px solid var(--line);
@@ -2701,6 +2771,15 @@ input:focus, textarea:focus, select:focus {
             <span class="muted">How other members see your profile &amp; achievements</span>
           </div>
           <div id="profileLivePreviewCard"></div>
+        </div>
+
+        <div class="panel">
+          <div class="inline" style="justify-content:space-between;margin-bottom:8px">
+            <h3 style="margin:0">Muscle Heat Map</h3>
+            <button type="button" class="secondary" style="padding:5px 10px;font-size:12px;margin:0" onclick="renderProfileMuscleMap()">Refresh</button>
+          </div>
+          <p class="muted" style="margin-bottom:10px">Colors show how hard you trained each muscle group over the last 14 days. Brighter = more insane volume.</p>
+          <div id="profileMuscleMap"></div>
         </div>
 
         <div class="panel">
@@ -3518,6 +3597,8 @@ async function finishExerciseWorkout(exId) {
     id: "wlog_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     exercise_id: exId,
     exercise_name: ex ? ex.name : "Workout Session",
+    exercise_group: ex ? ex.group : "core",
+    muscle_target: ex ? (ex.target || "") : "",
     duration_sec: durationSec,
     period,
     date_key: dateKey,
@@ -3550,8 +3631,147 @@ async function finishExerciseWorkout(exId) {
   await save();
   await loadLeaderboard();
 
-  alert(`Workout logged! ${ex ? ex.name : "Exercise"} (${formatDurationClock(durationSec)} · ${period} session) recorded on ${dateKey} (+10 XP).`);
+  renderProfileMuscleMap();
+  showMuscleWorkoutModal(ex, durationSec, period, dateKey);
 }
+
+function closeMuscleWorkoutModal() {
+  const m = $("muscleWorkoutModal");
+  if (m) m.classList.add("hidden");
+}
+
+function showMuscleWorkoutModal(ex, durationSec, period, dateKey) {
+  const modal = $("muscleWorkoutModal");
+  if (!modal) {
+    alert(`Workout logged! ${ex ? ex.name : "Exercise"} (${formatDurationClock(durationSec)} · ${period}) on ${dateKey}`);
+    return;
+  }
+  const title = $("muscleModalTitle");
+  const sub = $("muscleModalSub");
+  const hits = $("muscleModalHits");
+  const mapBox = $("muscleModalMap");
+  const group = ex ? ex.group : "core";
+  const target = ex ? (ex.target || group) : "Full body effort";
+  if (title) title.textContent = ex ? ex.name : "Workout Complete";
+  if (sub) sub.textContent = `${formatDurationClock(durationSec)} · ${period} · ${dateKey} — muscles activated below.`;
+  // highlight only this session's group at high intensity for preview
+  const preview = { chest: 0, back: 0, core: 0, arms: 0, legs: 0 };
+  preview[group] = 4;
+  if (mapBox) mapBox.innerHTML = buildMuscleMapHtml(preview, true);
+  if (hits) {
+    const parts = String(target).split(",").map(s => s.trim()).filter(Boolean);
+    hits.innerHTML = parts.map(p => `<span class="muscle-hit-pill">🔥 ${esc(p)}</span>`).join("")
+      || `<span class="muscle-hit-pill">🔥 ${esc(group)}</span>`;
+  }
+  modal.classList.remove("hidden");
+}
+
+/** Count sessions per muscle group in last N days → intensity 0-4 */
+function computeMuscleIntensity(sourceData = data, dayWindow = 14) {
+  const scores = { chest: 0, back: 0, core: 0, arms: 0, legs: 0 };
+  const logs = getWorkoutLogsList(sourceData);
+  const cutoff = Date.now() - dayWindow * 24 * 60 * 60 * 1000;
+  logs.forEach(w => {
+    const t = new Date(w.created_at || (w.date_key ? w.date_key + "T12:00:00" : 0)).getTime();
+    if (t && t < cutoff) return;
+    let g = w.exercise_group;
+    if (!g && w.exercise_id) {
+      const found = typeof EXERCISES !== "undefined" ? EXERCISES.find(e => e.id === w.exercise_id) : null;
+      g = found ? found.group : null;
+    }
+    if (!g) g = "core";
+    if (scores[g] == null) scores[g] = 0;
+    // weight by duration (25min baseline = 1 point)
+    const dur = Number(w.duration_sec) || 25 * 60;
+    scores[g] += Math.max(0.6, dur / (25 * 60));
+  });
+  const intensity = {};
+  Object.keys(scores).forEach(k => {
+    const s = scores[k];
+    if (s <= 0) intensity[k] = 0;
+    else if (s < 1.2) intensity[k] = 1;
+    else if (s < 2.5) intensity[k] = 2;
+    else if (s < 4.5) intensity[k] = 3;
+    else intensity[k] = 4;
+  });
+  return intensity;
+}
+
+function muscleZoneClass(level) {
+  const lv = Math.max(0, Math.min(4, Number(level) || 0));
+  return "m-zone lv" + lv;
+}
+
+/** Angular MR.GIIBYE body — not anatomical copy of other apps */
+function buildMuscleMapHtml(intensity, compact = false) {
+  const i = intensity || {};
+  const c = (k) => muscleZoneClass(i[k] || 0);
+  const front = `
+  <div class="muscle-map-card">
+    <h4>Front</h4>
+    <svg class="muscle-svg" viewBox="0 0 200 360" xmlns="http://www.w3.org/2000/svg" aria-label="Front muscle map">
+      <ellipse class="m-base" cx="100" cy="28" rx="22" ry="26"/>
+      <path class="m-base" d="M88 52 L88 70 L112 70 L112 52 Z"/>
+      <!-- shoulders/arms -->
+      <path class="${c('arms')}" d="M62 78 L40 110 L48 118 L70 92 Z"/>
+      <path class="${c('arms')}" d="M138 78 L160 110 L152 118 L130 92 Z"/>
+      <path class="${c('arms')}" d="M40 112 L28 170 L40 174 L52 118 Z"/>
+      <path class="${c('arms')}" d="M160 112 L172 170 L160 174 L148 118 Z"/>
+      <!-- chest -->
+      <path class="${c('chest')}" d="M72 78 Q100 70 128 78 L124 112 Q100 122 76 112 Z"/>
+      <!-- core -->
+      <path class="${c('core')}" d="M78 114 L122 114 L118 168 L82 168 Z"/>
+      <!-- legs -->
+      <path class="${c('legs')}" d="M82 170 L98 170 L96 250 L78 250 Z"/>
+      <path class="${c('legs')}" d="M102 170 L118 170 L122 250 L104 250 Z"/>
+      <path class="${c('legs')}" d="M78 252 L96 252 L94 320 L80 320 Z"/>
+      <path class="${c('legs')}" d="M104 252 L122 252 L120 320 L106 320 Z"/>
+    </svg>
+  </div>`;
+  const back = `
+  <div class="muscle-map-card">
+    <h4>Back</h4>
+    <svg class="muscle-svg" viewBox="0 0 200 360" xmlns="http://www.w3.org/2000/svg" aria-label="Back muscle map">
+      <ellipse class="m-base" cx="100" cy="28" rx="22" ry="26"/>
+      <path class="m-base" d="M88 52 L88 70 L112 70 L112 52 Z"/>
+      <path class="${c('arms')}" d="M62 78 L40 110 L48 118 L70 92 Z"/>
+      <path class="${c('arms')}" d="M138 78 L160 110 L152 118 L130 92 Z"/>
+      <path class="${c('arms')}" d="M40 112 L28 170 L40 174 L52 118 Z"/>
+      <path class="${c('arms')}" d="M160 112 L172 170 L160 174 L148 118 Z"/>
+      <!-- upper back / lats -->
+      <path class="${c('back')}" d="M72 78 Q100 72 128 78 L130 150 Q100 165 70 150 Z"/>
+      <!-- lower back -->
+      <path class="${c('back')}" d="M78 152 L122 152 L116 175 L84 175 Z"/>
+      <path class="${c('legs')}" d="M82 178 L98 178 L96 250 L78 250 Z"/>
+      <path class="${c('legs')}" d="M102 178 L118 178 L122 250 L104 250 Z"/>
+      <path class="${c('legs')}" d="M78 252 L96 252 L94 320 L80 320 Z"/>
+      <path class="${c('legs')}" d="M104 252 L122 252 L120 320 L106 320 Z"/>
+    </svg>
+  </div>`;
+  const legend = compact ? "" : `
+  <div class="muscle-legend" style="flex-basis:100%">
+    <span><i class="lv0"></i> Idle</span>
+    <span><i class="lv1"></i> Light</span>
+    <span><i class="lv2"></i> Working</span>
+    <span><i class="lv3"></i> Hard</span>
+    <span><i class="lv4"></i> Insane</span>
+  </div>`;
+  return `<div class="muscle-map-wrap">${front}${back}${legend}</div>`;
+}
+
+function renderProfileMuscleMap() {
+  const box = $("profileMuscleMap");
+  if (!box) return;
+  const intensity = computeMuscleIntensity(data, 14);
+  const labels = { chest: "Chest", back: "Back", core: "Core", arms: "Arms", legs: "Legs" };
+  const pills = Object.keys(labels).map(k => {
+    const lv = intensity[k] || 0;
+    const tag = ["Idle","Light","Working","Hard","INSANE"][lv] || "Idle";
+    return `<span class="muscle-hit-pill">${labels[k]}: ${tag}</span>`;
+  }).join("");
+  box.innerHTML = buildMuscleMapHtml(intensity, false) + `<div class="muscle-hit-list">${pills}</div>`;
+}
+
 
 function updateTodayWorkoutBadge() {
   const badge = $("todayWorkoutSessionsBadge");
@@ -5319,6 +5539,7 @@ function page(id) {
     syncColorInputsUI();
     syncPaletteActiveButtons(data.theme || "obsidian");
     renderProfilePreview();
+    renderProfileMuscleMap();
   }
   if (id === "premium") {
     renderSubscriptionUI();
@@ -6702,6 +6923,7 @@ function renderAll() {
   renderHabits();
   renderWeeklySummary();
   renderActivityCalendar();
+  renderProfileMuscleMap();
   renderProgressMediaLogs();
   renderMealPresets();
   renderMeals();
@@ -7047,5 +7269,16 @@ function renderExercises() {
   setTimeout(closeIntro, 4200);
 })();
 </script>
+
+<div id="muscleWorkoutModal" class="muscle-modal-backdrop hidden" onclick="if(event.target===this)closeMuscleWorkoutModal()">
+  <div class="muscle-modal" role="dialog" aria-modal="true">
+    <h3 id="muscleModalTitle">Muscles Hit</h3>
+    <p id="muscleModalSub" class="muted">This session trained the zones below.</p>
+    <div id="muscleModalMap" style="margin-top:12px"></div>
+    <div id="muscleModalHits" class="muscle-hit-list"></div>
+    <button type="button" style="width:100%;margin-top:14px" onclick="closeMuscleWorkoutModal()">STAY HARD · Continue</button>
+  </div>
+</div>
+
 </body>
   </html>
