@@ -2107,7 +2107,108 @@ input:focus, textarea:focus, select:focus {
   color: #cccccc;
 }
 
-.course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+
+.course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+
+/* Whop-style product cards */
+.whop-card {
+  display: flex; flex-direction: column; gap: 10px;
+  background: linear-gradient(165deg, rgba(28,28,32,0.96), rgba(14,14,16,0.98));
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px;
+  padding: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.whop-card:hover { border-color: rgba(255,255,255,0.28); transform: translateY(-2px); }
+.whop-card-top { display: flex; gap: 12px; align-items: flex-start; }
+.whop-thumb {
+  width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0;
+  background: #1a1a1a; border: 1px solid rgba(255,255,255,0.1);
+  object-fit: cover; display: block;
+}
+.whop-thumb-fallback {
+  width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #2a2a30, #151518);
+  border: 1px solid rgba(255,255,255,0.12);
+  font-weight: 900; font-size: 16px; color: #f4f4f4;
+}
+.whop-title { font-size: 15px; font-weight: 800; line-height: 1.25; margin: 0 0 4px; }
+.whop-meta { font-size: 12px; color: var(--muted); }
+.whop-stats {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  font-size: 12.5px; color: #d4d4d4;
+}
+.whop-stars { color: #f5c542; letter-spacing: 1px; font-size: 13px; }
+.whop-price {
+  margin-left: auto; font-weight: 800; font-size: 13px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+}
+.whop-desc {
+  font-size: 12.5px; color: #a3a3a3; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.whop-actions { display: flex; gap: 8px; margin-top: auto; }
+.whop-actions a, .whop-actions button {
+  flex: 1; text-align: center; font-size: 12.5px; padding: 9px 10px; margin: 0;
+}
+
+/* Mobile bottom nav (Symmetry-style) */
+.bottom-nav {
+  display: none;
+  position: fixed; left: 0; right: 0; bottom: 0;
+  z-index: 80;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(10,10,10,0.94);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+}
+.bottom-nav button {
+  margin: 0; padding: 6px 2px 4px;
+  background: transparent; border: none; border-radius: 12px;
+  color: rgba(255,255,255,0.45);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.2px;
+  position: relative;
+}
+.bottom-nav button .bn-ico { width: 22px; height: 22px; opacity: 0.7; }
+.bottom-nav button.active { color: #f4f4f4; background: rgba(255,255,255,0.06); }
+.bottom-nav button.active .bn-ico { opacity: 1; }
+.bottom-nav .bn-badge {
+  position: absolute; top: 2px; right: calc(50% - 18px);
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px; background: #ef4444; color: #fff;
+  font-size: 10px; font-weight: 800; line-height: 16px; text-align: center;
+}
+.bottom-nav .bn-badge.hidden { display: none !important; }
+
+@media (max-width: 900px) {
+  .bottom-nav { display: grid; }
+  .side { display: none !important; }
+  .layout { grid-template-columns: 1fr; gap: 12px; }
+  .wrap { padding: 12px 12px 88px; }
+  .header { margin-bottom: 12px; padding: 10px 12px; border-radius: 14px; }
+  .panel { padding: 14px; border-radius: 14px; }
+  .page h1 { font-size: 22px; }
+  .course-grid { grid-template-columns: 1fr; }
+}
+
+/* Compact activity day cards */
+.day-log-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 8px;
+}
+.day-log-card b { font-size: 13.5px; }
+.day-log-card .muted { font-size: 12.5px; line-height: 1.35; }
+
 
 .course-card {
   background: rgba(20, 20, 20, 0.84);
@@ -4632,6 +4733,46 @@ async function pollActivityNotifications() {
     }
   });
 
+  // Friend requests → notifications + bottom badge
+  try {
+    const { data: frRows } = await db
+      .from("friendships")
+      .select("*")
+      .eq("addressee_id", user.id)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    const pendingCount = (frRows || []).length;
+    const bnBadge = $("bnFriendBadge");
+    if (bnBadge) {
+      if (pendingCount > 0) {
+        bnBadge.textContent = String(pendingCount > 9 ? "9+" : pendingCount);
+        bnBadge.classList.remove("hidden");
+      } else {
+        bnBadge.classList.add("hidden");
+      }
+    }
+
+    (frRows || []).forEach(row => {
+      if (row.created_at && row.created_at > newestIso) newestIso = row.created_at;
+      const requester = knownMembers.find(m => m.user_id === row.requester_id);
+      const name = requester?.name || "Someone";
+      pushAppNotification({
+        id: "fr_" + (row.id || row.requester_id),
+        kind: "friend",
+        title: "Friend request",
+        body: `${name} wants to be your friend`,
+        targetPage: "friendchat",
+        senderEmail: requester?.email || "",
+        senderName: name,
+        createdAt: row.created_at || new Date().toISOString()
+      });
+    });
+  } catch (e) {
+    console.warn("friend request poll", e);
+  }
+
   localStorage.setItem(LOCAL_NOTIF_SYNC_TS_KEY, newestIso);
 }
 
@@ -5064,14 +5205,14 @@ function renderActivityCalendar() {
   const selMedia = mediaLogs.filter(item => String(item.date_key || item.created_at || "").slice(0, 10) === selectedCalendarDate);
 
   detail.innerHTML = `
-    <div class="verdict-head">
-      <b>Log for ${esc(selectedCalendarDate)}</b>
-      <span class="weekly-pill">${selDone.length} Habits (+${Math.round(computeDayHabitXp(selDone, data))} XP) · ${selWorkouts.length} Workouts</span>
+    <div class="day-log-card">
+      <div class="verdict-head" style="margin-bottom:4px">
+        <b>${esc(selectedCalendarDate)}</b>
+        <span class="weekly-pill">${selDone.length} habits (+${Math.round(computeDayHabitXp(selDone, data))} XP) · ${selWorkouts.length} workouts</span>
+      </div>
+      <p class="muted" style="margin:0">${completedNames.length ? esc(completedNames.join(", ")) : "No habits checked"}</p>
+      ${selWorkouts.length ? `<p class="muted" style="margin:4px 0 0;color:#7dd3fc">Workouts: ${esc(selWorkouts.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(", "))}</p>` : ""}
     </div>
-    <p class="muted" style="margin-top:6px"><b>Completed Habits:</b> ${completedNames.length ? esc(completedNames.join(", ")) : "None logged"}</p>
-    <p class="muted" style="margin-top:4px"><b>Timed Workouts:</b> ${selWorkouts.length ? esc(selWorkouts.map(w => `${w.exercise_name} (${formatDurationClock(w.duration_sec)} · ${w.period})`).join(" | ")) : "None recorded"}</p>
-    <p class="muted" style="margin-top:4px"><b>Meals:</b> ${selMeals.length ? esc(selMeals.map(m => m.name).join(", ")) : "None logged"}</p>
-    <p class="muted" style="margin-top:4px"><b>Photos / Videos:</b> ${selMedia.length} uploaded</p>
   `;
 }
 
@@ -5547,6 +5688,9 @@ function page(id) {
   document.querySelectorAll(".side button").forEach(b => {
     b.classList.toggle("active", b.getAttribute("data-nav") === id);
   });
+  document.querySelectorAll("#bottomNav [data-bn]").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-bn") === id);
+  });
 
   if (id === "ranks") {
     syncColorInputsUI();
@@ -5759,9 +5903,21 @@ async function subscribePro() {
 }
 
 /* ==================== DIGITAL PRODUCTS ($3 CREATOR STUDIO) ==================== */
+function hashStr(s) {
+  let h = 0;
+  String(s || "").split("").forEach(ch => { h = ((h << 5) - h) + ch.charCodeAt(0); h |= 0; });
+  return Math.abs(h);
+}
+
 function normalizeDigitalProduct(raw) {
+  const id = String(raw.id || ("dp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)));
+  const h = hashStr(id);
+  // Social proof fields (real if provided, else stable demo metrics from id)
+  const rating = Number(raw.rating);
+  const reviews = Number(raw.review_count);
+  const sales = Number(raw.sales_count);
   return {
-    id: String(raw.id || ("dp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6))),
+    id,
     title: raw.title || "Digital Product",
     category: raw.category || raw.topic || "Digital Product",
     access_link: raw.access_link || raw.digital_product || "",
@@ -5771,9 +5927,24 @@ function normalizeDigitalProduct(raw) {
     media_type: raw.media_type || (/\.(mp4|webm|mov)(\?|$)/i.test(raw.media_url || raw.video_url || "") ? "video" : "image"),
     author_id: raw.author_id || raw.creator_id || null,
     author_name: raw.author_name || raw.creator_name || "PRO Creator",
-    created_at: raw.created_at || new Date().toISOString()
+    created_at: raw.created_at || new Date().toISOString(),
+    rating: Number.isFinite(rating) && rating > 0 ? Math.min(5, rating) : (4.2 + (h % 9) / 10),
+    review_count: Number.isFinite(reviews) && reviews >= 0 ? reviews : (12 + (h % 180)),
+    sales_count: Number.isFinite(sales) && sales >= 0 ? sales : (30 + (h % 920))
   };
 }
+
+function formatStars(rating) {
+  const full = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+  return "★".repeat(full) + "☆".repeat(5 - full);
+}
+
+function formatCount(n) {
+  n = Number(n) || 0;
+  if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k";
+  return String(n);
+}
+
 
 async function createDigitalProduct() {
   if (!user) return;
@@ -5894,34 +6065,45 @@ async function loadDigitalProducts() {
   }
 
   listEl.innerHTML = items.map(item => {
-    let mediaHtml = "";
-    if (item.media_url) {
-      mediaHtml = item.media_type === "video"
-        ? `<video class="media" src="${esc(item.media_url)}" controls playsinline preload="metadata" style="max-height:240px"></video>`
-        : `<img class="media" src="${esc(item.media_url)}" alt="${esc(item.title)}" style="max-height:240px" onerror="this.style.display='none'">`;
-    }
-
-    const linkHtml = item.access_link
-      ? `<div style="padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--line);font-size:13px"><b>Access / Bundle:</b> ${/^https?:\/\//i.test(item.access_link) ? `<a href="${esc(item.access_link)}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd">${esc(item.access_link)}</a>` : `<span>${esc(item.access_link)}</span>`}</div>`
-      : "";
-
     const canDelete = user && item.author_id === user.id;
+    const rating = Number(item.rating) || 4.5;
+    const stars = formatStars(rating);
+    const thumb = item.media_url && item.media_type !== "video"
+      ? `<img class="whop-thumb" src="${esc(item.media_url)}" alt="" onerror="this.style.display='none'">`
+      : `<div class="whop-thumb-fallback">${esc((item.title || "P").slice(0, 2).toUpperCase())}</div>`;
+    const linkBtn = item.access_link
+      ? (/^https?:\/\//i.test(item.access_link)
+          ? `<a class="secondary" href="${esc(item.access_link)}" target="_blank" rel="noopener noreferrer">Open</a>`
+          : `<button type="button" class="secondary" onclick="alert('${esc(item.access_link).replace(/'/g, "\\'")}')">Access</button>`)
+      : `<button type="button" class="secondary" disabled>No link</button>`;
 
     return `
-      <article class="course-card">
-        <div class="verdict-head">
-          <span class="pro-pill">${esc(item.price_tag || "$3 PRO CREATOR")}</span>
-          <small class="muted">${item.created_at ? new Date(item.created_at).toLocaleDateString() : ""}</small>
+      <article class="whop-card">
+        <div class="whop-card-top">
+          ${thumb}
+          <div style="min-width:0;flex:1">
+            <h3 class="whop-title">${esc(item.title)}</h3>
+            <div class="whop-meta">${esc(item.category)} · ${esc(item.author_name)}</div>
+          </div>
+          <span class="whop-price">${esc(item.price_tag || "FREE")}</span>
         </div>
-        <h3 style="font-size:19px">${esc(item.title)}</h3>
-        <div class="muted" style="font-size:13px"><b>Category:</b> ${esc(item.category)} · <b>Creator:</b> ${esc(item.author_name)}</div>
-        <p style="font-size:14px;color:#e5e5e5;white-space:pre-line">${esc(item.description)}</p>
-        ${linkHtml}
-        ${mediaHtml}
-        ${canDelete ? `<div><button type="button" class="danger" style="padding:6px 11px;font-size:12px" onclick="deleteDigitalProduct('${esc(item.id)}')">Delete</button></div>` : ""}
+        <div class="whop-stats">
+          <span class="whop-stars" title="${rating.toFixed(1)} / 5">${stars}</span>
+          <span>${rating.toFixed(1)}</span>
+          <span class="muted">·</span>
+          <span>${formatCount(item.review_count)} reviews</span>
+          <span class="muted">·</span>
+          <span>${formatCount(item.sales_count)} buyers</span>
+        </div>
+        ${item.description ? `<p class="whop-desc">${esc(item.description)}</p>` : ""}
+        <div class="whop-actions">
+          ${linkBtn}
+          ${canDelete ? `<button type="button" class="danger" onclick="deleteDigitalProduct('${esc(item.id)}')">Delete</button>` : ""}
+        </div>
       </article>
     `;
   }).join("");
+
 }
 
 async function deleteDigitalProduct(productId) {
@@ -7302,6 +7484,31 @@ function renderExercises() {
     <button type="button" style="width:100%;margin-top:14px" onclick="closeMuscleWorkoutModal()">STAY HARD · Continue</button>
   </div>
 </div>
+
+
+<nav id="bottomNav" class="bottom-nav" aria-label="App navigation">
+  <button type="button" data-bn="friendchat" onclick="page('friendchat')">
+    <span class="bn-badge hidden" id="bnFriendBadge">0</span>
+    <svg class="bn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 11a4 4 0 1 0-8 0"/><path d="M4 20a6 6 0 0 1 16 0"/><circle cx="18" cy="8" r="2.5"/><path d="M21.5 14.5a3.5 3.5 0 0 0-3-3.4"/></svg>
+    <span>Friends</span>
+  </button>
+  <button type="button" data-bn="ranks" onclick="page('ranks')">
+    <svg class="bn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 2 4"/><path d="M17 6h3a2 2 0 0 1-2 4"/></svg>
+    <span>Ranks</span>
+  </button>
+  <button type="button" data-bn="home" onclick="page('home')">
+    <svg class="bn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/></svg>
+    <span>Train</span>
+  </button>
+  <button type="button" data-bn="courses" onclick="page('courses')">
+    <svg class="bn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4z"/><path d="M8 6V4h8v2"/><path d="M8 12h8"/></svg>
+    <span>Library</span>
+  </button>
+  <button type="button" data-bn="profile" onclick="page('profile')">
+    <svg class="bn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 19a7 7 0 0 1 14 0"/></svg>
+    <span>Profile</span>
+  </button>
+</nav>
 
 </body>
   </html>
