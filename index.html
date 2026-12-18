@@ -2215,7 +2215,26 @@ input:focus, textarea:focus, select:focus {
   text-align: center;
   padding: 24px;
 }
+#gymIntro .ei-logo-wrap {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: eiLogoIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#gymIntro .ei-logo-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 28px;
+  background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.05) 45%, transparent 70%);
+  animation: eiGlowPulse 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
 #gymIntro .ei-logo {
+  position: relative;
+  z-index: 1;
   width: 92px;
   height: 92px;
   border-radius: 24px;
@@ -2229,9 +2248,9 @@ input:focus, textarea:focus, select:focus {
   letter-spacing: -1.5px;
   box-shadow:
     0 0 0 1px rgba(255,255,255,0.25),
-    0 0 40px rgba(255,255,255,0.12),
+    0 0 40px rgba(255,255,255,0.18),
     0 24px 60px rgba(0,0,0,0.7);
-  animation: eiLogoIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: eiLogoPulse 2.2s 1s ease-in-out infinite;
 }
 #gymIntro .ei-brand {
   margin-top: 22px;
@@ -2313,6 +2332,14 @@ input:focus, textarea:focus, select:focus {
   from { opacity: 0; transform: scale(0.55) translateY(20px); filter: blur(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
 }
+@keyframes eiLogoPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 0 36px rgba(255,255,255,0.14), 0 24px 60px rgba(0,0,0,0.7); }
+  50% { transform: scale(1.045); box-shadow: 0 0 0 1px rgba(255,255,255,0.4), 0 0 56px rgba(255,255,255,0.28), 0 28px 70px rgba(0,0,0,0.75); }
+}
+@keyframes eiGlowPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
 @keyframes eiUp {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
@@ -2372,7 +2399,10 @@ input:focus, textarea:focus, select:focus {
   <div class="ei-ring r2"></div>
   <div class="ei-ring r3"></div>
   <div class="ei-core">
-    <div class="ei-logo mg-wordmark">MG</div>
+    <div class="ei-logo-wrap">
+      <div class="ei-logo-glow" aria-hidden="true"></div>
+      <div class="ei-logo mg-wordmark">MG</div>
+    </div>
     <div class="ei-brand">MR.GIIBYE FITNESS</div>
     <div class="ei-line1">STAY HARD</div>
     <div class="ei-line2">NO EXCUSES · JUST WORK</div>
