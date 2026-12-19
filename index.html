@@ -2683,7 +2683,6 @@ img, video { max-width: 100%; height: auto; }
 
       <div class="side-group-label">Social</div>
       <button data-nav="friendchat" onclick="page('friendchat')"><span class="nav-left"><span class="ico" data-icon="users"></span><span>Friend Chat</span></span><span class="free-pill">LIVE</span></button>
-      <button data-nav="ideas" onclick="page('ideas')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Suggestions</span></span><span class="free-pill">VOTE</span></button>
       <button data-nav="profile" onclick="page('profile')"><span class="nav-left"><span class="ico" data-icon="profile"></span><span>Profile</span></span></button>
 
       <div class="side-group-label">Premium</div>
@@ -2870,10 +2869,18 @@ img, video { max-width: 100%; height: auto; }
         </div>
 
         <div class="panel">
+          <h3 style="margin-bottom:8px">Blocked Users</h3>
+          <p class="muted" style="font-size:13px;margin-bottom:8px">Blocked people cannot send you friend requests or message you.</p>
+          <div id="blockedUsersList"><p class="muted" style="font-size:13px;margin:0">No blocked users.</p></div>
+        </div>
+
+        <div class="panel">
           <div class="chat-toolbar">
             <div class="inline">
               <b id="activeFriendTitle">Select a friend to start chatting</b>
               <button id="viewActiveFriendProfileBtn" type="button" class="secondary hidden" style="padding:6px 11px;font-size:12px" onclick="openSelectedFriendProfile()">View Profile &amp; Habits</button>
+              <button id="unfriendActiveBtn" type="button" class="secondary hidden" style="padding:6px 11px;font-size:12px" onclick="unfriendSelectedFriend()">Unfriend</button>
+              <button id="blockActiveFriendBtn" type="button" class="danger hidden" style="padding:6px 11px;font-size:12px" onclick="blockSelectedFriend()">Block</button>
               <button id="reportActiveFriendBtn" type="button" class="danger hidden" style="padding:6px 11px;font-size:12px" onclick="reportSelectedFriend()">Report User</button>
             </div>
             <button class="secondary" onclick="refreshFriendsAndChat()"><span class="btn-content"><span class="ico ico-sm" data-icon="refresh"></span><span>Sync</span></span></button>
@@ -2911,45 +2918,6 @@ img, video { max-width: 100%; height: auto; }
         </div>
       </section>
 
-      <section id="ideas" class="page hidden">
-        <div class="page-title">
-          <span class="page-title-icon"><span class="ico" data-icon="award"></span></span>
-          <h1>Suggestions &amp; Fun Upgrades</h1>
-          <span class="free-pill">COMMUNITY VOTE</span>
-        </div>
-        <p class="muted">Suggest improvements or fun additions for the web app. Posts automatically disappear after 3 days.</p>
-
-        <div class="advice-note-card">
-          <b>Approval Rules</b>
-          <ul class="advice-note-list">
-            <li><b>Base Rule:</b> Must have <b>more than 100 likes</b> (101+ likes) to qualify.</li>
-            <li><b>10–20 Dislikes:</b> Needs <b>200 likes</b> to be approved.</li>
-            <li><b>30–50 Dislikes:</b> Needs <b>500 likes</b> to be approved.</li>
-            <li><b>100+ Dislikes:</b> Needs <b>1,000 likes</b> to be approved.</li>
-            <li><b>3-Day Lifespan:</b> Each post stays live for <b>3 days (72 hours)</b> from creation.</li>
-          </ul>
-        </div>
-
-        <div class="panel" style="margin-top:14px">
-          <h3 style="margin-bottom:8px">Create an Improvement or Fun Idea</h3>
-          <input id="ideaTitleInput" maxlength="90" placeholder="Idea title (e.g. Add mini workout streak wheel or fun sound badges)">
-          <select id="ideaCategoryInput">
-            <option value="Improvement">Web Improvement</option>
-            <option value="Fun Addition">Fun Addition</option>
-            <option value="Advice / Tip">Training &amp; Advice</option>
-          </select>
-          <textarea id="ideaDescInput" rows="3" maxlength="500" placeholder="Explain what feels boring or what fun feature/advice you want added..."></textarea>
-          <button onclick="createImprovementIdea()"><span class="btn-content"><span class="ico ico-sm" data-icon="plus"></span><span>Post Suggestion</span></span></button>
-        </div>
-
-        <div class="panel">
-          <div class="inline" style="justify-content:space-between">
-            <h3>Submitted Ideas</h3>
-            <span id="ideaCountLabel" class="muted"></span>
-          </div>
-          <div id="ideaList" class="idea-list"></div>
-        </div>
-      </section>
 
       <section id="stats" class="page hidden">
         <div class="page-title">
@@ -3395,10 +3363,8 @@ const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
 const XP_PER_DAY_CAP = 10;   // max XP from habits in one day (shared across all habits)
 const XP_PER_RANK = 200;     // XP needed to level up each Rank
 const XP_PER_HABIT = 10;     // legacy alias — real per-habit XP is XP_PER_DAY_CAP / habitCount
-const IDEA_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 const MIN_WORKOUT_SECONDS = 25 * 60;
 
-const LOCAL_IDEAS_KEY = "mg_improvement_ideas_v1";
 const LOCAL_REACTIONS_KEY = "mg_chat_reactions_v1";
 const LOCAL_DIGITAL_PRODUCTS_KEY = "mg_digital_products_v1";
 const LOCAL_NOTIFS_KEY = "mg_notifications_v1";
@@ -4176,32 +4142,6 @@ const RANK_CRESTS = {
   stayhard: `<svg viewBox="0 0 48 40"><defs><linearGradient id="cStayHard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M10 19C5 14 3 9 5 6c3 1 5 4 6 8M38 19c5-5 7-10 5-13-3 1-5 4-6 8" fill="none" stroke="url(#cStayHard)" stroke-width="2.1" stroke-linecap="round"/><path d="M15 7l4.5 4.5L24 5l4.5 6.5L33 7l-1.5 5h-15L15 7z" fill="#fef9c3" stroke="#ffffff" stroke-width="0.9"/><circle cx="24" cy="23" r="11.5" fill="url(#cStayHard)" stroke="#fefce8" stroke-width="1.5"/><path d="M24 16c2.2 3.2 5 5.2 5 8.8a5 5 0 0 1-10 0c0-2.1 1-3.8 2.2-5 .2 1.8 1.2 2.8 2.8 2.8V16z" fill="#451a03" opacity="0.72"/></svg>`
 };
 
-const DEFAULT_IDEAS = [
-  {
-    id: "idea_default_1",
-    author_id: null,
-    author_name: "MR.GIIBYE",
-    title: "Add a Fun Streak Sound & Mini Challenge Card",
-    category: "Fun Addition",
-    description: "Add a fun daily mini-challenge card (like 30s plank or hydration sprint) so checking in feels less repetitive.",
-    likes: 105,
-    dislikes: 0,
-    votes: {},
-    created_at: new Date().toISOString()
-  },
-  {
-    id: "idea_default_2",
-    author_id: null,
-    author_name: "MR.GIIBYE",
-    title: "Quick Rest Timer & Workout Tips Popup",
-    category: "Advice / Tip",
-    description: "Give a quick 60s/90s rest timer and practical advice when the app feels boring.",
-    likes: 42,
-    dislikes: 15,
-    votes: {},
-    created_at: new Date().toISOString()
-  }
-];
 
 let user = null;
 let currentExerciseGroup = "all";
@@ -4209,7 +4149,6 @@ let currentMediaFilter = "all";
 let selectedCalendarDate = today();
 let selectedPlan = { label: "$1/month", amount: 1 };
 let mySubscription = null;
-let improvementIdeas = readStorageJson(LOCAL_IDEAS_KEY, DEFAULT_IDEAS);
 let chatReactionsMap = readStorageJson(LOCAL_REACTIONS_KEY, {});
 let localDigitalProducts = readStorageJson(LOCAL_DIGITAL_PRODUCTS_KEY, []);
 let appNotifications = readStorageJson(LOCAL_NOTIFS_KEY, []);
@@ -4867,17 +4806,6 @@ async function pollActivityNotifications() {
       return;
     }
 
-    if (evt.indexOf("New Idea") !== -1 || evt === "Idea Posted") {
-      pushAppNotification({
-        id: "idea_" + (row.id || row.created_at),
-        kind: "idea",
-        title: "New idea posted",
-        body: `${who}: ${details || evt}`,
-        targetPage: "ideas",
-        createdAt: row.created_at
-      });
-      return;
-    }
 
     if (evt === "Admin Announcement" || evt === "Premium Special Offer" || isAdminIdentity(row.user_email, row.user_name)) {
       pushAppNotification({
@@ -5882,8 +5810,7 @@ function page(id) {
     syncColorInputsUI();
     loadLeaderboard();
   }
-  if (id === "friendchat") refreshFriendsAndChat();
-  if (id === "ideas") renderImprovementIdeas();
+  if (id === "friendchat") { refreshFriendsAndChat(); renderBlockedUsersList(); }
   if (id === "meal") {
     renderMealPresets();
     renderMeals();
@@ -5967,6 +5894,7 @@ async function boot() {
   if (!Array.isArray(data.meal_presets) || !data.meal_presets.length) data.meal_presets = DEFAULT_MEAL_PRESETS.slice();
   if (!Array.isArray(data.media_logs)) data.media_logs = [];
   if (!Array.isArray(data.published_digital_products)) data.published_digital_products = [];
+  if (!Array.isArray(data.blocked_users)) data.blocked_users = [];
   if (!data.avatar_deco) data.avatar_deco = "none";
   if (!data.card_theme) data.card_theme = "obsidian";
   if (!data.custom_bg_color) data.custom_bg_color = "#080808";
@@ -5995,14 +5923,13 @@ async function boot() {
 
   renderAll();
   renderFoodAdvice();
-  renderImprovementIdeas();
   renderOwnerPremiumMessages();
   subscribeRealtimeChannels();
   startNotificationBackgroundSync();
 
   let lastPage = "home";
   try { lastPage = sessionStorage.getItem("mg_last_page") || "home"; } catch (_) {}
-  const validPages = ["home", "stats", "meal", "ranks", "friendchat", "ideas", "profile", "premium", "courses", "exercises", "advice"];
+  const validPages = ["home", "stats", "meal", "ranks", "friendchat", "profile", "premium", "courses", "exercises", "advice"];
   if (!validPages.includes(lastPage)) lastPage = "home";
   if (PRO_PAGES.includes(lastPage) && !hasActivePro()) lastPage = "home";
   page(lastPage);
@@ -6452,7 +6379,11 @@ async function refreshFriendsAndChat() {
 
   // Incoming pending for UI (requests TO me)
   renderFriendRequests();
+  // Hide people you blocked (and auto-drop those friendships from the list view)
+  acceptedFriends = acceptedFriends.filter(f => !isUserBlocked(f.friend_id));
+
   renderFriendsList();
+  renderBlockedUsersList();
   if (selectedFriendId && !acceptedFriends.some(f => f.friend_id === selectedFriendId)) {
     selectedFriendId = null;
   }
@@ -6462,8 +6393,8 @@ function renderFriendRequests() {
   const box = $("friendRequestsBox");
   if (!box) return;
 
-  const incoming = friendRequests.filter(r => r.addressee_id === user?.id);
-  const outgoing = friendRequests.filter(r => r.requester_id === user?.id);
+  const incoming = friendRequests.filter(r => r.addressee_id === user?.id && !isUserBlocked(r.requester_id));
+  const outgoing = friendRequests.filter(r => r.requester_id === user?.id && !isUserBlocked(r.addressee_id));
 
   let html = "";
   if (incoming.length) {
@@ -6482,6 +6413,7 @@ function renderFriendRequests() {
           <div class="inline" style="gap:6px;flex-shrink:0">
             <button type="button" style="padding:6px 10px;font-size:12px;margin:0" onclick="respondFriendRequest('${esc(r.id)}','accepted')">Accept</button>
             <button type="button" class="secondary" style="padding:6px 10px;font-size:12px;margin:0" onclick="respondFriendRequest('${esc(r.id)}','declined')">Decline</button>
+            <button type="button" class="danger" style="padding:6px 10px;font-size:12px;margin:0" onclick="blockUserFromRequest('${esc(r.id)}','${esc(r.requester_id)}')">Block</button>
           </div>
         </div>`;
     }).join("");
@@ -6541,6 +6473,15 @@ function renderFriendsList() {
 async function sendFriendRequestToUser(targetUserId, targetName = "Member") {
   if (!user || !targetUserId || targetUserId === user.id) return;
 
+  if (isUserBlocked(targetUserId)) {
+    alert("You blocked this user. Unblock them first if you want to add them.");
+    return;
+  }
+  if (memberBlocksMe(targetUserId)) {
+    alert("This user is not accepting friend requests from you.");
+    return;
+  }
+
   const { data: existing } = await db
     .from("friendships")
     .select("*")
@@ -6591,6 +6532,147 @@ async function sendFriendRequest() {
 
   $("friendQueryInput").value = "";
   await sendFriendRequestToUser(target.user_id, target.name);
+}
+
+
+function isUserBlocked(targetUserId) {
+  if (!targetUserId || !data) return false;
+  if (!Array.isArray(data.blocked_users)) data.blocked_users = [];
+  return data.blocked_users.includes(targetUserId);
+}
+
+function memberBlocksMe(memberOrId) {
+  if (!user) return false;
+  let blockedList = null;
+  if (memberOrId && typeof memberOrId === "object") {
+    blockedList = memberOrId.data && memberOrId.data.blocked_users;
+  } else {
+    const m = knownMembers.find(x => x.user_id === memberOrId);
+    blockedList = m && m.data && m.data.blocked_users;
+  }
+  return Array.isArray(blockedList) && blockedList.includes(user.id);
+}
+
+function renderBlockedUsersList() {
+  const box = $("blockedUsersList");
+  if (!box) return;
+  if (!Array.isArray(data.blocked_users)) data.blocked_users = [];
+  if (!data.blocked_users.length) {
+    box.innerHTML = `<p class="muted" style="font-size:13px;margin:0">No blocked users.</p>`;
+    return;
+  }
+  box.innerHTML = data.blocked_users.map(uid => {
+    const m = knownMembers.find(x => x.user_id === uid);
+    const name = m ? (m.name || m.email || "Member") : "Blocked user";
+    const email = m ? (m.email || "") : "";
+    return `
+      <div class="habit" style="margin-top:8px">
+        <div>
+          <b>${esc(name)}</b>
+          ${email ? `<div class="muted" style="font-size:12px">${esc(email)}</div>` : ""}
+        </div>
+        <button type="button" class="secondary" style="padding:6px 10px;font-size:12px;margin:0" onclick="unblockUser('${esc(uid)}')">Unblock</button>
+      </div>`;
+  }).join("");
+}
+
+async function removeFriendshipWith(targetUserId) {
+  if (!user || !targetUserId) return;
+  // Delete either direction
+  await db.from("friendships")
+    .delete()
+    .or(`and(requester_id.eq.${user.id},addressee_id.eq.${targetUserId}),and(requester_id.eq.${targetUserId},addressee_id.eq.${user.id})`);
+}
+
+async function unfriendSelectedFriend() {
+  if (!user || !selectedFriendId) return;
+  const f = acceptedFriends.find(x => x.friend_id === selectedFriendId);
+  const name = f ? f.friend_name : "this user";
+  if (!confirm(`Unfriend ${name}? You can send a new request later.`)) return;
+
+  const targetId = selectedFriendId;
+  try {
+    await removeFriendshipWith(targetId);
+  } catch (e) {
+    alert("Could not unfriend: " + (e.message || e));
+    return;
+  }
+
+  selectedFriendId = null;
+  if ($("activeFriendTitle")) $("activeFriendTitle").textContent = "Select a friend to start chatting";
+  ["viewActiveFriendProfileBtn", "reportActiveFriendBtn", "unfriendActiveBtn", "blockActiveFriendBtn"].forEach(id => {
+    const el = $(id); if (el) el.classList.add("hidden");
+  });
+  if ($("friendComposer")) $("friendComposer").classList.add("hidden");
+  if ($("friendMessages")) $("friendMessages").innerHTML = "";
+  if ($("friendLockHint")) $("friendLockHint").classList.remove("hidden");
+
+  pushAppNotification({
+    id: "uf_" + targetId + "_" + Date.now(),
+    kind: "friend",
+    title: "Unfriended",
+    body: `You removed ${name} from friends`,
+    targetPage: "friendchat",
+    createdAt: new Date().toISOString()
+  });
+
+  await refreshFriendsAndChat();
+}
+
+async function blockSelectedFriend() {
+  if (!user || !selectedFriendId) return;
+  const f = acceptedFriends.find(x => x.friend_id === selectedFriendId);
+  const name = f ? f.friend_name : "this user";
+  if (!confirm(`Block ${name}?\n\nThey cannot send friend requests or message you. You can unblock later.`)) return;
+
+  const targetId = selectedFriendId;
+  if (!Array.isArray(data.blocked_users)) data.blocked_users = [];
+  if (!data.blocked_users.includes(targetId)) data.blocked_users.push(targetId);
+
+  try {
+    await removeFriendshipWith(targetId);
+    await save();
+  } catch (e) {
+    alert("Could not block: " + (e.message || e));
+    return;
+  }
+
+  selectedFriendId = null;
+  if ($("activeFriendTitle")) $("activeFriendTitle").textContent = "Select a friend to start chatting";
+  ["viewActiveFriendProfileBtn", "reportActiveFriendBtn", "unfriendActiveBtn", "blockActiveFriendBtn"].forEach(id => {
+    const el = $(id); if (el) el.classList.add("hidden");
+  });
+  if ($("friendComposer")) $("friendComposer").classList.add("hidden");
+  if ($("friendMessages")) $("friendMessages").innerHTML = "";
+  if ($("friendLockHint")) $("friendLockHint").classList.remove("hidden");
+
+  pushAppNotification({
+    id: "blk_" + targetId + "_" + Date.now(),
+    kind: "friend",
+    title: "User blocked",
+    body: `${name} is blocked`,
+    targetPage: "friendchat",
+    createdAt: new Date().toISOString()
+  });
+
+  await refreshFriendsAndChat();
+  renderBlockedUsersList();
+}
+
+async function unblockUser(targetUserId) {
+  if (!user || !targetUserId) return;
+  if (!Array.isArray(data.blocked_users)) data.blocked_users = [];
+  data.blocked_users = data.blocked_users.filter(id => id !== targetUserId);
+  await save();
+  renderBlockedUsersList();
+  pushAppNotification({
+    id: "unblk_" + targetUserId + "_" + Date.now(),
+    kind: "friend",
+    title: "User unblocked",
+    body: "They can send friend requests again",
+    targetPage: "friendchat",
+    createdAt: new Date().toISOString()
+  });
 }
 
 async function respondFriendRequest(requestId, status) {
@@ -6644,6 +6726,8 @@ async function selectFriend(friendId) {
 
   $("activeFriendTitle").textContent = "Chat with " + f.friend_name;
   $("viewActiveFriendProfileBtn").classList.remove("hidden");
+  if ($("unfriendActiveBtn")) $("unfriendActiveBtn").classList.remove("hidden");
+  if ($("blockActiveFriendBtn")) $("blockActiveFriendBtn").classList.remove("hidden");
   $("reportActiveFriendBtn").classList.remove("hidden");
   $("friendComposer").classList.remove("hidden");
   $("friendLockHint").classList.add("hidden");
@@ -6700,6 +6784,10 @@ function isChatMediaExpired(msg) {
 
 async function sendFriendMessage() {
   if (!user || !selectedFriendId) return;
+  if (isUserBlocked(selectedFriendId) || memberBlocksMe(selectedFriendId)) {
+    alert("You cannot message this user (blocked).");
+    return;
+  }
   const text = $("friendMessageText").value.trim();
   const file = $("friendMedia").files[0];
   if (!text && !file) return;
@@ -7087,180 +7175,6 @@ function subscribeRealtimeChannels() {
 }
 
 /* ==================== IMPROVEMENT & FUN IDEAS (3-DAY EXPIRY + TIERED APPROVAL) ==================== */
-function saveImprovementIdeas() {
-  writeStorageJson(LOCAL_IDEAS_KEY, improvementIdeas);
-}
-
-function isIdeaExpired(idea) {
-  const createdMs = new Date(idea.created_at || 0).getTime();
-  if (!Number.isFinite(createdMs) || createdMs <= 0) return false;
-  return (Date.now() - createdMs) >= IDEA_TTL_MS;
-}
-
-function purgeExpiredIdeas() {
-  const before = improvementIdeas.length;
-  improvementIdeas = improvementIdeas.filter(idea => !isIdeaExpired(idea));
-  if (improvementIdeas.length !== before) saveImprovementIdeas();
-}
-
-function getRequiredLikesForDislikes(dislikes) {
-  const d = Math.max(0, Number(dislikes) || 0);
-  if (d >= 100) return 1000;
-  if (d >= 30) return 500;
-  if (d >= 10) return 200;
-  return 101;
-}
-
-function evaluateIdeaApproval(idea) {
-  const likes = Math.max(0, Number(idea.likes) || 0);
-  const dislikes = Math.max(0, Number(idea.dislikes) || 0);
-  const requiredLikes = getRequiredLikesForDislikes(dislikes);
-  const approved = likes >= requiredLikes;
-  return { approved, likes, dislikes, requiredLikes };
-}
-
-function formatRemainingLifespan(idea) {
-  const createdMs = new Date(idea.created_at || 0).getTime();
-  if (!Number.isFinite(createdMs) || createdMs <= 0) return "3d left";
-  const remMs = Math.max(0, IDEA_TTL_MS - (Date.now() - createdMs));
-  const remHours = Math.ceil(remMs / (60 * 60 * 1000));
-  if (remHours >= 24) {
-    const days = Math.floor(remHours / 24);
-    const hrs = remHours % 24;
-    return `${days}d ${hrs}h left (3d max)`;
-  }
-  return `${remHours}h left (3d max)`;
-}
-
-function createImprovementIdea() {
-  if (!user) return;
-  purgeExpiredIdeas();
-  const title = $("ideaTitleInput").value.trim();
-  const category = $("ideaCategoryInput").value;
-  const description = $("ideaDescInput").value.trim();
-  if (!title || !description) { alert("Please enter both an idea title and description."); return; }
-
-  const authorName = data.name || user.email;
-  const newIdea = {
-    id: "idea_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-    author_id: user.id,
-    author_name: authorName,
-    title,
-    category,
-    description,
-    likes: 1,
-    dislikes: 0,
-    votes: { [user.id]: "like" },
-    created_at: new Date().toISOString()
-  };
-
-  improvementIdeas.unshift(newIdea);
-  saveImprovementIdeas();
-  $("ideaTitleInput").value = "";
-  $("ideaDescInput").value = "";
-  renderImprovementIdeas();
-
-  // Broadcast so other members get a bell notification
-  (async () => {
-    try {
-      await db.from("admin_notifications").insert({
-        user_id: user.id,
-        user_email: user.email,
-        user_name: authorName,
-        event_type: "New Idea Posted",
-        details: `${title} · ${category}`
-      });
-    } catch (e) {
-      console.warn("idea notify", e);
-    }
-  })();
-}
-
-function voteImprovementIdea(ideaId, voteType) {
-  if (!user) return;
-  purgeExpiredIdeas();
-  const idea = improvementIdeas.find(item => item.id === ideaId);
-  if (!idea) return;
-
-  if (!idea.votes || typeof idea.votes !== "object") idea.votes = {};
-  const prev = idea.votes[user.id] || null;
-
-  if (prev === "like") idea.likes = Math.max(0, (Number(idea.likes) || 0) - 1);
-  if (prev === "dislike") idea.dislikes = Math.max(0, (Number(idea.dislikes) || 0) - 1);
-
-  if (prev === voteType) {
-    delete idea.votes[user.id];
-  } else {
-    idea.votes[user.id] = voteType;
-    if (voteType === "like") idea.likes = (Number(idea.likes) || 0) + 1;
-    if (voteType === "dislike") idea.dislikes = (Number(idea.dislikes) || 0) + 1;
-  }
-
-  saveImprovementIdeas();
-  renderImprovementIdeas();
-}
-
-function deleteImprovementIdea(ideaId) {
-  if (!user) return;
-  const idea = improvementIdeas.find(item => item.id === ideaId);
-  if (!idea || idea.author_id !== user.id) return;
-  improvementIdeas = improvementIdeas.filter(item => item.id !== ideaId);
-  saveImprovementIdeas();
-  renderImprovementIdeas();
-}
-
-function renderImprovementIdeas() {
-  purgeExpiredIdeas();
-  const listEl = $("ideaList");
-  const countEl = $("ideaCountLabel");
-  if (!listEl) return;
-
-  if (countEl) countEl.textContent = `${improvementIdeas.length} active post(s) · Auto-deletes after 3 days`;
-
-  if (!improvementIdeas.length) {
-    listEl.innerHTML = `<p class="muted">No active suggestions yet. Post the first idea above!</p>`;
-    return;
-  }
-
-  listEl.innerHTML = improvementIdeas.map(idea => {
-    const verdict = evaluateIdeaApproval(idea);
-    const myVote = user && idea.votes ? idea.votes[user.id] : null;
-    const canDelete = user && idea.author_id && idea.author_id === user.id;
-
-    return `
-      <article class="idea-card ${verdict.approved ? "approved" : ""}">
-        <div class="verdict-head">
-          <div class="inline" style="gap:8px">
-            <span class="pro-pill">${esc(idea.category || "Improvement")}</span>
-            <span class="${verdict.approved ? "status-approved" : "status-pending"}">${verdict.approved ? "APPROVED" : "VOTING"}</span>
-          </div>
-          <div class="inline" style="gap:8px">
-            <small class="muted">${esc(formatRemainingLifespan(idea))}</small>
-            ${canDelete ? `<button type="button" class="danger" style="padding:4px 9px;font-size:11.5px;margin:0" onclick="deleteImprovementIdea('${esc(idea.id)}')">Delete</button>` : ""}
-          </div>
-        </div>
-
-        <div>
-          <h3 style="font-size:18px">${esc(idea.title)}</h3>
-          <div class="muted" style="font-size:12.5px;margin-top:2px">By <b>${esc(idea.author_name || "Member")}</b></div>
-        </div>
-
-        <p style="font-size:14px;color:#e5e5e5;white-space:pre-line">${esc(idea.description)}</p>
-
-        <div class="vote-bar">
-          <div class="inline" style="gap:8px">
-            <button type="button" class="vote-btn ${myVote === "like" ? "active-like" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'like')">👍 Like (${verdict.likes})</button>
-            <button type="button" class="vote-btn ${myVote === "dislike" ? "active-dislike" : ""}" onclick="voteImprovementIdea('${esc(idea.id)}', 'dislike')">👎 Dislike (${verdict.dislikes})</button>
-          </div>
-          <small class="muted">
-            ${verdict.approved ? `Reached ${verdict.likes} likes (req: ${verdict.requiredLikes})` : `Needs ${verdict.requiredLikes} likes (${verdict.dislikes} dislikes)`}
-          </small>
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
 /* ==================== ULTRA-LOW MB VIDEO COMPRESSOR & WEB BG VIDEO ==================== */
 function applyWebBgVideo(url) {
   const layer = $("webBgVideoLayer");
@@ -7846,7 +7760,6 @@ function renderExercises() {
       <button type="button" onclick="closeMoreSheet();page('exercises')"><span class="ico ico-sm" data-icon="dumbbell"></span>Train guides</button>
       <button type="button" onclick="closeMoreSheet();page('advice')"><span class="ico ico-sm" data-icon="meal"></span>Food</button>
       <button type="button" onclick="closeMoreSheet();page('premium')"><span class="ico ico-sm" data-icon="award"></span>Premium</button>
-      <button type="button" onclick="closeMoreSheet();page('ideas')"><span class="ico ico-sm" data-icon="award"></span>Ideas</button>
       <button type="button" onclick="closeMoreSheet();page('courses')"><span class="ico ico-sm" data-icon="dumbbell"></span>Library</button>
       <button type="button" onclick="closeMoreSheet();page('profile')"><span class="ico ico-sm" data-icon="profile"></span>Profile</button>
     </div>
