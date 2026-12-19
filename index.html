@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MR.GIIBYE FITNESS</title>
 <meta name="description" content="MR.GIIBYE FITNESS — discipline tracker, ranks, workouts, STAY HARD.">
 <meta name="theme-color" content="#080808">
@@ -3391,6 +3391,7 @@ const LOCAL_NOTIFS_KEY = "mg_notifications_v1";
 const LOCAL_NOTIF_SYNC_TS_KEY = "mg_notif_last_sync_ts_v1";
 const LOCAL_REPORTS_KEY = "mg_user_reports_v1";
 const LOCAL_OWNER_PREMIUM_MSGS_KEY = "mg_owner_premium_msgs_v1";
+let ownerPremiumMessages = readStorageJson(LOCAL_OWNER_PREMIUM_MSGS_KEY, []);
 
 const DEFAULT_MEAL_PRESETS = [
   { id: "preset_chicken", name: "Chicken Breast + Rice (200g)", note: "~430 kcal · Lean protein + carbs" },
@@ -5750,7 +5751,7 @@ async function openMemberProfile(targetUserId) {
           </div>
           <div class="stat-card" style="margin:0;padding:14px">
             <div class="label">Rank Level</div>
-            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/1,000)</div>
+            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/${XP_PER_RANK})</div>
           </div>
         </div>
 
