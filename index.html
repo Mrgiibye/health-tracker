@@ -7,19 +7,8 @@
 <meta name="description" content="MR.GIIBYE FITNESS — discipline tracker, ranks, workouts, STAY HARD.">
 <meta name="theme-color" content="#080808">
 <meta name="color-scheme" content="dark">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MR.GIIBYE">
-<meta name="application-name" content="MR.GIIBYE">
-<meta name="format-detection" content="telephone=no">
-<meta name="msapplication-TileColor" content="#080808">
-<meta name="msapplication-navbutton-color" content="#080808">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -56,69 +45,7 @@ body {
   overscroll-behavior-y: contain;
   position: relative;
   overflow-x: hidden;
-  /* App-like text rendering */
   -webkit-font-smoothing: antialiased;
-  text-size-adjust: 100%;
-  -webkit-text-size-adjust: 100%;
-}
-
-/* ===== Installed app (Add to Home Screen) — native shell ===== */
-html.mg-standalone,
-html.mg-standalone body {
-  background: #050505;
-  overscroll-behavior: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-html.mg-standalone input,
-html.mg-standalone textarea,
-html.mg-standalone [contenteditable] {
-  user-select: text;
-  -webkit-user-select: text;
-}
-html.mg-standalone body {
-  /* Full-bleed under status bar; content uses safe-area */
-  padding-top: 0;
-  padding-left: 0;
-  padding-right: 0;
-  padding-bottom: 0;
-  min-height: 100dvh;
-  height: 100%;
-}
-html.mg-standalone .wrap {
-  max-width: 100%;
-  width: 100%;
-  min-height: 100dvh;
-  padding-top: max(10px, env(safe-area-inset-top));
-  padding-left: max(10px, env(safe-area-inset-left));
-  padding-right: max(10px, env(safe-area-inset-right));
-  padding-bottom: calc(96px + env(safe-area-inset-bottom));
-}
-html.mg-standalone .header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  border-radius: 0 0 16px 16px;
-  margin-bottom: 12px;
-}
-html.mg-standalone .bottom-nav {
-  display: grid !important;
-  padding-bottom: calc(6px + env(safe-area-inset-bottom));
-}
-html.mg-standalone .side {
-  display: none !important;
-}
-html.mg-standalone .layout {
-  display: block;
-  width: 100%;
-}
-html.mg-standalone #gymIntro {
-  padding-top: env(safe-area-inset-top);
-}
-@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
-  .bottom-nav { display: grid !important; }
-  .side { display: none !important; }
-  .layout { display: block; width: 100%; }
 }
 
 .mg-wordmark {
@@ -7816,36 +7743,6 @@ function renderExercises() {
 </div>
 
 
-
-<script>
-(function () {
-  function isStandaloneApp() {
-    return window.matchMedia("(display-mode: standalone)").matches
-      || window.matchMedia("(display-mode: fullscreen)").matches
-      || window.matchMedia("(display-mode: minimal-ui)").matches
-      || window.navigator.standalone === true;
-  }
-  function applyAppShell() {
-    if (isStandaloneApp()) {
-      document.documentElement.classList.add("mg-standalone");
-      document.body && document.body.classList.add("mg-standalone");
-    }
-  }
-  applyAppShell();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyAppShell);
-  }
-  try {
-    window.matchMedia("(display-mode: standalone)").addEventListener("change", applyAppShell);
-  } catch (_) {}
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js").catch(function () {});
-    });
-  }
-})();
-</script>
 
 </body>
   </html>
