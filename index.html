@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>MR.GIIBYE FITNESS</title>
 <meta name="description" content="MR.GIIBYE FITNESS — discipline tracker, ranks, workouts, STAY HARD.">
 <meta name="theme-color" content="#080808">
@@ -473,6 +473,20 @@ body {
 .notif-item.admin-alert {
   border-color: rgba(250, 204, 21, 0.65);
   background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(20, 20, 20, 0.94));
+}
+
+
+.notif-item.idea-alert {
+  border-color: rgba(167, 139, 250, 0.5);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(20, 20, 20, 0.9));
+}
+.notif-item.product-alert {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(20, 20, 20, 0.9));
+}
+.notif-item.friend-alert {
+  border-color: rgba(96, 165, 250, 0.5);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(20, 20, 20, 0.9));
 }
 
 .notif-item.report-alert {
@@ -3391,7 +3405,6 @@ const LOCAL_NOTIFS_KEY = "mg_notifications_v1";
 const LOCAL_NOTIF_SYNC_TS_KEY = "mg_notif_last_sync_ts_v1";
 const LOCAL_REPORTS_KEY = "mg_user_reports_v1";
 const LOCAL_OWNER_PREMIUM_MSGS_KEY = "mg_owner_premium_msgs_v1";
-let ownerPremiumMessages = readStorageJson(LOCAL_OWNER_PREMIUM_MSGS_KEY, []);
 
 const DEFAULT_MEAL_PRESETS = [
   { id: "preset_chicken", name: "Chicken Breast + Rice (200g)", note: "~430 kcal · Lean protein + carbs" },
@@ -4714,12 +4727,18 @@ function renderNotificationsUI() {
   }
 
   listEl.innerHTML = appNotifications.map(n => {
-    const extraCls = n.kind === "admin"
-      ? "admin-alert"
-      : (n.kind === "report" ? "report-alert" : "");
-    const tagLabel = n.kind === "admin"
-      ? "ADMIN MESSAGE"
-      : (n.kind === "report" ? "FRAUD / USER REPORT" : "NEW MESSAGE");
+    const extraCls = n.kind === "admin" ? "admin-alert"
+      : n.kind === "report" ? "report-alert"
+      : n.kind === "idea" ? "idea-alert"
+      : n.kind === "product" ? "product-alert"
+      : n.kind === "friend" ? "friend-alert"
+      : "";
+    const tagLabel = n.kind === "admin" ? "ADMIN MESSAGE"
+      : n.kind === "report" ? "FRAUD / USER REPORT"
+      : n.kind === "friend" ? "FRIEND"
+      : n.kind === "idea" ? "NEW IDEA"
+      : n.kind === "product" ? "LIBRARY"
+      : "NEW MESSAGE";
 
     return `
       <div class="notif-item ${n.read ? "" : "unread"} ${extraCls}" onclick="handleNotificationClick('${esc(n.id)}')">
@@ -4808,17 +4827,64 @@ async function pollActivityNotifications() {
     .select("*")
     .gt("created_at", sinceIso)
     .order("created_at", { ascending: true })
-    .limit(20);
+    .limit(40);
 
   (adminRows || []).forEach(row => {
     if (row.created_at && row.created_at > newestIso) newestIso = row.created_at;
+    const evt = String(row.event_type || "");
+    const details = String(row.details || "");
+    const who = row.user_name || row.user_email || "Member";
+
+    // Friend accepted → only notify the original requester
+    if (evt === "Friend Accepted") {
+      const m = details.match(/accepted_for:([a-f0-9-]+)\|/i);
+      const targetId = m ? m[1] : "";
+      if (targetId && targetId === user.id) {
+        pushAppNotification({
+          id: "fa_" + (row.id || row.created_at),
+          kind: "friend",
+          title: "Friend request accepted",
+          body: details.split("|").slice(1).join("|") || `${who} accepted your friend request`,
+          targetPage: "friendchat",
+          createdAt: row.created_at
+        });
+      }
+      return;
+    }
+
+    // Skip own posts for community events
     if (row.user_id === user.id) return;
-    if (row.event_type === "Admin Announcement" || row.event_type === "Premium Special Offer" || isAdminIdentity(row.user_email, row.user_name)) {
+
+    if (evt.indexOf("Digital Product") !== -1) {
+      pushAppNotification({
+        id: "prod_" + (row.id || row.created_at),
+        kind: "product",
+        title: "New product in Library",
+        body: `${who}: ${details || evt}`,
+        targetPage: "courses",
+        createdAt: row.created_at
+      });
+      return;
+    }
+
+    if (evt.indexOf("New Idea") !== -1 || evt === "Idea Posted") {
+      pushAppNotification({
+        id: "idea_" + (row.id || row.created_at),
+        kind: "idea",
+        title: "New idea posted",
+        body: `${who}: ${details || evt}`,
+        targetPage: "ideas",
+        createdAt: row.created_at
+      });
+      return;
+    }
+
+    if (evt === "Admin Announcement" || evt === "Premium Special Offer" || isAdminIdentity(row.user_email, row.user_name)) {
       pushAppNotification({
         id: "adm_" + (row.id || row.created_at),
         kind: "admin",
-        title: row.event_type || "Admin Update",
-        body: row.details || "",
+        title: evt || "Admin Update",
+        body: details,
         targetPage: "premium",
         senderEmail: OWNER_NOTIFY_EMAIL,
         senderName: ADMIN_HANDLE,
@@ -5751,7 +5817,7 @@ async function openMemberProfile(targetUserId) {
           </div>
           <div class="stat-card" style="margin:0;padding:14px">
             <div class="label">Rank Level</div>
-            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/${XP_PER_RANK})</div>
+            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/1,000)</div>
           </div>
         </div>
 
@@ -6529,10 +6595,40 @@ async function sendFriendRequest() {
 
 async function respondFriendRequest(requestId, status) {
   if (!user || !requestId) return;
+
+  // Load the request so we can notify the requester on accept
+  let reqRow = null;
+  try {
+    const { data: rows } = await db.from("friendships").select("*").eq("id", requestId).limit(1);
+    reqRow = (rows && rows[0]) || null;
+  } catch (_) {}
+
   if (status === "declined") {
     await db.from("friendships").delete().eq("id", requestId);
   } else {
     await db.from("friendships").update({ status: "accepted" }).eq("id", requestId);
+    if (reqRow && reqRow.requester_id) {
+      const myName = data.name || user.email || "Member";
+      try {
+        await db.from("admin_notifications").insert({
+          user_id: user.id,
+          user_email: user.email,
+          user_name: myName,
+          event_type: "Friend Accepted",
+          details: `accepted_for:${reqRow.requester_id}|${myName} accepted your friend request`
+        });
+      } catch (e) {
+        console.warn("friend accept notify", e);
+      }
+      pushAppNotification({
+        id: "fa_local_" + requestId,
+        kind: "friend",
+        title: "You are now friends",
+        body: "Friend request accepted",
+        targetPage: "friendchat",
+        createdAt: new Date().toISOString()
+      });
+    }
   }
   await refreshFriendsAndChat();
 }
@@ -7063,6 +7159,21 @@ function createImprovementIdea() {
   $("ideaTitleInput").value = "";
   $("ideaDescInput").value = "";
   renderImprovementIdeas();
+
+  // Broadcast so other members get a bell notification
+  (async () => {
+    try {
+      await db.from("admin_notifications").insert({
+        user_id: user.id,
+        user_email: user.email,
+        user_name: authorName,
+        event_type: "New Idea Posted",
+        details: `${title} · ${category}`
+      });
+    } catch (e) {
+      console.warn("idea notify", e);
+    }
+  })();
 }
 
 function voteImprovementIdea(ideaId, voteType) {
