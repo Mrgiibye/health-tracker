@@ -2687,6 +2687,7 @@ img, video { max-width: 100%; height: auto; }
 
       <div class="side-group-label">Premium</div>
       <button data-nav="premium" onclick="page('premium')"><span class="nav-left"><span class="ico" data-icon="award"></span><span>Premium</span></span><span class="pro-pill">PRO</span></button>
+      <button data-nav="guide" onclick="page('guide')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>How it works</span></span><span class="free-pill">GUIDE</span></button>
       <button data-nav="courses" onclick="page('courses')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Digital Products</span></span></button>
       <button class="pro-only-nav hidden" data-nav="exercises" onclick="page('exercises')"><span class="nav-left"><span class="ico" data-icon="dumbbell"></span><span>Exercise Guides</span></span><span class="pro-pill">TIMER</span></button>
       <button class="pro-only-nav hidden" data-nav="advice" onclick="page('advice')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Food Advice</span></span><span class="pro-pill">PRO</span></button>
@@ -2857,7 +2858,7 @@ img, video { max-width: 100%; height: auto; }
           <h1>Friend Chat</h1>
           <span class="free-pill">LIVE</span>
         </div>
-        <p class="muted">Instant 1-on-1 chat with reply quotes, video &amp; photo uploads, typing indicator, reactions, and user reporting.</p>
+        <p class="muted">Instant 1-on-1 chat with reply quotes, video &amp; photo uploads, typing indicator, and user reporting.</p>
 
         <div class="panel">
           <h3 style="margin-bottom:8px">Add a Friend</h3>
@@ -2965,6 +2966,115 @@ img, video { max-width: 100%; height: auto; }
           <textarea id="mealNote" placeholder="Notes (calories, protein, timing...)"></textarea>
           <button onclick="addMeal()"><span class="btn-content"><span class="ico ico-sm" data-icon="save"></span><span>Save Meal</span></span></button>
           <div id="meals" style="margin-top:14px"></div>
+        </div>
+      </section>
+
+      <section id="guide" class="page hidden">
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="stats"></span></span>
+          <h1>How This Web Works</h1>
+          <span class="free-pill">GUIDE</span>
+        </div>
+        <p class="muted">Everything about MR.GIIBYE FITNESS — features, XP, ranks, and achievements. Read this once, then STAY HARD.</p>
+
+        <div class="panel" style="margin-top:12px">
+          <h3 style="margin-bottom:8px">What this app is</h3>
+          <p style="font-size:14px;color:#e5e5e5;line-height:1.6">
+            A discipline health tracker: daily habits, meals, workouts, ranks, friend chat, and a digital library.
+            Your progress syncs to your account. Consistency is the product — not motivation.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Main features</h3>
+          <ul class="advice-note-list">
+            <li><b>Train (Home):</b> Check off daily habits. This is the core loop.</li>
+            <li><b>Stats:</b> Streak, XP, weekly summary, achievements board.</li>
+            <li><b>Meals:</b> Log what you eat; use presets for speed.</li>
+            <li><b>Ranks:</b> Leaderboard of all members by XP + streak.</li>
+            <li><b>Friends:</b> 1-on-1 chat, friend requests, unfriend / block.</li>
+            <li><b>Library:</b> Digital products from PRO creators.</li>
+            <li><b>Train guides (PRO):</b> Exercise form + 25:00 workout timer log.</li>
+            <li><b>Food advice (PRO):</b> Clean food guidance.</li>
+            <li><b>Profile:</b> Name, bio, avatar, banner, rank card media.</li>
+            <li><b>Premium:</b> Unlock PRO tools and creator features.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">How XP &amp; Rank work</h3>
+          <ul class="advice-note-list">
+            <li><b>+10 XP max per day</b> from habits (shared across all habits that day).</li>
+            <li><b>200 XP = 1 Rank</b> level up.</li>
+            <li>Example: 0–199 XP = Rank 1 zone, 200–399 = next rank tier, and so on.</li>
+            <li>Leaderboard sorts by <b>XP first</b>, then streak, then name.</li>
+            <li>Miss days = no XP that day. Streak logic still depends on daily activity.</li>
+          </ul>
+          <p class="muted" style="margin-top:10px;font-size:13px">Rule of thumb: tick habits every day. Rank is a scoreboard of consistency.</p>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">How to unlock achievements</h3>
+          <div class="advice-note-card" style="margin-top:8px">
+            <b>HEALTHY</b>
+            <ul class="advice-note-list">
+              <li>In one day: <b>1 workout session</b> (Morning or Afternoon or Evening).</li>
+              <li>Complete <b>5–6 habits</b> that day.</li>
+              <li>Rest days are allowed overall — this badge checks a qualifying day pattern.</li>
+            </ul>
+          </div>
+          <div class="advice-note-card" style="margin-top:10px">
+            <b>GRIND HARD</b>
+            <ul class="advice-note-list">
+              <li>In one day: complete <b>7+ habits</b>.</li>
+              <li>Train <b>two periods</b> (e.g. Morning + Afternoon, or Morning + Evening), or 2+ logged sessions.</li>
+            </ul>
+          </div>
+          <div class="advice-note-card" style="margin-top:10px">
+            <b>LEGEND</b>
+            <ul class="advice-note-list">
+              <li><b>365 consecutive days</b> with at least <b>3 habits + workout</b> each day.</li>
+              <li>Break the streak → Legend is lost.</li>
+            </ul>
+          </div>
+          <div class="advice-note-card" style="margin-top:10px">
+            <b>DAVID GOGGINS</b>
+            <ul class="advice-note-list">
+              <li><b>730 consecutive days</b> (2 years) with at least 3 habits + workout daily.</li>
+              <li>Break streak → lose Legend &amp; David Goggins progress.</li>
+            </ul>
+          </div>
+          <div class="advice-note-card" style="margin-top:10px">
+            <b>GOD</b>
+            <ul class="advice-note-list">
+              <li><b>1,095 consecutive days</b> (3 years) with at least 3 habits + workout daily.</li>
+              <li><b>Permanent</b> once unlocked — even if streak breaks later.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Workout logging tip</h3>
+          <p style="font-size:14px;color:#e5e5e5;line-height:1.6">
+            Use <b>Train guides</b> timer: start → train → finish after <b>25:00 minimum</b> to log a real session.
+            Habit labels with Morning / Afternoon / Evening (or Vietnamese: Sáng / Chiều / Tối) help the app detect training periods for achievements.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Friends &amp; safety</h3>
+          <ul class="advice-note-list">
+            <li>Send friend requests by email or display name.</li>
+            <li><b>Unfriend</b> removes the friendship.</li>
+            <li><b>Block</b> stops requests and messages; unblock anytime in Blocked Users.</li>
+            <li><b>Report</b> sends a case to Admin for review.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Mindset</h3>
+          <p style="font-size:15px;font-weight:700;letter-spacing:0.3px">STAY HARD. Brick by brick. No day off on the basics.</p>
+          <p class="muted" style="margin-top:8px;font-size:13px">This guide does not change your data — it only explains the system.</p>
         </div>
       </section>
 
@@ -5929,7 +6039,7 @@ async function boot() {
 
   let lastPage = "home";
   try { lastPage = sessionStorage.getItem("mg_last_page") || "home"; } catch (_) {}
-  const validPages = ["home", "stats", "meal", "ranks", "friendchat", "profile", "premium", "courses", "exercises", "advice"];
+  const validPages = ["home", "stats", "meal", "ranks", "friendchat", "guide", "profile", "premium", "courses", "exercises", "advice"];
   if (!validPages.includes(lastPage)) lastPage = "home";
   if (PRO_PAGES.includes(lastPage) && !hasActivePro()) lastPage = "home";
   page(lastPage);
@@ -6923,7 +7033,7 @@ function startReplyToMessage(scope, msgId) {
   const parsed = parseReplyFromContent(row.content || "");
   const previewText = parsed.body
     ? parsed.body
-    : (row.media_type === "video" ? "🎥 Video" : (row.media_type === "image" ? "🖼️ Photo" : "Message"));
+    : (row.media_type === "video" ? "Video" : (row.media_type === "image" ? "Photo" : "Message"));
   const senderLabel = row.sender_name || (row.sender_id === user?.id ? (data.name || user.email) : "Member");
 
   activeReplyState.friend = {
@@ -7003,29 +7113,13 @@ function renderChatMessageCard(m, scope) {
   let media = "";
   if (m.media_url) {
     if (isChatMediaExpired(m)) {
-      media = `<div class="muted" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);font-size:13px">⏱ Media expired (auto-removed after 24 hours)</div>`;
+      media = `<div class="muted" style="margin-top:8px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);font-size:13px">Media expired (auto-removed after 24 hours)</div>`;
     } else {
       media = m.media_type === "video"
-        ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video><div class="muted" style="font-size:11.5px;margin-top:4px">⏱ Disappears in 24h</div>`
-        : `<img class="media" src="${esc(m.media_url)}" alt="Shared media" onerror="this.style.display='none'"><div class="muted" style="font-size:11.5px;margin-top:4px">⏱ Disappears in 24h</div>`;
+        ? `<video class="media" src="${esc(m.media_url)}" controls playsinline preload="metadata"></video><div class="muted" style="font-size:11.5px;margin-top:4px">Disappears in 24h</div>`
+        : `<img class="media" src="${esc(m.media_url)}" alt="Shared media" onerror="this.style.display='none'"><div class="muted" style="font-size:11.5px;margin-top:4px">Disappears in 24h</div>`;
     }
   }
-
-  const key = getReactionKey(scope, m.id);
-  const msgReactions = chatReactionsMap[key] || {};
-  const pillsHtml = REACTION_EMOJIS.map(emoji => {
-    const voters = Array.isArray(msgReactions[emoji]) ? msgReactions[emoji] : [];
-    const count = voters.length;
-    const reactedByMe = voters.includes(user.id);
-    if (!count && !mine && scope === "friend") return "";
-    return `<button type="button" class="vote-btn ${reactedByMe ? "active-like" : ""}" style="padding:3px 8px;font-size:12px" onclick="toggleMessageReaction('${scope}', '${esc(m.id)}', '${emoji}')">${emoji}${count > 0 ? ` ${count}` : ""}</button>`;
-  }).join("");
-
-  const quickPickerHtml = REACTION_EMOJIS.map(emoji => {
-    const voters = Array.isArray(msgReactions[emoji]) ? msgReactions[emoji] : [];
-    const reactedByMe = voters.includes(user.id);
-    return `<button type="button" class="vote-btn ${reactedByMe ? "active-like" : ""}" style="padding:2px 7px;font-size:11.5px" title="React ${emoji}" onclick="toggleMessageReaction('${scope}', '${esc(m.id)}', '${emoji}')">${emoji}</button>`;
-  }).join("");
 
   const delBtn = mine ? `<button class="danger" style="padding:4px 9px;font-size:12px;margin:0" onclick="deleteDirectMessage('${esc(m.id)}')"><span class="btn-content"><span class="ico ico-sm" data-icon="trash"></span><span>Delete</span></span></button>` : "";
   const replyBtn = `<button type="button" class="secondary" style="padding:4px 9px;font-size:12px;margin:0" onclick="startReplyToMessage('${scope}', '${esc(m.id)}')"><span class="btn-content"><span class="ico ico-sm" data-icon="reply"></span><span>Reply</span></span></button>`;
@@ -7044,10 +7138,6 @@ function renderChatMessageCard(m, scope) {
       ${quoteHtml}
       ${parsed.body ? `<div style="white-space:pre-line">${esc(parsed.body)}</div>` : ""}
       ${media}
-      <div class="msg-reactions-row">
-        ${pillsHtml}
-        <span class="inline" style="gap:3px;opacity:0.85">${quickPickerHtml}</span>
-      </div>
     </div>
   `;
 }
@@ -7759,6 +7849,7 @@ function renderExercises() {
       <button type="button" onclick="closeMoreSheet();page('meal')"><span class="ico ico-sm" data-icon="meal"></span>Meals</button>
       <button type="button" onclick="closeMoreSheet();page('exercises')"><span class="ico ico-sm" data-icon="dumbbell"></span>Train guides</button>
       <button type="button" onclick="closeMoreSheet();page('advice')"><span class="ico ico-sm" data-icon="meal"></span>Food</button>
+      <button type="button" onclick="closeMoreSheet();page('guide')"><span class="ico ico-sm" data-icon="stats"></span>How it works</button>
       <button type="button" onclick="closeMoreSheet();page('premium')"><span class="ico ico-sm" data-icon="award"></span>Premium</button>
       <button type="button" onclick="closeMoreSheet();page('courses')"><span class="ico ico-sm" data-icon="dumbbell"></span>Library</button>
       <button type="button" onclick="closeMoreSheet();page('profile')"><span class="ico ico-sm" data-icon="profile"></span>Profile</button>
