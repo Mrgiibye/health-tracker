@@ -3480,16 +3480,26 @@ const DEFAULT_MEAL_PRESETS = [
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 
+/* Local calendar day (user timezone) — never use UTC for daily reset */
+function formatLocalDateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + day;
+}
+
 function dateOffsetKey(offsetDays = 0) {
   const d = new Date();
+  // Noon local avoids DST midnight edge cases when shifting days
+  d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().slice(0, 10);
+  return formatLocalDateKey(d);
 }
 
 function shortWeekdayLabel(dateKey) {
   const dt = parseDateKey(dateKey);
   if (!dt) return dateKey;
-  return dt.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }).toUpperCase();
+  return dt.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
 }
 
 const today = () => dateOffsetKey(0);
@@ -3497,7 +3507,9 @@ const today = () => dateOffsetKey(0);
 function parseDateKey(dateStr) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ""))) return null;
   const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d));
+  // Local noon so weekday / diff math matches the user's calendar day
+  const dt = new Date(y, m - 1, d, 12, 0, 0, 0);
+  return Number.isNaN(dt.getTime()) ? null : dt;
 }
 
 function diffDaysBetweenKeys(olderKey, newerKey) {
