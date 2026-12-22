@@ -3097,32 +3097,24 @@ img, video { max-width: 100%; height: auto; }
             <span id="avatarFileName" class="file-name-text">No file chosen</span>
           </div>
 
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Profile Banner (Image, Animated GIF, or Short MP4/WEBM Video)</span></label>
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Profile Banner (Photo or short video · video needs $1 PRO)</span></label>
           <input id="bannerFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onchange="syncFileName('bannerFile', 'bannerFileName')">
           <div class="file-picker">
             <label for="bannerFile" class="file-choose-btn">Choose Banner</label>
             <span id="bannerFileName" class="file-name-text">No file chosen</span>
           </div>
 
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Rank Card Background (Upload Photo only for Member Ranks)</span></label>
+          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="image"></span><span>Rank Card Background (Photo only · requires $1 PRO)</span></label>
           <input id="rankCardMediaFile" class="file-input-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="syncFileName('rankCardMediaFile', 'rankCardMediaName')">
           <div class="file-picker">
             <label for="rankCardMediaFile" class="file-choose-btn">Choose Rank Photo</label>
             <span id="rankCardMediaName" class="file-name-text">No file chosen</span>
           </div>
 
-          <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px"><span class="ico ico-sm" data-icon="video"></span><span>Web Background Video (Auto-compressed to ultra-low MB for smooth full-screen background)</span></label>
-          <input id="webBgVideoFile" class="file-input-hidden" type="file" accept="video/mp4,video/webm,video/quicktime" onchange="syncFileName('webBgVideoFile', 'webBgVideoName')">
-          <div class="file-picker">
-            <label for="webBgVideoFile" class="file-choose-btn">Choose Web BG Video</label>
-            <span id="webBgVideoName" class="file-name-text">No file chosen</span>
-          </div>
-          <div id="videoCompressStatus" class="muted" style="font-size:12.5px;margin:4px 0 6px"></div>
 
           <div class="inline" style="margin-top:6px">
             <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearProfileBanner()">Remove Profile Banner</button>
             <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearRankCardMedia()">Remove Rank Card Media</button>
-            <button type="button" class="danger" style="padding:7px 12px;font-size:12px" onclick="clearWebBgVideo()">Remove Web BG Video</button>
           </div>
 
           <h3 style="margin:16px 0 6px">Animated Avatar Decoration</h3>
@@ -3233,7 +3225,7 @@ img, video { max-width: 100%; height: auto; }
             <div id="planCard1" class="price-card selected" onclick="selectPlan('$1/month', 1)">
               <span class="pro-pill">STARTER PRO</span>
               <div class="price-amount">$1 / month</div>
-              <p class="muted">18 3D Exercise Guides with Workout Timers &amp; Food Advice.</p>
+              <p class="muted">Exercise Guides + Food Advice + Rank Card photo background.</p>
             </div>
 
             <div id="planCard2" class="price-card" onclick="selectPlan('$3/month', 3)">
@@ -7555,34 +7547,32 @@ async function saveProfile() {
     const bn = $("bannerFile").files[0];
     if (bn) {
       const isVid = bn.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(bn.name);
-      const bUrl = await uploadFile("avatars", bn, isVid ? "video" : "image");
-      if (bUrl) {
-        data.banner_url = bUrl;
-        data.banner_type = isVid ? "video" : "image";
+      if (isVid && !hasActivePro()) {
+        alert("Banner video requires $1/month PRO. Free accounts can upload photos only.");
+      } else {
+        const bUrl = await uploadFile("avatars", bn, isVid ? "video" : "image");
+        if (bUrl) {
+          data.banner_url = bUrl;
+          data.banner_type = isVid ? "video" : "image";
+        }
       }
     }
 
     const rk = $("rankCardMediaFile").files[0];
     if (rk) {
-      const isImage = rk.type.startsWith("image/") || /\.(jpe?g|png|webp|gif)$/i.test(rk.name);
-      if (!isImage) {
-        alert("Rank Card only accepts photos (JPG/PNG/WEBP/GIF).");
+      if (!hasActivePro()) {
+        alert("Rank card background requires $1/month PRO. Photos only.");
       } else {
-        const rUrl = await uploadFile("avatars", rk, "image");
-        if (rUrl) {
-          data.rank_card_media_url = rUrl;
-          data.rank_card_media_type = "image";
+        const isImage = rk.type.startsWith("image/") || /\.(jpe?g|png|webp|gif)$/i.test(rk.name);
+        if (!isImage) {
+          alert("Rank Card only accepts photos (JPG/PNG/WEBP/GIF).");
+        } else {
+          const rUrl = await uploadFile("avatars", rk, "image");
+          if (rUrl) {
+            data.rank_card_media_url = rUrl;
+            data.rank_card_media_type = "image";
+          }
         }
-      }
-    }
-
-    const wbg = $("webBgVideoFile") ? $("webBgVideoFile").files[0] : null;
-    if (wbg) {
-      const wbgCompressed = await compressVideoToLowMb(wbg, { maxWidth: 640, videoBitsPerSecond: 400000, maxDurationSec: 18 });
-      const wUrl = await uploadFile("avatars", wbgCompressed, "video");
-      if (wUrl) {
-        data.web_bg_video_url = wUrl;
-        applyWebBgVideo(wUrl);
       }
     }
 
@@ -7593,11 +7583,9 @@ async function saveProfile() {
     $("avatarFile").value = "";
     $("bannerFile").value = "";
     $("rankCardMediaFile").value = "";
-    if ($("webBgVideoFile")) $("webBgVideoFile").value = "";
     if ($("avatarFileName")) $("avatarFileName").textContent = "No file chosen";
     if ($("bannerFileName")) $("bannerFileName").textContent = "No file chosen";
     if ($("rankCardMediaName")) $("rankCardMediaName").textContent = "No file chosen";
-    if ($("webBgVideoName")) $("webBgVideoName").textContent = "No file chosen";
     alert("Profile saved!");
   } finally {
     btn.disabled = false;
