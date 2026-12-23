@@ -7937,9 +7937,56 @@ async function createSoloDuelFromSearch() {
   await createSoloDuelToUser(target.user_id, target.name);
 }
 
+function encodeSoloPayload(obj) {
+  try {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+  } catch (_) {
+    return "";
+  }
+}
+
+function decodeSoloPayload(raw) {
+  try {
+    return JSON.parse(decodeURIComponent(escape(atob(String(raw || "")))));
+  } catch (_) {
+    try { return JSON.parse(String(raw || "")); } catch (e2) { return null; }
+  }
+}
+
+function mergeSoloDuelIntoCache(duel) {
+  if (!duel || !duel.id) return;
+  const idx = soloDuelsCache.findIndex(d => d.id === duel.id);
+  if (idx >= 0) {
+    const prev = soloDuelsCache[idx];
+    // Prefer newer status rank: disputed > active > pending > cancelled
+    const rank = { disputed: 4, active: 3, pending: 2, completed: 2, cancelled: 1 };
+    const keepNewer = (rank[duel.status] || 0) >= (rank[prev.status] || 0);
+    soloDuelsCache[idx] = keepNewer ? { ...prev, ...duel, checkins: duel.checkins && duel.checkins.length ? duel.checkins : (prev.checkins || []) } : prev;
+  } else {
+    soloDuelsCache.unshift(duel);
+  }
+  saveSoloLocal();
+}
+
+async function broadcastSoloEvent(eventType, details) {
+  try {
+    await db.from("admin_notifications").insert({
+      user_id: user.id,
+      user_email: user.email,
+      user_name: (data && data.name) || user.email || "Member",
+      event_type: eventType,
+      details
+    });
+  } catch (e) {
+    console.warn("solo broadcast", e);
+  }
+}
+
 async function createSoloDuelToUser(opponentId, opponentName) {
   if (!user || !opponentId) return;
   if (opponentId === user.id) { alert("You cannot solo yourself."); return; }
+
+  await ingestSoloFromNotifications();
 
   const existing = soloDuelsCache.find(d =>
     d.status !== "cancelled" && d.status !== "completed" &&
@@ -7960,7 +8007,6 @@ async function createSoloDuelToUser(opponentId, opponentName) {
     dispute_note: ""
   };
 
-  // Try Supabase table solo_duels (optional)
   try {
     const { error } = await db.from("solo_duels").insert({
       id: duel.id,
@@ -7975,45 +8021,102 @@ async function createSoloDuelToUser(opponentId, opponentName) {
     if (error) console.warn("solo_duels insert", error.message);
   } catch (e) { console.warn("solo_duels", e); }
 
-  soloDuelsCache.unshift(duel);
-  saveSoloLocal();
+  mergeSoloDuelIntoCache(duel);
 
-  try {
-    await db.from("admin_notifications").insert({
-      user_id: user.id,
-      user_email: user.email,
-      user_name: duel.creator_name,
-      event_type: "Solo Challenge",
-      details: `solo_for:${opponentId}|${duel.creator_name} challenged you to a Solo Duel`
-    });
-  } catch (_) {}
+  // Deliver invite to opponent via shared notifications bus (works without solo_duels table)
+  const payload = encodeSoloPayload(duel);
+  await broadcastSoloEvent(
+    "Solo Challenge",
+    `SOLO_INVITE|${opponentId}|${payload}`
+  );
 
   pushAppNotification({
     id: "solo_c_" + duel.id,
     kind: "friend",
     title: "Solo challenge sent",
-    body: `Waiting for ${opponentName}`,
+    body: `Waiting for ${opponentName} — they should open Solo Duels and Refresh`,
     targetPage: "solo",
     createdAt: new Date().toISOString()
   });
 
   await refreshSoloDuels();
-  alert("Solo challenge sent.");
+  alert("Solo challenge sent. Opponent must open Solo Duels (or Refresh) to Accept.");
+}
+
+async function ingestSoloFromNotifications() {
+  if (!user) return;
+  try {
+    const { data: rows, error } = await db
+      .from("admin_notifications")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(80);
+    if (error || !rows) return;
+
+    rows.forEach(row => {
+      const details = String(row.details || "");
+      if (details.startsWith("SOLO_INVITE|")) {
+        const parts = details.split("|");
+        const targetId = parts[1];
+        const payload = parts.slice(2).join("|");
+        if (targetId === user.id) {
+          const duel = decodeSoloPayload(payload);
+          if (duel && duel.opponent_id === user.id) {
+            mergeSoloDuelIntoCache(duel);
+            pushAppNotification({
+              id: "solo_in_" + duel.id,
+              kind: "friend",
+              title: "Solo challenge received",
+              body: `${duel.creator_name || "Someone"} challenged you — Accept in Solo Duels`,
+              targetPage: "solo",
+              createdAt: row.created_at || new Date().toISOString()
+            });
+          }
+        }
+      } else if (details.startsWith("SOLO_UPDATE|")) {
+        const parts = details.split("|");
+        const audienceId = parts[1];
+        const payload = parts.slice(2).join("|");
+        if (audienceId === user.id || audienceId === "all") {
+          const duel = decodeSoloPayload(payload);
+          if (duel && (duel.creator_id === user.id || duel.opponent_id === user.id)) {
+            mergeSoloDuelIntoCache(duel);
+          }
+        }
+      } else if (details.startsWith("solo_for:")) {
+        // legacy format: solo_for:opponentId|message
+        const rest = details.slice("solo_for:".length);
+        const bar = rest.indexOf("|");
+        const targetId = bar >= 0 ? rest.slice(0, bar) : rest;
+        if (targetId === user.id) {
+          pushAppNotification({
+            id: "solo_legacy_" + (row.id || row.created_at),
+            kind: "friend",
+            title: "Solo challenge",
+            body: bar >= 0 ? rest.slice(bar + 1) : "You were challenged — ask them to resend with the new update",
+            targetPage: "solo",
+            createdAt: row.created_at || new Date().toISOString()
+          });
+        }
+      }
+    });
+  } catch (e) {
+    console.warn("ingestSoloFromNotifications", e);
+  }
 }
 
 async function pullSoloFromServer() {
   if (!user) return;
+  await ingestSoloFromNotifications();
   try {
     const { data: rows, error } = await db.from("solo_duels")
       .select("*")
       .or(`creator_id.eq.${user.id},opponent_id.eq.${user.id}`)
       .order("created_at", { ascending: false })
       .limit(40);
-    if (error) return;
-    if (!rows || !rows.length) return;
-    const map = new Map(soloDuelsCache.map(d => [d.id, d]));
+    if (error || !rows || !rows.length) return;
     rows.forEach(r => {
-      map.set(r.id, {
+      mergeSoloDuelIntoCache({
         id: r.id,
         creator_id: r.creator_id,
         creator_name: r.creator_name || "Member",
@@ -8025,16 +8128,11 @@ async function pullSoloFromServer() {
         dispute_note: r.dispute_note || ""
       });
     });
-    soloDuelsCache = Array.from(map.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    saveSoloLocal();
   } catch (_) {}
 }
 
 async function persistSoloDuel(duel) {
-  const idx = soloDuelsCache.findIndex(d => d.id === duel.id);
-  if (idx >= 0) soloDuelsCache[idx] = duel;
-  else soloDuelsCache.unshift(duel);
-  saveSoloLocal();
+  mergeSoloDuelIntoCache(duel);
   try {
     await db.from("solo_duels").upsert({
       id: duel.id,
@@ -8072,7 +8170,15 @@ async function respondSoloDuel(duelId, accept) {
     duel.status = "cancelled";
   }
   await persistSoloDuel(duel);
+
+  // Tell the challenger so their Solo list updates
+  await broadcastSoloEvent(
+    "Solo Update",
+    `SOLO_UPDATE|${duel.creator_id}|${encodeSoloPayload(duel)}`
+  );
+
   await refreshSoloDuels();
+  alert(accept ? "Duel accepted — STAY HARD." : "Duel declined.");
 }
 
 function findCheckin(duel, userId, day) {
@@ -8102,6 +8208,8 @@ async function submitSoloProof(duelId) {
     created_at: new Date().toISOString()
   });
   await persistSoloDuel(duel);
+  const otherId = duel.creator_id === user.id ? duel.opponent_id : duel.creator_id;
+  await broadcastSoloEvent("Solo Update", `SOLO_UPDATE|${otherId}|${encodeSoloPayload(duel)}`);
   await refreshSoloDuels();
   alert("Proof locked for " + day + ". Cannot edit after the day ends.");
 }
@@ -8130,6 +8238,9 @@ async function disputeSoloDuel(duelId) {
       details: `duel:${duel.id}|${duel.dispute_note}`
     });
   } catch (_) {}
+
+    const otherId = duel.creator_id === user.id ? duel.opponent_id : duel.creator_id;
+  await broadcastSoloEvent("Solo Update", `SOLO_UPDATE|${otherId}|${encodeSoloPayload(duel)}`);
 
   pushAppNotification({
     id: "solo_d_" + duel.id,
