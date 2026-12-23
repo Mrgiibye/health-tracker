@@ -2566,56 +2566,6 @@ img, video { max-width: 100%; height: auto; }
   to { width: 100%; }
 }
 
-
-/* ===== STREAK SHIELD RECOVERY MODAL ===== */
-.streak-shield-backdrop {
-  position: fixed; inset: 0; z-index: 99990;
-  background: rgba(0, 0, 0, 0.84);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  display: flex; align-items: center; justify-content: center;
-  padding: 18px;
-  animation: fadeIn 0.25s var(--ease-smooth) both;
-}
-.streak-shield-backdrop.hidden { display: none !important; }
-.streak-shield-card {
-  width: min(460px, 100%);
-  background: linear-gradient(165deg, rgba(24, 24, 34, 0.98), rgba(10, 10, 14, 0.99));
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  border-radius: 22px;
-  padding: 24px 22px;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9), 0 0 40px rgba(56, 189, 248, 0.14);
-  text-align: center;
-}
-.shield-hero-icon {
-  width: 84px; height: 84px; margin: 0 auto 14px;
-  border-radius: 24px;
-  background: radial-gradient(circle at 35% 25%, rgba(56, 189, 248, 0.26), rgba(15, 23, 42, 0.92));
-  border: 1px solid rgba(125, 211, 252, 0.5);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 32px rgba(56, 189, 248, 0.22);
-}
-.shield-hero-icon svg { width: 52px; height: 52px; }
-.shield-stats-strip {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
-  margin: 16px 0;
-}
-.shield-stat-box {
-  padding: 12px; border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--line);
-}
-.shield-stat-box b { display: block; font-size: 20px; font-weight: 900; }
-.shield-stat-box span { font-size: 11.5px; color: var(--muted); }
-.shield-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 10px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 800;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(125, 211, 252, 0.45);
-  color: #bae6fd;
-}
-
 /* ===== LOW-MB WEB BACKGROUND VIDEO & COMPRESSION ===== */
 .web-bg-video-layer {
   position: fixed;
@@ -2640,6 +2590,22 @@ img, video { max-width: 100%; height: auto; }
 .ambient-bg.has-web-video {
   opacity: 0.35;
 }
+
+
+/* ==================== CHECK-IN SHARE CARD ==================== */
+.checkin-share-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.checkin-share-card{border:1px solid var(--border);border-radius:16px;padding:16px;background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(0,0,0,.22));margin-top:12px}
+.checkin-share-head{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.checkin-share-user{display:flex;align-items:center;gap:12px}
+.checkin-share-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+.checkin-share-avatar img{width:100%;height:100%;object-fit:cover}
+.checkin-ban-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.checkin-ban-badge.banned{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.checkin-ban-badge.active{background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.checkin-share-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
+.checkin-share-stat{padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.checkin-share-stat .k{font-size:11px;opacity:.72}
+.checkin-share-stat .v{font-size:16px;font-weight:700;margin-top:2px}
 
 </style>
 </head>
@@ -2963,7 +2929,23 @@ img, video { max-width: 100%; height: auto; }
             </div>
           </div>
         </div>
-      </section>
+      
+      <div class="panel" id="checkinSharePanel" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <h3 style="margin:0">Check-in Share</h3>
+            <p class="muted" style="margin:4px 0 0;font-size:13px">Chia sẻ thẻ check-in hôm nay kèm ảnh avatar và trạng thái Banned / Active.</p>
+          </div>
+          <div class="checkin-share-bar" style="margin-top:0">
+            <button class="btn" type="button" onclick="renderCheckinShareCard()">Làm mới thẻ</button>
+            <button class="btn" type="button" onclick="copyCheckinShareText()">Copy nội dung</button>
+            <button class="btn primary" type="button" onclick="downloadCheckinShareImage()">Tải ảnh Check-in (PNG)</button>
+          </div>
+        </div>
+        <div id="checkinShareCard" class="checkin-share-card"></div>
+      </div>
+
+</section>
 
 
       <section id="stats" class="page hidden">
@@ -3269,20 +3251,19 @@ img, video { max-width: 100%; height: auto; }
               <span class="pro-pill">PRO</span>
             </div>
             <h2>Enhance your training experience</h2>
-            <p class="muted" style="margin-top:6px">Protect your streak with a Shield, unlock 3D workout timers, and publish Digital Products.</p>
           </div>
 
           <div class="price-grid">
             <div id="planCard1" class="price-card selected" onclick="selectPlan('$1/month', 1)">
               <span class="pro-pill">STARTER PRO</span>
               <div class="price-amount">$1 / month</div>
-              <p class="muted">18 3D Exercise Guides + Live Timers, Food Advice, Rank Card photo background &amp; 1 Streak Shield/month.</p>
+              <p class="muted">Unlock exercise guides with workout timers, food advice, and Rank Card photo backgrounds.</p>
             </div>
 
             <div id="planCard2" class="price-card" onclick="selectPlan('$3/month', 3)">
               <span class="pro-pill">CREATOR &amp; DIGITAL PRODUCT PRO</span>
               <div class="price-amount">$3 / month</div>
-              <p class="muted">Everything in Starter PRO, publish Digital Products, files &amp; preview videos, plus 3 Streak Shields/month.</p>
+              <p class="muted">Everything in Starter PRO, plus the ability to publish digital products, guides, templates, and preview videos.</p>
             </div>
           </div>
 
@@ -3294,17 +3275,6 @@ img, video { max-width: 100%; height: auto; }
 
           <div id="mySubStatus" class="sub-status-box">
             <b>Subscription Status:</b> <span class="muted">Not registered yet.</span>
-          </div>
-
-          <div id="shieldStatusBox" class="sub-status-box">
-            <div class="verdict-head">
-              <div class="inline" style="gap:8px">
-                <span class="shield-pill">🛡️ Streak Shields: <b id="shieldCountLabel" style="margin-left:2px">0</b></span>
-                <span id="lostStreakBadge" class="muted" style="font-size:12.5px"></span>
-              </div>
-              <button type="button" class="secondary" style="padding:6px 11px;font-size:12px;margin:0" onclick="openStreakShieldModal(true)">Preview Shield</button>
-            </div>
-            <p class="muted" style="font-size:12.5px;margin-top:6px">If your streak breaks, returning to the app shows the Shield recovery prompt so you can restore your streak.</p>
           </div>
 
           <div id="unlockedProBox" class="sub-status-box hidden">
@@ -3327,31 +3297,25 @@ img, video { max-width: 100%; height: auto; }
             </div>
 
             <div class="pro-row">
-              <span>Daily habits (max +10 XP/day · 200 XP/Rank), achievements, friend chat &amp; custom profile</span>
+              <span>Daily habits, XP &amp; ranks, achievements, friend chat, and basic profile</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>Browse &amp; view published Digital Products ($3 creators)</span>
+              <span>Browse digital products in the Library</span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>Streak Shield recovery when a streak breaks (1/mo on $1 · 3/mo on $3)</span>
+              <span>$1/month: Rank Card photo background, 18 exercise guides with timers, and food advice</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
 
             <div class="pro-row">
-              <span>18 3D Exercise Guides with Live Workout Timers, Food Advice &amp; Rank Card photo</span>
-              <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
-              <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
-            </div>
-
-            <div class="pro-row">
-              <span>Upload &amp; publish Digital Products, files &amp; videos ($3/mo Tier)</span>
+              <span>$3/month: Everything in $1/month, plus publish digital products, files, and videos</span>
               <span class="pro-mark dash"><span class="ico ico-sm" data-icon="minus"></span></span>
               <span class="pro-mark"><span class="ico ico-sm" data-icon="check"></span></span>
             </div>
@@ -4365,10 +4329,7 @@ let data = {
   card_theme: "obsidian",
   theme: "obsidian",
   custom_bg_color: "#080808",
-  custom_accent_color: "#f4f4f4",
-  streak_shields: 0,
-  lost_streak_backup: 0,
-  shield_prompt_dismissed_date: ""
+  custom_accent_color: "#f4f4f4"
 };
 
 const quotes = [
@@ -5129,6 +5090,21 @@ async function submitUserReport() {
 }
 
 /* ==================== OWNER <-> PREMIUM DIRECT LINE ==================== */
+const LOCAL_OWNER_PREMIUM_MSGS_KEY = "mg_owner_premium_msgs_v1";
+let ownerPremiumMessages = [];
+function loadOwnerPremiumMessages() {
+  try {
+    const raw = localStorage.getItem(LOCAL_OWNER_PREMIUM_MSGS_KEY);
+    ownerPremiumMessages = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(ownerPremiumMessages)) ownerPremiumMessages = [];
+  } catch (_) {
+    ownerPremiumMessages = [];
+  }
+}
+function saveOwnerPremiumMessages() {
+  try { localStorage.setItem(LOCAL_OWNER_PREMIUM_MSGS_KEY, JSON.stringify(ownerPremiumMessages.slice(-100))); } catch (_) {}
+}
+
 function renderOwnerPremiumMessages() {
   const box = $("ownerPremiumMessagesList");
   if (!box) return;
@@ -5189,6 +5165,7 @@ async function sendOwnerPremiumLinkMessage() {
 
   $("ownerPremiumSubject").value = "";
   $("ownerPremiumMessage").value = "";
+  loadOwnerPremiumMessages();
   renderOwnerPremiumMessages();
   alert(channel === "offer"
     ? "Special offer sent to Premium & logged for Owner!"
@@ -5919,7 +5896,7 @@ async function openMemberProfile(targetUserId) {
           </div>
           <div class="stat-card" style="margin:0;padding:14px">
             <div class="label">Rank Level</div>
-            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/1,000)</div>
+            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/${XP_PER_RANK})</div>
           </div>
         </div>
 
@@ -6107,13 +6084,6 @@ async function boot() {
   if (!validPages.includes(lastPage)) lastPage = "home";
   if (PRO_PAGES.includes(lastPage) && !hasActivePro()) lastPage = "home";
   page(lastPage);
-  const currentStreakNow = computeStreak(data.done);
-  const bestHistNow = computeHistoricalBestStreak(data.done);
-  if (currentStreakNow === 0 && bestHistNow >= 2 && !(Number(data.lost_streak_backup) > 0)) {
-    data.lost_streak_backup = bestHistNow;
-    await save();
-  }
-  checkAndShowStreakShieldOnReturn();
 }
 
 function save() {
@@ -6121,123 +6091,6 @@ function save() {
   const evalNow = evaluateAchievements(data);
   if (evalNow.godUnlocked) data.god_unlocked_permanent = true;
   return db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-}
-
-
-/* ==================== STREAK SHIELD RECOVERY ==================== */
-function computeHistoricalBestStreak(doneMap = data.done) {
-  if (!doneMap || typeof doneMap !== "object") return 0;
-  const keys = Object.keys(doneMap)
-    .filter(k => parseDateKey(k) && Array.isArray(doneMap[k]) && doneMap[k].length > 0)
-    .sort();
-  if (!keys.length) return 0;
-  let best = 1, run = 1;
-  for (let i = 1; i < keys.length; i++) {
-    if (diffDaysBetweenKeys(keys[i - 1], keys[i]) === 1) {
-      run++;
-      if (run > best) best = run;
-    } else {
-      run = 1;
-    }
-  }
-  return best;
-}
-
-function getLostStreakAmount() {
-  const current = computeStreak(data.done);
-  if (current > 0) return 0;
-  const backup = Number(data.lost_streak_backup) || 0;
-  if (backup > 0) return backup;
-  const hist = computeHistoricalBestStreak(data.done);
-  return hist >= 2 ? hist : 0;
-}
-
-function renderShieldStatusUI() {
-  const shields = Math.max(0, Number(data.streak_shields) || 0);
-  const lost = getLostStreakAmount();
-  if ($("shieldCountLabel")) $("shieldCountLabel").textContent = String(shields);
-  if ($("lostStreakBadge")) {
-    $("lostStreakBadge").textContent = lost > 0 ? `• Lost ${lost}d streak (ready to restore)` : "• Streak intact";
-  }
-}
-
-function checkAndShowStreakShieldOnReturn() {
-  renderShieldStatusUI();
-  const lost = getLostStreakAmount();
-  if (lost < 2) return;
-  const todayKey = today();
-  if (data.shield_prompt_dismissed_date === todayKey) return;
-  openStreakShieldModal(false);
-}
-
-function openStreakShieldModal(isPreview = false) {
-  const modal = $("streakShieldModal");
-  if (!modal) return;
-  const shields = Math.max(0, Number(data.streak_shields) || 0);
-  const lost = getLostStreakAmount() || 7;
-  if ($("shieldModalTitle")) {
-    $("shieldModalTitle").textContent = isPreview ? "Streak Shield Preview" : "You lost your streak!";
-  }
-  if ($("shieldModalDesc")) {
-    $("shieldModalDesc").textContent = shields > 0
-      ? "Activate a Shield now to bridge the missed day and keep your streak alive."
-      : "No Shield in inventory yet. Subscribe to PRO to receive Streak Shields and restore your streak.";
-  }
-  if ($("shieldLostStreakVal")) $("shieldLostStreakVal").textContent = `${lost}d`;
-  if ($("shieldAvailableVal")) $("shieldAvailableVal").textContent = String(shields);
-
-  const btn = $("restoreStreakShieldBtn");
-  if (btn) {
-    btn.disabled = shields <= 0;
-    btn.textContent = shields > 0 ? "🛡️ Restore Streak with Shield" : "🛡️ No Shield Available";
-  }
-  modal.classList.remove("hidden");
-}
-
-function dismissStreakShieldModal() {
-  const modal = $("streakShieldModal");
-  if (modal) modal.classList.add("hidden");
-  data.shield_prompt_dismissed_date = today();
-  if (user) save();
-}
-
-function goToPremiumForShield() {
-  const modal = $("streakShieldModal");
-  if (modal) modal.classList.add("hidden");
-  page("premium");
-}
-
-async function restoreStreakWithShield() {
-  if (!user) return;
-  const shields = Math.max(0, Number(data.streak_shields) || 0);
-  if (shields <= 0) {
-    alert("You don't have any Streak Shields left. Upgrade on the Premium tab.");
-    return;
-  }
-  const lost = getLostStreakAmount();
-  if (lost <= 0) {
-    alert("Your streak is already active.");
-    dismissStreakShieldModal();
-    return;
-  }
-
-  // Bridge yesterday so the streak chain is continuous again
-  const yesterdayKey = dateOffsetKey(-1);
-  if (!Array.isArray(data.done[yesterdayKey]) || !data.done[yesterdayKey].length) {
-    data.done[yesterdayKey] = [0];
-  }
-  data.streak_shields = shields - 1;
-  data.lost_streak_backup = 0;
-  data.shield_prompt_dismissed_date = "";
-
-  const modal = $("streakShieldModal");
-  if (modal) modal.classList.add("hidden");
-
-  renderAll();
-  renderShieldStatusUI();
-  await save();
-  await loadLeaderboard();
-  alert(`Streak restored using 1 Shield! (${data.streak_shields} shield(s) left)`);
 }
 
 /* ==================== SUBSCRIPTION & PRO PLANS ==================== */
@@ -6306,12 +6159,8 @@ async function subscribePro() {
       details: `Selected ${selectedPlan.label} ($${selectedPlan.amount}/mo)`
     });
 
-    const grantedShields = selectedPlan.amount >= 3 ? 3 : 1;
-    data.streak_shields = Math.max(Number(data.streak_shields) || 0, grantedShields);
-    await save();
     renderSubscriptionUI();
-    renderShieldStatusUI();
-    alert(`Registered for MR.GIIBYE PRO (${selectedPlan.label})! Unlocked PRO features + ${grantedShields} Streak Shield(s).`);
+    alert(`Registered for MR.GIIBYE PRO (${selectedPlan.label})! PRO features are now unlocked.`);
   } finally {
     btn.disabled = false;
   }
@@ -7612,6 +7461,7 @@ async function uploadFile(bucket, file, kind) {
 
 /* ==================== RENDER HOME, HABITS, EXERCISES & LEADERBOARD ==================== */
 function renderAll() {
+  try { renderCheckinShareCard(); } catch (_) {}
   const name = data.name || user.email.split("@")[0];
   $("homeName").textContent = name;
 
@@ -7987,51 +7837,224 @@ function renderExercises() {
 
   setTimeout(closeIntro, 4200);
 })();
-</script>
 
-<div id="streakShieldModal" class="streak-shield-backdrop hidden" onclick="if(event.target===this)dismissStreakShieldModal()">
-  <div class="streak-shield-card" role="dialog" aria-modal="true" aria-labelledby="shieldModalTitle">
-    <div class="shield-hero-icon" aria-hidden="true">
-      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="shieldGrad" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#e0f2fe"/>
-            <stop offset="45%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#1d4ed8"/>
-          </linearGradient>
-        </defs>
-        <path d="M32 6L52 14.5V30.5C52 44.8 43.4 54.4 32 58C20.6 54.4 12 44.8 12 30.5V14.5L32 6Z" fill="rgba(56,189,248,0.18)" stroke="url(#shieldGrad)" stroke-width="3.2" stroke-linejoin="round"/>
-        <path d="M32 18L39.5 29.5C41.2 32.1 41.8 34.6 41.8 37C41.8 42.5 37.4 46.8 32 46.8C26.6 46.8 22.2 42.5 22.2 37C22.2 34.6 22.8 32.1 24.5 29.5L32 18Z" fill="url(#shieldGrad)"/>
-      </svg>
-    </div>
-    <span class="shield-pill">STREAK SHIELD DETECTED</span>
-    <h3 id="shieldModalTitle" style="font-size:22px;font-weight:900;margin-top:10px">You lost your streak!</h3>
-    <p id="shieldModalDesc" class="muted" style="font-size:13.5px;margin-top:6px">
-      Use your Shield to restore your streak and keep your momentum alive.
-    </p>
-    <div class="shield-stats-strip">
-      <div class="shield-stat-box">
-        <b id="shieldLostStreakVal">0d</b>
-        <span>Streak to Restore</span>
+/* ==================== CHECK-IN SHARE (AVATAR + BANNED STATUS) ==================== */
+function getUserBanStatus(targetData) {
+  const d = targetData || data || {};
+  const isBanned = Boolean(
+    d.banned === true ||
+    d.is_banned === true ||
+    d.ban_status === "banned" ||
+    (typeof d.ban_reason === "string" && d.ban_reason.trim().length > 0)
+  );
+  const reason = (d.ban_reason || d.banned_reason || "").toString().trim();
+  return { isBanned, reason };
+}
+
+function getUserAvatarUrl(targetData, targetUser) {
+  const d = targetData || data || {};
+  const candidate = d.avatar_url || d.avatar || d.photo_url || (targetUser && targetUser.user_metadata && (targetUser.user_metadata.avatar_url || targetUser.user_metadata.picture)) || "";
+  return isSafeMediaUrl(candidate) ? candidate.trim() : "";
+}
+
+function buildCheckinSharePayload() {
+  const name = (data && data.name) || (user && user.email && user.email.split("@")[0]) || "Member";
+  const avatarUrl = getUserAvatarUrl(data, user);
+  const ban = getUserBanStatus(data);
+  const rankInfo = typeof computeRankInfo === "function" ? computeRankInfo(data) : { rankLevel: 1, xp: 0, xpInCurrentRank: 0 };
+  const todayKey = typeof todayStr === "function" ? todayStr() : new Date().toISOString().slice(0, 10);
+  const doneMap = (data && data.done && data.done[todayKey]) || {};
+  const habits = (data && Array.isArray(data.habits)) ? data.habits : [];
+  const doneCount = habits.filter((_, idx) => Boolean(doneMap[idx])).length;
+  const streak = (data && data.streak) || 0;
+  const note = (data && (data.checkin_note || data.custom_status || data.bio)) || "Locked in for today.";
+  return {
+    name,
+    avatarUrl,
+    isBanned: ban.isBanned,
+    banReason: ban.reason || (ban.isBanned ? "Account restricted / banned" : ""),
+    date: todayKey,
+    habitsDone: doneCount,
+    habitsTotal: habits.length,
+    streak,
+    rankLevel: rankInfo.rankLevel,
+    xp: rankInfo.xp,
+    note
+  };
+}
+
+function renderCheckinShareCard() {
+  const box = $("checkinShareCard");
+  if (!box) return;
+  const p = buildCheckinSharePayload();
+  const initials = esc((p.name || "M").slice(0, 2).toUpperCase());
+  const avatarHtml = p.avatarUrl
+    ? `<img src="${esc(p.avatarUrl)}" alt="${esc(p.name)} avatar" onerror="this.style.display='none';this.parentElement.textContent='${initials}';">`
+    : initials;
+  const badgeHtml = p.isBanned
+    ? `<span class="checkin-ban-badge banned">BANNED${p.banReason ? ` · ${esc(p.banReason)}` : ""}</span>`
+    : `<span class="checkin-ban-badge active">ACTIVE · NOT BANNED</span>`;
+
+  box.innerHTML = `
+    <div class="checkin-share-head">
+      <div class="checkin-share-user">
+        <div class="checkin-share-avatar">${avatarHtml}</div>
+        <div>
+          <div style="font-weight:800;font-size:16px">${esc(p.name)}</div>
+          <div class="muted" style="font-size:12px">MR.GIIBYE FITNESS · Check-in ${esc(p.date)}</div>
+        </div>
       </div>
-      <div class="shield-stat-box">
-        <b id="shieldAvailableVal">0</b>
-        <span>Shields Available</span>
-      </div>
+      <div>${badgeHtml}</div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <button id="restoreStreakShieldBtn" type="button" style="width:100%" onclick="restoreStreakWithShield()">
-        🛡️ Restore Streak with Shield
-      </button>
-      <button type="button" class="secondary" style="width:100%" onclick="goToPremiumForShield()">
-        Get PRO / More Shields
-      </button>
-      <button type="button" class="secondary" style="width:100%" onclick="dismissStreakShieldModal()">
-        Continue Without Shield
-      </button>
+    <div style="margin-top:10px;font-size:13px;line-height:1.45">${esc(p.note)}</div>
+    <div class="checkin-share-stats">
+      <div class="checkin-share-stat"><div class="k">Habits Today</div><div class="v">${p.habitsDone}/${p.habitsTotal}</div></div>
+      <div class="checkin-share-stat"><div class="k">Streak</div><div class="v">${p.streak} days</div></div>
+      <div class="checkin-share-stat"><div class="k">Rank</div><div class="v">Rank ${p.rankLevel}</div></div>
+      <div class="checkin-share-stat"><div class="k">Total XP</div><div class="v">${p.xp} XP</div></div>
     </div>
-  </div>
-</div>
+  `;
+}
+
+function buildCheckinShareText() {
+  const p = buildCheckinSharePayload();
+  const statusText = p.isBanned ? `BANNED (${p.banReason})` : "ACTIVE (Not Banned)";
+  return [
+    `MR.GIIBYE FITNESS — Check-in (${p.date})`,
+    `User: ${p.name}`,
+    `Status: ${statusText}`,
+    `Habits: ${p.habitsDone}/${p.habitsTotal} | Streak: ${p.streak}d | Rank ${p.rankLevel} (${p.xp} XP)`,
+    `Note: ${p.note}`
+  ].join("\n");
+}
+
+function copyCheckinShareText() {
+  const txt = buildCheckinShareText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => alert("Đã copy nội dung check-in share!")).catch(() => alert(txt));
+  } else {
+    alert(txt);
+  }
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function downloadCheckinShareImage() {
+  const p = buildCheckinSharePayload();
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 620;
+  const ctx = canvas.getContext("2d");
+
+  const bg = ctx.createLinearGradient(0, 0, 1080, 620);
+  bg.addColorStop(0, "#0f172a");
+  bg.addColorStop(1, "#1e293b");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 620);
+
+  ctx.strokeStyle = p.isBanned ? "rgba(239,68,68,0.65)" : "rgba(34,197,94,0.45)";
+  ctx.lineWidth = 4;
+  drawRoundedRect(ctx, 32, 32, 1016, 556, 28);
+  ctx.stroke();
+
+  const finishDraw = (imgObj) => {
+    // Avatar circle
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(130, 150, 56, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    if (imgObj) {
+      ctx.drawImage(imgObj, 74, 94, 112, 112);
+    } else {
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(74, 94, 112, 112);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 42px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText((p.name || "M").slice(0, 2).toUpperCase(), 130, 150);
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = p.isBanned ? "#ef4444" : "#22c55e";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(130, 150, 56, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Name & date
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 40px sans-serif";
+    ctx.fillText(p.name, 212, 138);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "22px sans-serif";
+    ctx.fillText(`MR.GIIBYE FITNESS · Check-in ${p.date}`, 212, 178);
+
+    // Banned pill
+    const badgeW = p.isBanned ? 340 : 250;
+    const badgeX = 1008 - badgeW;
+    ctx.fillStyle = p.isBanned ? "rgba(239,68,68,0.22)" : "rgba(34,197,94,0.20)";
+    drawRoundedRect(ctx, badgeX, 118, badgeW, 54, 27);
+    ctx.fill();
+    ctx.fillStyle = p.isBanned ? "#fca5a5" : "#86efac";
+    ctx.font = "bold 22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(p.isBanned ? "BANNED" : "ACTIVE · NOT BANNED", badgeX + badgeW / 2, 153);
+
+    // Note
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "26px sans-serif";
+    ctx.fillText(String(p.note || "").slice(0, 95), 74, 275);
+
+    // Stats cards
+    const cards = [
+      ["Habits Today", `${p.habitsDone}/${p.habitsTotal}`],
+      ["Streak", `${p.streak} days`],
+      ["Rank", `Rank ${p.rankLevel}`],
+      ["Total XP", `${p.xp} XP`]
+    ];
+    cards.forEach((c, idx) => {
+      const x = 74 + idx * 238;
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      drawRoundedRect(ctx, x, 350, 218, 165, 20);
+      ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "20px sans-serif";
+      ctx.fillText(c[0], x + 22, 398);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText(c[1], x + 22, 462);
+    });
+
+    const a = document.createElement("a");
+    a.download = `checkin-${p.date}.png`;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  };
+
+  if (p.avatarUrl) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => finishDraw(img);
+    img.onerror = () => finishDraw(null);
+    img.src = p.avatarUrl;
+  } else {
+    finishDraw(null);
+  }
+}
+
+</script>
 
 <div id="muscleWorkoutModal" class="muscle-modal-backdrop hidden" onclick="if(event.target===this)closeMuscleWorkoutModal()">
   <div class="muscle-modal" role="dialog" aria-modal="true">
