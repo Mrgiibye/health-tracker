@@ -381,6 +381,63 @@ body {
   flex: 1;
 }
 
+
+/* Solo Duels */
+.solo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.solo-badge.cheater { background: rgba(250,204,21,0.15); border-color: rgba(250,204,21,0.7); color: #fde047; }
+.solo-badge.reaper { background: rgba(249,115,22,0.15); border-color: rgba(249,115,22,0.65); color: #fdba74; }
+.solo-badge.broke { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.65); color: #fca5a5; }
+.solo-badge.locked { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.55); color: #7dd3fc; }
+.solo-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: rgba(14,14,16,0.9);
+  margin-top: 10px;
+}
+.solo-card.disputed { border-color: rgba(250,204,21,0.55); box-shadow: 0 0 20px rgba(250,204,21,0.12); }
+.solo-card.active { border-color: rgba(52,211,153,0.4); }
+.solo-status {
+  display: inline-flex;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--line);
+}
+.solo-status.pending { color: #fde047; }
+.solo-status.active { color: #6ee7b7; }
+.solo-status.disputed { color: #fbbf24; }
+.solo-status.completed { color: #93c5fd; }
+.solo-status.cancelled { color: #a3a3a3; }
+.solo-proof-grid { display: grid; gap: 8px; margin-top: 8px; }
+.solo-proof-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+  font-size: 13px;
+}
+.btn-solo {
+  padding: 6px 11px !important;
+  font-size: 12px !important;
+  margin: 0 !important;
+  background: linear-gradient(135deg, rgba(249,115,22,0.25), rgba(239,68,68,0.2)) !important;
+  border: 1px solid rgba(249,115,22,0.55) !important;
+  color: #ffedd5 !important;
+}
+
 /* Notification Bell & Dropdown */
 .header-right {
   display: flex;
@@ -2680,6 +2737,7 @@ img, video { max-width: 100%; height: auto; }
       <button data-nav="stats" onclick="page('stats')"><span class="nav-left"><span class="ico" data-icon="stats"></span><span>Stats &amp; Habits</span></span></button>
       <button data-nav="meal" onclick="page('meal')"><span class="nav-left"><span class="ico" data-icon="meal"></span><span>Meal Journal</span></span></button>
       <button data-nav="ranks" onclick="page('ranks')"><span class="nav-left"><span class="ico" data-icon="trophy"></span><span>Member Ranks</span></span></button>
+      <button data-nav="solo" onclick="page('solo')"><span class="nav-left"><span class="ico" data-icon="trophy"></span><span>Solo Duels</span></span><span class="free-pill">1v1</span></button>
 
       <div class="side-group-label">Social</div>
       <button data-nav="friendchat" onclick="page('friendchat')"><span class="nav-left"><span class="ico" data-icon="users"></span><span>Friend Chat</span></span><span class="free-pill">LIVE</span></button>
@@ -3068,6 +3126,64 @@ img, video { max-width: 100%; height: auto; }
           <h3 style="margin-bottom:8px">Mindset</h3>
           <p style="font-size:15px;font-weight:700;letter-spacing:0.3px">STAY HARD. Brick by brick. No day off on the basics.</p>
           <p class="muted" style="margin-top:8px;font-size:13px">This guide does not change your data — it only explains the system.</p>
+        </div>
+      </section>
+
+
+      <section id="solo" class="page hidden">
+        <div class="page-title">
+          <span class="page-title-icon"><span class="ico" data-icon="trophy"></span></span>
+          <h1>Solo Duels</h1>
+          <span class="free-pill">1v1</span>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Challenge someone</h3>
+          <div class="inline">
+            <input id="soloOpponentQuery" placeholder="Type display name or email...">
+            <button type="button" onclick="createSoloDuelFromSearch()"><span class="btn-content"><span>Send Solo</span></span></button>
+          </div>
+          <p class="muted" style="font-size:12.5px;margin-top:8px">Rules: one proof check-in per person per day. Past days lock at midnight (your local time). No self-duels. Dispute if you suspect fake proof.</p>
+        </div>
+
+        <div class="panel">
+          <div class="inline" style="justify-content:space-between">
+            <h3>Your duels</h3>
+            <button type="button" class="secondary" style="padding:6px 10px;font-size:12px;margin:0" onclick="refreshSoloDuels()">Refresh</button>
+          </div>
+          <div id="soloDuelList"><p class="muted">No duels yet.</p></div>
+        </div>
+
+        <div id="soloAdminPanel" class="panel hidden">
+          <h3 style="margin-bottom:8px">Admin · Assign badges (MR.GIIBYE)</h3>
+          <p class="muted" style="font-size:12.5px;margin-bottom:8px">Search a member, then set LOCKED / REAPER / BROKE / CHEATER. Saved into their profile data.</p>
+          <div class="inline">
+            <input id="adminBadgeQuery" placeholder="Member name or email...">
+            <button type="button" class="secondary" onclick="adminFindBadgeTarget()">Find</button>
+          </div>
+          <div id="adminBadgeTargetBox" class="muted" style="margin-top:8px;font-size:13px">No member selected.</div>
+          <div class="inline" style="margin-top:10px;flex-wrap:wrap;gap:6px">
+            <button type="button" style="padding:7px 10px;font-size:12px;margin:0" onclick="adminToggleSoloFlag('locked')">Toggle LOCKED</button>
+            <button type="button" style="padding:7px 10px;font-size:12px;margin:0" onclick="adminToggleSoloFlag('reaper')">Toggle REAPER</button>
+            <button type="button" style="padding:7px 10px;font-size:12px;margin:0" onclick="adminToggleSoloFlag('broke')">Toggle BROKE</button>
+            <button type="button" class="danger" style="padding:7px 10px;font-size:12px;margin:0" onclick="adminToggleSoloFlag('cheater')">Toggle CHEATER</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Badge meanings</h3>
+          <div class="inline" style="flex-wrap:wrap;gap:8px">
+            <span class="solo-badge locked">LOCKED</span>
+            <span class="solo-badge reaper">REAPER</span>
+            <span class="solo-badge broke">BROKE</span>
+            <span class="solo-badge cheater">CHEATER</span>
+          </div>
+          <ul class="advice-note-list" style="margin-top:10px">
+            <li><b>LOCKED</b> — account restricted from new paid/giveaway duels.</li>
+            <li><b>REAPER</b> — strong duel record (community prestige).</li>
+            <li><b>BROKE</b> — lost a disputed duel after review.</li>
+            <li><b>CHEATER</b> — fake proof / multi-account abuse. Auto-lose + priority removed.</li>
+          </ul>
         </div>
       </section>
 
@@ -4717,8 +4833,17 @@ function isThreeDollarPro() {
 
 function isAdminIdentity(email, displayName) {
   const e = String(email || "").trim().toLowerCase();
-  const n = String(displayName || "").trim().toLowerCase();
-  return e === OWNER_NOTIFY_EMAIL.toLowerCase() || n === ADMIN_HANDLE.toLowerCase() || n === "mr.giibye";
+  const n = String(displayName || "").trim().toLowerCase().replace(/\./g, " ").replace(/\s+/g, " ").trim();
+  const handle = ADMIN_HANDLE.toLowerCase().replace(/\./g, " ").replace(/\s+/g, " ").trim();
+  return e === OWNER_NOTIFY_EMAIL.toLowerCase()
+    || n === handle
+    || n === "mr giibye"
+    || n === "mrgiibye"
+    || n === "mr.giibye";
+}
+
+function isCurrentUserAdmin() {
+  return !!(user && isAdminIdentity(user.email, data && data.name));
 }
 
 /* ==================== NOTIFICATION BELL SYSTEM ==================== */
@@ -5914,6 +6039,7 @@ function page(id) {
     loadLeaderboard();
   }
   if (id === "friendchat") { refreshFriendsAndChat(); renderBlockedUsersList(); }
+  if (id === "solo") refreshSoloDuels();
   if (id === "meal") {
     renderMealPresets();
     renderMeals();
@@ -6032,7 +6158,7 @@ async function boot() {
 
   let lastPage = "home";
   try { lastPage = sessionStorage.getItem("mg_last_page") || "home"; } catch (_) {}
-  const validPages = ["home", "stats", "meal", "ranks", "friendchat", "guide", "profile", "premium", "courses", "exercises", "advice"];
+  const validPages = ["home", "stats", "meal", "ranks", "solo", "friendchat", "guide", "profile", "premium", "courses", "exercises", "advice"];
   if (!validPages.includes(lastPage)) lastPage = "home";
   if (PRO_PAGES.includes(lastPage) && !hasActivePro()) lastPage = "home";
   page(lastPage);
@@ -7669,6 +7795,7 @@ async function loadLeaderboard() {
               ${tagPillHtml}
               ${adminPillHtml}
               ${isMe ? `<span class="pro-pill">YOU</span>` : ""}
+              ${soloFlagsHtml(m.data)}
             </div>
             <div class="rank-ach-row">
               <span class="rank-chip">${rankCrestHtml(m.rankInfo.crestKey)}<span>${esc(m.rankInfo.tierName)}</span></span>
@@ -7678,6 +7805,7 @@ async function loadLeaderboard() {
         </div>
         <div class="rank-row-right">
           <div style="font-weight:800;font-size:16px">${m.xp} XP <small class="muted" style="font-weight:600">· ${m.streak}d streak</small></div>
+          ${!isMe ? `<button type="button" class="btn-solo" onclick="startSoloAgainst('${esc(m.user_id)}','${esc(m.name)}')">Solo</button>` : ""}
         </div>
       </div>`;
   }).join("");
@@ -7742,6 +7870,347 @@ function renderExercises() {
       </article>`;
   }).join("");
 }
+
+
+/* ==================== SOLO DUELS ==================== */
+const LOCAL_SOLO_KEY = "mg_solo_duels_v1";
+let soloDuelsCache = readStorageJson(LOCAL_SOLO_KEY, []);
+
+function soloFlagsHtml(d) {
+  const flags = (d && d.solo_flags) || {};
+  let html = "";
+  if (flags.cheater) html += `<span class="solo-badge cheater">CHEATER</span>`;
+  if (flags.broke) html += `<span class="solo-badge broke">BROKE</span>`;
+  if (flags.reaper) html += `<span class="solo-badge reaper">REAPER</span>`;
+  if (flags.locked) html += `<span class="solo-badge locked">LOCKED</span>`;
+  return html;
+}
+
+function saveSoloLocal() {
+  writeStorageJson(LOCAL_SOLO_KEY, soloDuelsCache);
+}
+
+function isLockedFromDuels(memberData) {
+  return !!(memberData && memberData.solo_flags && memberData.solo_flags.locked);
+}
+
+function isCheaterFlag(memberData) {
+  return !!(memberData && memberData.solo_flags && memberData.solo_flags.cheater);
+}
+
+function accountAgeHoursFromMember(m) {
+  if (!m) return 9999;
+  const t = m.updated_at || (m.data && m.data.first_seen);
+  if (!t) return 9999;
+  const ms = Date.now() - new Date(t).getTime();
+  return Number.isFinite(ms) ? ms / 3600000 : 9999;
+}
+
+function suspiciousNewPair(m1, m2) {
+  // Both very fresh profiles (< 24h activity) — soft block on accept for reward-tier later
+  return accountAgeHoursFromMember(m1) < 24 && accountAgeHoursFromMember(m2) < 24;
+}
+
+async function startSoloAgainst(targetUserId, targetName) {
+  if (!user) { alert("Sign in first."); return; }
+  if (targetUserId === user.id) { alert("You cannot solo yourself."); return; }
+  if (isLockedFromDuels(data)) { alert("Your account is LOCKED from new solo duels."); return; }
+  page("solo");
+  if ($("soloOpponentQuery")) $("soloOpponentQuery").value = targetName || "";
+  const ok = confirm(`Send Solo challenge to ${targetName || "this member"}?`);
+  if (!ok) return;
+  await createSoloDuelToUser(targetUserId, targetName || "Member");
+}
+
+async function createSoloDuelFromSearch() {
+  if (!user) { alert("Sign in first."); return; }
+  if (isLockedFromDuels(data)) { alert("Your account is LOCKED from new solo duels."); return; }
+  const q = ($("soloOpponentQuery")?.value || "").trim().toLowerCase();
+  if (!q) { alert("Type a display name or email."); return; }
+  if (!knownMembers.length) await loadLeaderboard();
+  const target = knownMembers.find(m =>
+    m.user_id !== user.id &&
+    (m.email.toLowerCase() === q || m.name.toLowerCase() === q ||
+     m.email.toLowerCase().includes(q) || m.name.toLowerCase().includes(q))
+  );
+  if (!target) { alert("No matching member found. They must sign in at least once."); return; }
+  await createSoloDuelToUser(target.user_id, target.name);
+}
+
+async function createSoloDuelToUser(opponentId, opponentName) {
+  if (!user || !opponentId) return;
+  if (opponentId === user.id) { alert("You cannot solo yourself."); return; }
+
+  const existing = soloDuelsCache.find(d =>
+    d.status !== "cancelled" && d.status !== "completed" &&
+    ((d.creator_id === user.id && d.opponent_id === opponentId) ||
+     (d.creator_id === opponentId && d.opponent_id === user.id))
+  );
+  if (existing) { alert("You already have an open duel with this person."); page("solo"); await refreshSoloDuels(); return; }
+
+  const duel = {
+    id: "duel_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    creator_id: user.id,
+    creator_name: data.name || user.email || "Member",
+    opponent_id: opponentId,
+    opponent_name: opponentName || "Member",
+    status: "pending",
+    checkins: [],
+    created_at: new Date().toISOString(),
+    dispute_note: ""
+  };
+
+  // Try Supabase table solo_duels (optional)
+  try {
+    const { error } = await db.from("solo_duels").insert({
+      id: duel.id,
+      creator_id: duel.creator_id,
+      opponent_id: duel.opponent_id,
+      creator_name: duel.creator_name,
+      opponent_name: duel.opponent_name,
+      status: "pending",
+      checkins: [],
+      created_at: duel.created_at
+    });
+    if (error) console.warn("solo_duels insert", error.message);
+  } catch (e) { console.warn("solo_duels", e); }
+
+  soloDuelsCache.unshift(duel);
+  saveSoloLocal();
+
+  try {
+    await db.from("admin_notifications").insert({
+      user_id: user.id,
+      user_email: user.email,
+      user_name: duel.creator_name,
+      event_type: "Solo Challenge",
+      details: `solo_for:${opponentId}|${duel.creator_name} challenged you to a Solo Duel`
+    });
+  } catch (_) {}
+
+  pushAppNotification({
+    id: "solo_c_" + duel.id,
+    kind: "friend",
+    title: "Solo challenge sent",
+    body: `Waiting for ${opponentName}`,
+    targetPage: "solo",
+    createdAt: new Date().toISOString()
+  });
+
+  await refreshSoloDuels();
+  alert("Solo challenge sent.");
+}
+
+async function pullSoloFromServer() {
+  if (!user) return;
+  try {
+    const { data: rows, error } = await db.from("solo_duels")
+      .select("*")
+      .or(`creator_id.eq.${user.id},opponent_id.eq.${user.id}`)
+      .order("created_at", { ascending: false })
+      .limit(40);
+    if (error) return;
+    if (!rows || !rows.length) return;
+    const map = new Map(soloDuelsCache.map(d => [d.id, d]));
+    rows.forEach(r => {
+      map.set(r.id, {
+        id: r.id,
+        creator_id: r.creator_id,
+        creator_name: r.creator_name || "Member",
+        opponent_id: r.opponent_id,
+        opponent_name: r.opponent_name || "Member",
+        status: r.status || "pending",
+        checkins: Array.isArray(r.checkins) ? r.checkins : [],
+        created_at: r.created_at,
+        dispute_note: r.dispute_note || ""
+      });
+    });
+    soloDuelsCache = Array.from(map.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    saveSoloLocal();
+  } catch (_) {}
+}
+
+async function persistSoloDuel(duel) {
+  const idx = soloDuelsCache.findIndex(d => d.id === duel.id);
+  if (idx >= 0) soloDuelsCache[idx] = duel;
+  else soloDuelsCache.unshift(duel);
+  saveSoloLocal();
+  try {
+    await db.from("solo_duels").upsert({
+      id: duel.id,
+      creator_id: duel.creator_id,
+      opponent_id: duel.opponent_id,
+      creator_name: duel.creator_name,
+      opponent_name: duel.opponent_name,
+      status: duel.status,
+      checkins: duel.checkins || [],
+      dispute_note: duel.dispute_note || "",
+      created_at: duel.created_at
+    });
+  } catch (_) {}
+}
+
+async function respondSoloDuel(duelId, accept) {
+  const duel = soloDuelsCache.find(d => d.id === duelId);
+  if (!duel || !user) return;
+  if (duel.opponent_id !== user.id) { alert("Only the challenged player can respond."); return; }
+  if (duel.creator_id === duel.opponent_id) { alert("Invalid duel."); return; }
+
+  if (accept) {
+    const creator = knownMembers.find(m => m.user_id === duel.creator_id);
+    const me = knownMembers.find(m => m.user_id === user.id);
+    if (suspiciousNewPair(creator, me || { data, updated_at: new Date().toISOString() })) {
+      alert("Both accounts look brand new. Accept blocked for safety. Contact admin if legitimate.");
+      return;
+    }
+    if (isCheaterFlag(data) || isLockedFromDuels(data)) {
+      alert("Flagged / locked accounts cannot accept duels.");
+      return;
+    }
+    duel.status = "active";
+  } else {
+    duel.status = "cancelled";
+  }
+  await persistSoloDuel(duel);
+  await refreshSoloDuels();
+}
+
+function findCheckin(duel, userId, day) {
+  return (duel.checkins || []).find(c => c.user_id === userId && c.duel_day === day);
+}
+
+async function submitSoloProof(duelId) {
+  const duel = soloDuelsCache.find(d => d.id === duelId);
+  if (!duel || !user) return;
+  if (duel.status !== "active") { alert("Duel is not active."); return; }
+  const day = today();
+  if (findCheckin(duel, user.id, day)) {
+    alert("Already checked in today. UNIQUE per (duel, you, day) — no farming.");
+    return;
+  }
+  // Block editing old days: only today allowed
+  const note = prompt("Proof note for TODAY (local date " + day + "). Past days cannot be edited.");
+  if (note === null) return;
+  const proof = String(note || "").trim();
+  if (!proof) { alert("Proof note required."); return; }
+
+  duel.checkins = duel.checkins || [];
+  duel.checkins.push({
+    user_id: user.id,
+    duel_day: day,
+    proof_text: proof.slice(0, 400),
+    created_at: new Date().toISOString()
+  });
+  await persistSoloDuel(duel);
+  await refreshSoloDuels();
+  alert("Proof locked for " + day + ". Cannot edit after the day ends.");
+}
+
+async function disputeSoloDuel(duelId) {
+  const duel = soloDuelsCache.find(d => d.id === duelId);
+  if (!duel || !user) return;
+  if (duel.status !== "active" && duel.status !== "disputed") {
+    alert("Only active duels can be disputed.");
+    return;
+  }
+  if (user.id !== duel.creator_id && user.id !== duel.opponent_id) return;
+  const reason = prompt("DISPUTE reason (fake photo, wrong day, not real work, etc.)");
+  if (reason === null) return;
+  duel.status = "disputed";
+  duel.dispute_note = String(reason || "").trim().slice(0, 500);
+  duel.disputed_by = user.id;
+  await persistSoloDuel(duel);
+
+  try {
+    await db.from("admin_notifications").insert({
+      user_id: user.id,
+      user_email: user.email,
+      user_name: data.name || user.email,
+      event_type: "Solo Dispute",
+      details: `duel:${duel.id}|${duel.dispute_note}`
+    });
+  } catch (_) {}
+
+  pushAppNotification({
+    id: "solo_d_" + duel.id,
+    kind: "friend",
+    title: "Duel DISPUTED",
+    body: "Share the duel ID in #solo for mod review",
+    targetPage: "solo",
+    createdAt: new Date().toISOString()
+  });
+
+  await refreshSoloDuels();
+  alert("Duel paused (DISPUTED). Copy duel ID and post in #solo for mods.\nID: " + duel.id);
+}
+
+async function adminMarkCheater(targetUserId) {
+  // Admin-only helper via console / future UI
+  if (!user || !isAdminIdentity(user.email, data.name)) {
+    alert("Admin only.");
+    return;
+  }
+  const m = knownMembers.find(x => x.user_id === targetUserId);
+  if (!m) return;
+  // cannot write other user data easily without service role — notify only
+  alert("Flag the user in Discord #solo and set solo_flags.cheater on their profile data in Supabase.");
+}
+
+async function refreshSoloDuels() {
+  showSoloAdminPanelIfNeeded();
+  if (!user) {
+    if ($("soloDuelList")) $("soloDuelList").innerHTML = `<p class="muted">Sign in to use Solo Duels.</p>`;
+    return;
+  }
+  await pullSoloFromServer();
+  const list = $("soloDuelList");
+  if (!list) return;
+  const mine = soloDuelsCache.filter(d => d.creator_id === user.id || d.opponent_id === user.id);
+  if (!mine.length) {
+    list.innerHTML = `<p class="muted">No duels yet. Challenge someone from Ranks or search above.</p>`;
+    return;
+  }
+
+  const day = today();
+  list.innerHTML = mine.map(d => {
+    const iAmCreator = d.creator_id === user.id;
+    const foeName = iAmCreator ? d.opponent_name : d.creator_name;
+    const myCheck = findCheckin(d, user.id, day);
+    const foeId = iAmCreator ? d.opponent_id : d.creator_id;
+    const foeCheck = findCheckin(d, foeId, day);
+    const pendingActions = (d.status === "pending" && d.opponent_id === user.id)
+      ? `<div class="inline" style="gap:6px;margin-top:8px">
+           <button type="button" style="padding:6px 10px;font-size:12px;margin:0" onclick="respondSoloDuel('${esc(d.id)}', true)">Accept</button>
+           <button type="button" class="secondary" style="padding:6px 10px;font-size:12px;margin:0" onclick="respondSoloDuel('${esc(d.id)}', false)">Decline</button>
+         </div>`
+      : "";
+    const activeActions = d.status === "active" ? `
+      <div class="inline" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+        <button type="button" style="padding:6px 10px;font-size:12px;margin:0" onclick="submitSoloProof('${esc(d.id)}')" ${myCheck ? "disabled" : ""}>${myCheck ? "Proof locked today" : "Submit today's proof"}</button>
+        <button type="button" class="danger" style="padding:6px 10px;font-size:12px;margin:0" onclick="disputeSoloDuel('${esc(d.id)}')">Dispute</button>
+      </div>` : "";
+    const disputedNote = d.status === "disputed"
+      ? `<p class="muted" style="margin-top:8px;font-size:12.5px">DISPUTED — post duel ID in <b>#solo</b> for mod review. Reason: ${esc(d.dispute_note || "—")}</p>`
+      : "";
+
+    return `
+      <div class="solo-card ${esc(d.status)}">
+        <div class="inline" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div>
+            <b>${esc(d.creator_name)}</b> <span class="muted">vs</span> <b>${esc(d.opponent_name)}</b>
+            <div class="muted" style="font-size:11.5px;margin-top:2px">ID: ${esc(d.id)}</div>
+          </div>
+          <span class="solo-status ${esc(d.status)}">${esc(String(d.status || "").toUpperCase())}</span>
+        </div>
+        <div class="solo-proof-grid">
+          <div class="solo-proof-row"><span>You · ${esc(day)}</span><span>${myCheck ? "Proof in" : "No proof yet"}</span></div>
+          <div class="solo-proof-row"><span>${esc(foeName)} · ${esc(day)}</span><span>${foeCheck ? "Proof in" : "No proof yet"}</span></div>
+        </div>
+        ${pendingActions}${activeActions}${disputedNote}
+      </div>`;
+  }).join("");
+}
+
 
 /* ===== GYM INTRO CONTROLLER (pure CSS mock screens) ===== */
 (function initGymIntro() {
@@ -7839,6 +8308,7 @@ function renderExercises() {
       <button type="button" onclick="closeMoreSheet();page('exercises')"><span class="ico ico-sm" data-icon="dumbbell"></span>Train guides</button>
       <button type="button" onclick="closeMoreSheet();page('advice')"><span class="ico ico-sm" data-icon="meal"></span>Food</button>
       <button type="button" onclick="closeMoreSheet();page('guide')"><span class="ico ico-sm" data-icon="stats"></span>How it works</button>
+      <button type="button" onclick="closeMoreSheet();page('solo')"><span class="ico ico-sm" data-icon="trophy"></span>Solo Duels</button>
       <button type="button" onclick="closeMoreSheet();page('premium')"><span class="ico ico-sm" data-icon="award"></span>Premium</button>
       <button type="button" onclick="closeMoreSheet();page('courses')"><span class="ico ico-sm" data-icon="dumbbell"></span>Library</button>
       <button type="button" onclick="closeMoreSheet();page('profile')"><span class="ico ico-sm" data-icon="profile"></span>Profile</button>
