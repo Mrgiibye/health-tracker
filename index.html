@@ -2591,22 +2591,6 @@ img, video { max-width: 100%; height: auto; }
   opacity: 0.35;
 }
 
-
-/* ==================== CHECK-IN SHARE CARD ==================== */
-.checkin-share-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.checkin-share-card{border:1px solid var(--border);border-radius:16px;padding:16px;background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(0,0,0,.22));margin-top:12px}
-.checkin-share-head{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.checkin-share-user{display:flex;align-items:center;gap:12px}
-.checkin-share-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
-.checkin-share-avatar img{width:100%;height:100%;object-fit:cover}
-.checkin-ban-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em}
-.checkin-ban-badge.banned{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
-.checkin-ban-badge.active{background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.35)}
-.checkin-share-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
-.checkin-share-stat{padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
-.checkin-share-stat .k{font-size:11px;opacity:.72}
-.checkin-share-stat .v{font-size:16px;font-weight:700;margin-top:2px}
-
 </style>
 </head>
 
@@ -2929,23 +2913,7 @@ img, video { max-width: 100%; height: auto; }
             </div>
           </div>
         </div>
-      
-      <div class="panel" id="checkinSharePanel" style="margin-top:16px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <div>
-            <h3 style="margin:0">Check-in Share</h3>
-            <p class="muted" style="margin:4px 0 0;font-size:13px">Chia sẻ thẻ check-in hôm nay kèm ảnh avatar và trạng thái Banned / Active.</p>
-          </div>
-          <div class="checkin-share-bar" style="margin-top:0">
-            <button class="btn" type="button" onclick="renderCheckinShareCard()">Làm mới thẻ</button>
-            <button class="btn" type="button" onclick="copyCheckinShareText()">Copy nội dung</button>
-            <button class="btn primary" type="button" onclick="downloadCheckinShareImage()">Tải ảnh Check-in (PNG)</button>
-          </div>
-        </div>
-        <div id="checkinShareCard" class="checkin-share-card"></div>
-      </div>
-
-</section>
+      </section>
 
 
       <section id="stats" class="page hidden">
@@ -5090,21 +5058,6 @@ async function submitUserReport() {
 }
 
 /* ==================== OWNER <-> PREMIUM DIRECT LINE ==================== */
-const LOCAL_OWNER_PREMIUM_MSGS_KEY = "mg_owner_premium_msgs_v1";
-let ownerPremiumMessages = [];
-function loadOwnerPremiumMessages() {
-  try {
-    const raw = localStorage.getItem(LOCAL_OWNER_PREMIUM_MSGS_KEY);
-    ownerPremiumMessages = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(ownerPremiumMessages)) ownerPremiumMessages = [];
-  } catch (_) {
-    ownerPremiumMessages = [];
-  }
-}
-function saveOwnerPremiumMessages() {
-  try { localStorage.setItem(LOCAL_OWNER_PREMIUM_MSGS_KEY, JSON.stringify(ownerPremiumMessages.slice(-100))); } catch (_) {}
-}
-
 function renderOwnerPremiumMessages() {
   const box = $("ownerPremiumMessagesList");
   if (!box) return;
@@ -5165,7 +5118,6 @@ async function sendOwnerPremiumLinkMessage() {
 
   $("ownerPremiumSubject").value = "";
   $("ownerPremiumMessage").value = "";
-  loadOwnerPremiumMessages();
   renderOwnerPremiumMessages();
   alert(channel === "offer"
     ? "Special offer sent to Premium & logged for Owner!"
@@ -5896,7 +5848,7 @@ async function openMemberProfile(targetUserId) {
           </div>
           <div class="stat-card" style="margin:0;padding:14px">
             <div class="label">Rank Level</div>
-            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/${XP_PER_RANK})</div>
+            <div class="value" style="font-size:17px">Rank ${rankInfo.rankLevel} (${rankInfo.xpInCurrentRank}/1,000)</div>
           </div>
         </div>
 
@@ -7461,7 +7413,6 @@ async function uploadFile(bucket, file, kind) {
 
 /* ==================== RENDER HOME, HABITS, EXERCISES & LEADERBOARD ==================== */
 function renderAll() {
-  try { renderCheckinShareCard(); } catch (_) {}
   const name = data.name || user.email.split("@")[0];
   $("homeName").textContent = name;
 
@@ -7837,223 +7788,6 @@ function renderExercises() {
 
   setTimeout(closeIntro, 4200);
 })();
-
-/* ==================== CHECK-IN SHARE (AVATAR + BANNED STATUS) ==================== */
-function getUserBanStatus(targetData) {
-  const d = targetData || data || {};
-  const isBanned = Boolean(
-    d.banned === true ||
-    d.is_banned === true ||
-    d.ban_status === "banned" ||
-    (typeof d.ban_reason === "string" && d.ban_reason.trim().length > 0)
-  );
-  const reason = (d.ban_reason || d.banned_reason || "").toString().trim();
-  return { isBanned, reason };
-}
-
-function getUserAvatarUrl(targetData, targetUser) {
-  const d = targetData || data || {};
-  const candidate = d.avatar_url || d.avatar || d.photo_url || (targetUser && targetUser.user_metadata && (targetUser.user_metadata.avatar_url || targetUser.user_metadata.picture)) || "";
-  return isSafeMediaUrl(candidate) ? candidate.trim() : "";
-}
-
-function buildCheckinSharePayload() {
-  const name = (data && data.name) || (user && user.email && user.email.split("@")[0]) || "Member";
-  const avatarUrl = getUserAvatarUrl(data, user);
-  const ban = getUserBanStatus(data);
-  const rankInfo = typeof computeRankInfo === "function" ? computeRankInfo(data) : { rankLevel: 1, xp: 0, xpInCurrentRank: 0 };
-  const todayKey = typeof todayStr === "function" ? todayStr() : new Date().toISOString().slice(0, 10);
-  const doneMap = (data && data.done && data.done[todayKey]) || {};
-  const habits = (data && Array.isArray(data.habits)) ? data.habits : [];
-  const doneCount = habits.filter((_, idx) => Boolean(doneMap[idx])).length;
-  const streak = (data && data.streak) || 0;
-  const note = (data && (data.checkin_note || data.custom_status || data.bio)) || "Locked in for today.";
-  return {
-    name,
-    avatarUrl,
-    isBanned: ban.isBanned,
-    banReason: ban.reason || (ban.isBanned ? "Account restricted / banned" : ""),
-    date: todayKey,
-    habitsDone: doneCount,
-    habitsTotal: habits.length,
-    streak,
-    rankLevel: rankInfo.rankLevel,
-    xp: rankInfo.xp,
-    note
-  };
-}
-
-function renderCheckinShareCard() {
-  const box = $("checkinShareCard");
-  if (!box) return;
-  const p = buildCheckinSharePayload();
-  const initials = esc((p.name || "M").slice(0, 2).toUpperCase());
-  const avatarHtml = p.avatarUrl
-    ? `<img src="${esc(p.avatarUrl)}" alt="${esc(p.name)} avatar" onerror="this.style.display='none';this.parentElement.textContent='${initials}';">`
-    : initials;
-  const badgeHtml = p.isBanned
-    ? `<span class="checkin-ban-badge banned">BANNED${p.banReason ? ` · ${esc(p.banReason)}` : ""}</span>`
-    : `<span class="checkin-ban-badge active">ACTIVE · NOT BANNED</span>`;
-
-  box.innerHTML = `
-    <div class="checkin-share-head">
-      <div class="checkin-share-user">
-        <div class="checkin-share-avatar">${avatarHtml}</div>
-        <div>
-          <div style="font-weight:800;font-size:16px">${esc(p.name)}</div>
-          <div class="muted" style="font-size:12px">MR.GIIBYE FITNESS · Check-in ${esc(p.date)}</div>
-        </div>
-      </div>
-      <div>${badgeHtml}</div>
-    </div>
-    <div style="margin-top:10px;font-size:13px;line-height:1.45">${esc(p.note)}</div>
-    <div class="checkin-share-stats">
-      <div class="checkin-share-stat"><div class="k">Habits Today</div><div class="v">${p.habitsDone}/${p.habitsTotal}</div></div>
-      <div class="checkin-share-stat"><div class="k">Streak</div><div class="v">${p.streak} days</div></div>
-      <div class="checkin-share-stat"><div class="k">Rank</div><div class="v">Rank ${p.rankLevel}</div></div>
-      <div class="checkin-share-stat"><div class="k">Total XP</div><div class="v">${p.xp} XP</div></div>
-    </div>
-  `;
-}
-
-function buildCheckinShareText() {
-  const p = buildCheckinSharePayload();
-  const statusText = p.isBanned ? `BANNED (${p.banReason})` : "ACTIVE (Not Banned)";
-  return [
-    `MR.GIIBYE FITNESS — Check-in (${p.date})`,
-    `User: ${p.name}`,
-    `Status: ${statusText}`,
-    `Habits: ${p.habitsDone}/${p.habitsTotal} | Streak: ${p.streak}d | Rank ${p.rankLevel} (${p.xp} XP)`,
-    `Note: ${p.note}`
-  ].join("\n");
-}
-
-function copyCheckinShareText() {
-  const txt = buildCheckinShareText();
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => alert("Đã copy nội dung check-in share!")).catch(() => alert(txt));
-  } else {
-    alert(txt);
-  }
-}
-
-function drawRoundedRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function downloadCheckinShareImage() {
-  const p = buildCheckinSharePayload();
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 620;
-  const ctx = canvas.getContext("2d");
-
-  const bg = ctx.createLinearGradient(0, 0, 1080, 620);
-  bg.addColorStop(0, "#0f172a");
-  bg.addColorStop(1, "#1e293b");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1080, 620);
-
-  ctx.strokeStyle = p.isBanned ? "rgba(239,68,68,0.65)" : "rgba(34,197,94,0.45)";
-  ctx.lineWidth = 4;
-  drawRoundedRect(ctx, 32, 32, 1016, 556, 28);
-  ctx.stroke();
-
-  const finishDraw = (imgObj) => {
-    // Avatar circle
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(130, 150, 56, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-    if (imgObj) {
-      ctx.drawImage(imgObj, 74, 94, 112, 112);
-    } else {
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(74, 94, 112, 112);
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 42px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText((p.name || "M").slice(0, 2).toUpperCase(), 130, 150);
-    }
-    ctx.restore();
-
-    ctx.strokeStyle = p.isBanned ? "#ef4444" : "#22c55e";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(130, 150, 56, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Name & date
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 40px sans-serif";
-    ctx.fillText(p.name, 212, 138);
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "22px sans-serif";
-    ctx.fillText(`MR.GIIBYE FITNESS · Check-in ${p.date}`, 212, 178);
-
-    // Banned pill
-    const badgeW = p.isBanned ? 340 : 250;
-    const badgeX = 1008 - badgeW;
-    ctx.fillStyle = p.isBanned ? "rgba(239,68,68,0.22)" : "rgba(34,197,94,0.20)";
-    drawRoundedRect(ctx, badgeX, 118, badgeW, 54, 27);
-    ctx.fill();
-    ctx.fillStyle = p.isBanned ? "#fca5a5" : "#86efac";
-    ctx.font = "bold 22px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(p.isBanned ? "BANNED" : "ACTIVE · NOT BANNED", badgeX + badgeW / 2, 153);
-
-    // Note
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "26px sans-serif";
-    ctx.fillText(String(p.note || "").slice(0, 95), 74, 275);
-
-    // Stats cards
-    const cards = [
-      ["Habits Today", `${p.habitsDone}/${p.habitsTotal}`],
-      ["Streak", `${p.streak} days`],
-      ["Rank", `Rank ${p.rankLevel}`],
-      ["Total XP", `${p.xp} XP`]
-    ];
-    cards.forEach((c, idx) => {
-      const x = 74 + idx * 238;
-      ctx.fillStyle = "rgba(255,255,255,0.06)";
-      drawRoundedRect(ctx, x, 350, 218, 165, 20);
-      ctx.fill();
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "20px sans-serif";
-      ctx.fillText(c[0], x + 22, 398);
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 36px sans-serif";
-      ctx.fillText(c[1], x + 22, 462);
-    });
-
-    const a = document.createElement("a");
-    a.download = `checkin-${p.date}.png`;
-    a.href = canvas.toDataURL("image/png");
-    a.click();
-  };
-
-  if (p.avatarUrl) {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => finishDraw(img);
-    img.onerror = () => finishDraw(null);
-    img.src = p.avatarUrl;
-  } else {
-    finishDraw(null);
-  }
-}
-
 </script>
 
 <div id="muscleWorkoutModal" class="muscle-modal-backdrop hidden" onclick="if(event.target===this)closeMuscleWorkoutModal()">
