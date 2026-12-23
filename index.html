@@ -3143,7 +3143,25 @@ img, video { max-width: 100%; height: auto; }
             <input id="soloOpponentQuery" placeholder="Type display name or email...">
             <button type="button" onclick="createSoloDuelFromSearch()"><span class="btn-content"><span>Send Solo</span></span></button>
           </div>
-          <p class="muted" style="font-size:12.5px;margin-top:8px">Rules: one proof check-in per person per day. Past days lock at midnight (your local time). No self-duels. Dispute if you suspect fake proof.</p>
+          <p class="muted" style="font-size:12.5px;margin-top:8px">Read the full rules below before you challenge anyone.</p>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Solo Duel Rules</h3>
+          <ul class="advice-note-list">
+            <li><b>One proof per day</b> — each player can submit only one check-in per duel per local calendar day. No spam / farming.</li>
+            <li><b>Past days lock</b> — after midnight (your local time), you cannot edit an old day&apos;s proof.</li>
+            <li><b>No self-duels</b> — you cannot challenge yourself.</li>
+            <li><b>Dispute</b> — if you think the opponent used old photos, wrong day, or fake work, press <b>Dispute</b>. The duel pauses (DISPUTED) until review.</li>
+            <li><b>Cheating</b> — fake proof or multi-account abuse can get a <b>CHEATER</b> badge, a loss, and locked priority.</li>
+          </ul>
+          <h3 style="margin:14px 0 8px">When you WIN</h3>
+          <ul class="advice-note-list">
+            <li>Go to the Discord server → channel <b>#win</b>.</li>
+            <li>Post a <b>video proof link</b> so the community can check the win.</li>
+            <li>If you cannot post in <b>#win</b>, <b>DM MR.GIIBYE</b> directly with the same video link.</li>
+            <li>Wins without video proof may be rejected or held until verified.</li>
+          </ul>
         </div>
 
         <div class="panel">
@@ -4409,6 +4427,7 @@ let data = {
   rank_card_media_url: "",
   rank_card_media_type: "",
   web_bg_video_url: "",
+  solo_duels: [],
   avatar_deco: "none",
   card_theme: "obsidian",
   theme: "obsidian",
@@ -8022,8 +8041,9 @@ async function createSoloDuelToUser(opponentId, opponentName) {
   } catch (e) { console.warn("solo_duels", e); }
 
   mergeSoloDuelIntoCache(duel);
+  await writeSoloDuelsToMyProfile();
 
-  // Deliver invite to opponent via shared notifications bus (works without solo_duels table)
+  // Also notify (backup channel)
   const payload = encodeSoloPayload(duel);
   await broadcastSoloEvent(
     "Solo Challenge",
@@ -8034,13 +8054,13 @@ async function createSoloDuelToUser(opponentId, opponentName) {
     id: "solo_c_" + duel.id,
     kind: "friend",
     title: "Solo challenge sent",
-    body: `Waiting for ${opponentName} — they should open Solo Duels and Refresh`,
+    body: `Waiting for ${opponentName} — they open Solo Duels → Refresh`,
     targetPage: "solo",
     createdAt: new Date().toISOString()
   });
 
   await refreshSoloDuels();
-  alert("Solo challenge sent. Opponent must open Solo Duels (or Refresh) to Accept.");
+  alert("Solo challenge saved on your profile. Opponent: open Solo Duels → Refresh to Accept.");
 }
 
 async function ingestSoloFromNotifications() {
@@ -8105,8 +8125,52 @@ async function ingestSoloFromNotifications() {
   }
 }
 
+async function pullSoloFromProfiles() {
+  if (!user) return;
+  // Everyone can already read user_data for ranks — solo invites live on profiles
+  try {
+    if (!knownMembers.length) {
+      const { data: rows } = await db.from("user_data").select("user_id, email, data, updated_at");
+      (rows || []).forEach(r => {
+        const d = r.data && typeof r.data === "object" ? r.data : {};
+        const existing = knownMembers.find(m => m.user_id === r.user_id);
+        if (!existing) {
+          knownMembers.push({
+            user_id: r.user_id,
+            email: r.email || "",
+            name: d.name || (r.email ? r.email.split("@")[0] : "Member"),
+            data: d,
+            updated_at: r.updated_at || ""
+          });
+        } else {
+          existing.data = d;
+          existing.name = d.name || existing.name;
+        }
+      });
+    }
+  } catch (e) {
+    console.warn("pullSolo profiles", e);
+  }
+
+  knownMembers.forEach(m => {
+    const list = m.data && Array.isArray(m.data.solo_duels) ? m.data.solo_duels : [];
+    list.forEach(d => {
+      if (!d || !d.id) return;
+      if (d.creator_id === user.id || d.opponent_id === user.id) {
+        mergeSoloDuelIntoCache(d);
+      }
+    });
+  });
+
+  // Also merge my own saved list
+  if (Array.isArray(data.solo_duels)) {
+    data.solo_duels.forEach(d => mergeSoloDuelIntoCache(d));
+  }
+}
+
 async function pullSoloFromServer() {
   if (!user) return;
+  await pullSoloFromProfiles();
   await ingestSoloFromNotifications();
   try {
     const { data: rows, error } = await db.from("solo_duels")
@@ -8131,8 +8195,28 @@ async function pullSoloFromServer() {
   } catch (_) {}
 }
 
+async function writeSoloDuelsToMyProfile() {
+  if (!user) return;
+  // Keep only duels I'm part of
+  const mine = soloDuelsCache.filter(d => d.creator_id === user.id || d.opponent_id === user.id).slice(0, 30);
+  data.solo_duels = mine;
+  try {
+    await db.from("user_data").upsert({
+      user_id: user.id,
+      email: user.email,
+      data,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+  } catch (e) {
+    console.warn("writeSoloDuelsToMyProfile", e);
+  }
+  try { await save(); } catch (_) {}
+}
+
+
 async function persistSoloDuel(duel) {
   mergeSoloDuelIntoCache(duel);
+  await writeSoloDuelsToMyProfile();
   try {
     await db.from("solo_duels").upsert({
       id: duel.id,
@@ -8273,6 +8357,8 @@ async function refreshSoloDuels() {
     if ($("soloDuelList")) $("soloDuelList").innerHTML = `<p class="muted">Sign in to use Solo Duels.</p>`;
     return;
   }
+  // Force fresh profiles so opponent sees new invites
+  knownMembers = [];
   await pullSoloFromServer();
   const list = $("soloDuelList");
   if (!list) return;
@@ -8299,7 +8385,8 @@ async function refreshSoloDuels() {
       <div class="inline" style="gap:6px;margin-top:8px;flex-wrap:wrap">
         <button type="button" style="padding:6px 10px;font-size:12px;margin:0" onclick="submitSoloProof('${esc(d.id)}')" ${myCheck ? "disabled" : ""}>${myCheck ? "Proof locked today" : "Submit today's proof"}</button>
         <button type="button" class="danger" style="padding:6px 10px;font-size:12px;margin:0" onclick="disputeSoloDuel('${esc(d.id)}')">Dispute</button>
-      </div>` : "";
+      </div>
+      <p class="muted" style="margin-top:8px;font-size:12px">Win? Post video proof in Discord <b>#win</b> (or DM <b>MR.GIIBYE</b>).</p>` : "";
     const disputedNote = d.status === "disputed"
       ? `<p class="muted" style="margin-top:8px;font-size:12.5px">DISPUTED — post duel ID in <b>#solo</b> for mod review. Reason: ${esc(d.dispute_note || "—")}</p>`
       : "";
