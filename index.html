@@ -2591,6 +2591,33 @@ img, video { max-width: 100%; height: auto; }
   opacity: 0.35;
 }
 
+
+/* Streak Shield UI */
+.shield-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+.shield-banner {
+  margin: 12px 0 16px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.24), rgba(15, 23, 42, 0.9));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 </style>
 </head>
 
@@ -2713,6 +2740,15 @@ img, video { max-width: 100%; height: auto; }
           </div>
           <p id="rankSubHint" class="muted" style="margin-top:6px">Max +10 XP/day from habits (split evenly). Reach 200 XP to advance to the next rank!</p>
         </div>
+
+        <div id="streakShieldBanner" class="shield-banner hidden">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="shield-pill">🛡️ Streak Shields: <b id="shieldCountLabel">0</b></span>
+            <span id="streakShieldStatusText" class="muted" style="color:#e0f2fe">Protects your streak if you miss 1 day.</span>
+          </div>
+          <button type="button" class="secondary" style="padding:6px 11px;font-size:12px;margin:0" onclick="claimWeeklyShieldIfEligible()">Claim Weekly Shield</button>
+        </div>
+
 
         <div class="panel">
           <div class="inline" style="justify-content:space-between;margin-bottom:4px">
@@ -6018,7 +6054,9 @@ async function boot() {
   $("bio").value = data.bio || "";
   $("profileEmail").textContent = "Signed in as " + user.email;
 
-  await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  const shieldTriggered = applyStreakShieldAutoProtect();
+    await db.from("user_data").upsert({ user_id: user.id, email: user.email, data, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  if (shieldTriggered) { try { await save(); } catch (_) {} }
 
   await loadSubscriptionStatus();
   await loadKnownMembers();
@@ -6036,6 +6074,81 @@ async function boot() {
   if (!validPages.includes(lastPage)) lastPage = "home";
   if (PRO_PAGES.includes(lastPage) && !hasActivePro()) lastPage = "home";
   page(lastPage);
+}
+
+
+/* ==================== STREAK SHIELD (NON-DESTRUCTIVE ADD-ON) ==================== */
+const STREAK_SHIELD_MAX = 3;
+
+function ensureStreakShieldState() {
+  if (!data || typeof data !== "object") return;
+  if (typeof data.streak_shields !== "number") data.streak_shields = 1;
+  if (!Array.isArray(data.shield_logs)) data.shield_logs = [];
+  if (!Array.isArray(data.shield_grants)) data.shield_grants = [];
+}
+
+function applyStreakShieldAutoProtect() {
+  ensureStreakShieldState();
+  if (!data.done || typeof data.done !== "object") return false;
+
+  const yesterdayKey = dateOffsetKey(-1);
+  const twoDaysAgoKey = dateOffsetKey(-2);
+  const todayKey = today();
+
+  const hadTwoDaysAgo = Array.isArray(data.done[twoDaysAgoKey]) && data.done[twoDaysAgoKey].length > 0;
+  const hadYesterday = Array.isArray(data.done[yesterdayKey]) && data.done[yesterdayKey].length > 0;
+  const alreadyShieldedYesterday = data.shield_logs.some(l => l && l.date_key === yesterdayKey);
+
+  if (hadTwoDaysAgo && !hadYesterday && !alreadyShieldedYesterday && data.streak_shields > 0) {
+    data.streak_shields = Math.max(0, data.streak_shields - 1);
+    data.shield_logs.unshift({
+      date_key: yesterdayKey,
+      protected_for_today: todayKey,
+      created_at: new Date().toISOString()
+    });
+    data.shield_banner_msg = `Streak Shield auto-protected ${yesterdayKey}! Your streak stayed alive.`;
+    return true;
+  }
+  return false;
+}
+
+async function claimWeeklyShieldIfEligible() {
+  if (!user) return;
+  ensureStreakShieldState();
+  const streak = computeStreak(data.done);
+  const weekBucket = `${new Date().getFullYear()}-W${Math.ceil((((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 86400000) + new Date(new Date().getFullYear(), 0, 1).getDay() + 1) / 7)}`;
+
+  if (streak < 3) {
+    alert("Keep at least a 3-day streak to claim a weekly Streak Shield.");
+    return;
+  }
+  if (data.shield_grants.includes(weekBucket)) {
+    alert("You already claimed this week's Streak Shield.");
+    return;
+  }
+  if (data.streak_shields >= STREAK_SHIELD_MAX) {
+    alert(`You already hold the maximum ${STREAK_SHIELD_MAX} Streak Shields.`);
+    return;
+  }
+
+  data.streak_shields += 1;
+  data.shield_grants.push(weekBucket);
+  data.shield_banner_msg = "Claimed +1 Weekly Streak Shield!";
+  renderStreakShieldUI();
+  await save();
+}
+
+function renderStreakShieldUI() {
+  ensureStreakShieldState();
+  const banner = $("streakShieldBanner");
+  const countEl = $("shieldCountLabel");
+  const statusEl = $("streakShieldStatusText");
+  if (!banner) return;
+  banner.classList.remove("hidden");
+  if (countEl) countEl.textContent = `${data.streak_shields}/${STREAK_SHIELD_MAX}`;
+  if (statusEl) {
+    statusEl.textContent = data.shield_banner_msg || "Auto-protects your streak if you miss 1 day.";
+  }
 }
 
 function save() {
@@ -7452,6 +7565,7 @@ function renderAll() {
   renderMeals();
   renderProfilePreview();
   updateTodayWorkoutBadge();
+  renderStreakShieldUI();
 }
 
 function renderHabits() {
