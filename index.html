@@ -243,23 +243,29 @@ body {
 
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
 
-/* Exercise B&W UI */
-.exercise-illus { background: #0a0a0a !important; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; overflow: hidden; }
-.exercise-illus svg.ex-bw { width: 100%; height: auto; display: block; }
-.exercise-card button,
-.exercise-card .workout-timer-actions button {
+/* Exercise UI — animated diagrams + B/W buttons */
+.exercise-illus { background: #050505 !important; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; overflow: hidden; }
+.exercise-illus svg { width: 100%; height: auto; display: block; }
+.exercise-card .workout-timer-actions button:not(.secondary),
+.exercise-card button:not(.secondary) {
   background: #f4f4f4 !important;
   color: #080808 !important;
   border: 1px solid #f4f4f4 !important;
+  border-radius: 999px !important;
 }
 .exercise-card button.secondary,
 .exercise-card .workout-timer-actions button.secondary {
-  background: transparent !important;
+  background: #0a0a0a !important;
   color: #f4f4f4 !important;
-  border: 1px solid rgba(255,255,255,0.45) !important;
+  border: 1px solid rgba(255,255,255,0.55) !important;
+  border-radius: 999px !important;
 }
 .exercise-card button:disabled {
-  opacity: 0.4 !important;
+  opacity: 0.35 !important;
+}
+.workout-timer-box {
+  border-color: rgba(255,255,255,0.22) !important;
+  background: rgba(8,8,8,0.95) !important;
 }
 .workout-clock { color: #f4f4f4 !important; }
 
@@ -2772,7 +2778,6 @@ img, video { max-width: 100%; height: auto; }
               <span class="ico ico-sm muted" data-icon="progress"></span>
             </div>
             <div class="value" id="xpStatValue">0 XP (0d streak)</div>
-            <div id="streakShieldStatus" class="muted" style="font-size:12px;margin-top:8px;line-height:1.4">Streak Shield: PRO $1 only</div>
           </div>
 
           <div class="stat-card">
@@ -4749,42 +4754,68 @@ const EXERCISE_DIAGRAMS = {
     </g>
   `),
 
-  boxing: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect width="280" height="140" fill="#0a0a0a"/>
-    <ellipse cx="140" cy="128" rx="50" ry="6" fill="#222"/>
-    <circle cx="118" cy="36" r="12" fill="none" stroke="#f4f4f4" stroke-width="2"/>
-    <path d="M118 48 L118 78 L100 108 M118 78 L136 108 M118 58 L90 70 L78 58 M118 58 L155 52 L175 40" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="175" cy="40" r="7" fill="none" stroke="#f4f4f4" stroke-width="2"/>
-    <path d="M200 30 L230 22 M230 22 L222 28 M230 22 L224 16" fill="none" stroke="#f4f4f4" stroke-width="2" stroke-linecap="round"/>
-  </svg>`,
-  kick: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect width="280" height="140" fill="#0a0a0a"/>
-    <ellipse cx="130" cy="128" rx="48" ry="6" fill="#222"/>
-    <circle cx="100" cy="34" r="11" fill="none" stroke="#f4f4f4" stroke-width="2"/>
-    <path d="M100 46 L105 78 L95 115 M105 78 L130 100 M100 58 L85 72 M105 70 L160 55 L210 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M210 48 L225 42" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"/>
-  </svg>`,
-  run: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect width="280" height="140" fill="#0a0a0a"/>
-    <ellipse cx="150" cy="128" rx="55" ry="6" fill="#222"/>
-    <circle cx="150" cy="32" r="11" fill="none" stroke="#f4f4f4" stroke-width="2"/>
-    <path d="M150 44 L145 72 L125 110 M145 72 L170 108 M145 55 L120 68 M145 55 L175 50 L195 42" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M40 100 H90 M200 100 H250" stroke="#444" stroke-width="2" stroke-dasharray="6 6"/>
-  </svg>`,
-  yoga: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect width="280" height="140" fill="#0a0a0a"/>
-    <ellipse cx="140" cy="128" rx="40" ry="5" fill="#222"/>
-    <circle cx="140" cy="28" r="11" fill="none" stroke="#f4f4f4" stroke-width="2"/>
-    <path d="M140 40 L140 85 M140 55 L110 75 M140 55 L170 75 M140 85 L115 120 M140 85 L165 120" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`,
-  weights: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect width="280" height="140" fill="#0a0a0a"/>
-    <ellipse cx="140" cy="128" rx="50" ry="6" fill="#222"/>
-    <circle cx="140" cy="30" r="11" fill="none" stroke="#f4f4f4" stroke-width="2"/>
-    <path d="M140 42 L140 80 L120 120 M140 80 L160 120 M110 70 H170" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"/>
-    <rect x="95" y="62" width="14" height="20" rx="2" fill="none" stroke="#f4f4f4" stroke-width="2"/>
-    <rect x="171" y="62" width="14" height="20" rx="2" fill="none" stroke="#f4f4f4" stroke-width="2"/>
-  </svg>`,
+  boxing: wrap3dStage("box", `
+    <ellipse cx="140" cy="132" rx="62" ry="9" fill="rgba(0,0,0,0.55)" class="anim3d-shadow"/>
+    <g class="anim3d-press">
+      <!-- standing boxer -->
+      <circle cx="118" cy="36" r="11" fill="url(#head_box)"/>
+      <path d="M118 48 L120 86" stroke="url(#torso_box)" stroke-width="16" stroke-linecap="round"/>
+      <!-- rear hand guard -->
+      <path d="M120 58 L96 72 L90 58" fill="none" stroke="url(#limb_box)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- jab arm extending -->
+      <path d="M122 58 L168 48 L196 40" fill="none" stroke="url(#limb_box)" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="198" cy="39" r="8" fill="url(#head_box)" stroke="#e2e8f0" stroke-width="1"/>
+      <!-- legs -->
+      <path d="M116 86 L100 124 M124 86 L140 124" fill="none" stroke="url(#limb_box)" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  `),
+  kick: wrap3dStage("kck", `
+    <ellipse cx="130" cy="132" rx="58" ry="9" fill="rgba(0,0,0,0.55)" class="anim3d-shadow"/>
+    <g>
+      <circle cx="96" cy="34" r="11" fill="url(#head_kck)"/>
+      <path d="M96 46 L108 84" stroke="url(#torso_kck)" stroke-width="15" stroke-linecap="round"/>
+      <path d="M108 60 L88 78" stroke="url(#limb_kck)" stroke-width="9" stroke-linecap="round"/>
+      <!-- kicking leg -->
+      <g class="anim3d-lat-r">
+        <path d="M110 78 L170 58 L210 50" fill="none" stroke="url(#limb_kck)" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="214" cy="48" r="6" fill="#f8fafc"/>
+      </g>
+      <path d="M104 86 L98 126" stroke="url(#limb_kck)" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  `),
+  run: wrap3dStage("run", `
+    <ellipse cx="150" cy="132" rx="64" ry="9" fill="rgba(0,0,0,0.55)" class="anim3d-shadow"/>
+    <g class="anim3d-squat">
+      <circle cx="150" cy="30" r="11" fill="url(#head_run)"/>
+      <path d="M150 42 L148 78" stroke="url(#torso_run)" stroke-width="15" stroke-linecap="round"/>
+      <path d="M148 55 L118 70" stroke="url(#limb_run)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M148 55 L182 48" stroke="url(#limb_run)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M146 78 L122 118" stroke="url(#limb_run)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M150 78 L176 116" stroke="url(#limb_run)" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  `),
+  yoga: wrap3dStage("yog", `
+    <ellipse cx="140" cy="132" rx="48" ry="8" fill="rgba(0,0,0,0.55)" class="anim3d-shadow"/>
+    <g class="anim3d-core">
+      <circle cx="140" cy="28" r="11" fill="url(#head_yog)"/>
+      <path d="M140 40 L140 82" stroke="url(#torso_yog)" stroke-width="15" stroke-linecap="round"/>
+      <path d="M140 55 L108 78 M140 55 L172 78" stroke="url(#limb_yog)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M140 82 L112 122 M140 82 L168 122" stroke="url(#limb_yog)" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  `),
+  weights: wrap3dStage("wgt", `
+    <ellipse cx="140" cy="132" rx="55" ry="9" fill="rgba(0,0,0,0.55)" class="anim3d-shadow"/>
+    <g class="anim3d-curl">
+      <circle cx="140" cy="28" r="11" fill="url(#head_wgt)"/>
+      <path d="M140 40 L140 80" stroke="url(#torso_wgt)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M140 58 L108 70" stroke="url(#limb_wgt)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M140 58 L172 48" stroke="url(#limb_wgt)" stroke-width="9" stroke-linecap="round"/>
+      <rect x="96" y="62" width="16" height="22" rx="3" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1"/>
+      <rect x="168" y="40" width="16" height="22" rx="3" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1"/>
+      <path d="M136 80 L118 122 M144 80 L162 122" stroke="url(#limb_wgt)" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  `),
+
 
 };
 
@@ -5442,22 +5473,28 @@ async function tryAutoApplyStreakShield() {
 }
 
 function renderStreakShieldUi() {
-  const el = $("streakShieldStatus");
-  if (!el) return;
-  const panel = $("streakShieldPanel");
-  const btn = panel ? panel.querySelector("button") : null;
-  if (!hasActivePro()) {
-    el.innerHTML = `<b style="color:#f4f4f4">Locked</b> — buy <b>$1/month PRO</b> to get <b>1 Streak Shield every month</b>.`;
-    if (btn) btn.style.display = "";
-    return;
+  try {
+    const el = document.getElementById("streakShieldStatus");
+    if (!el) return;
+    const panel = document.getElementById("streakShieldPanel");
+    const btn = panel ? panel.querySelector("button") : null;
+    if (typeof hasActivePro !== "function" || !hasActivePro()) {
+      el.innerHTML = `<b style="color:#f4f4f4">Locked</b> — buy <b>$1/month PRO</b> to get <b>1 Streak Shield every month</b>.`;
+      if (btn) btn.style.display = "";
+      return;
+    }
+    if (btn) btn.style.display = "none";
+    const sh = ensureStreakShieldState(true);
+    const left = Number(sh.remaining) || 0;
+    const used = (sh.usedDates || []).length;
+    el.innerHTML = left > 0
+      ? `<b style="color:#f4f4f4">READY</b> — 1 shield left this month (<span class="muted">${esc(sh.monthKey || "")}</span>). Miss a day and it auto-saves your streak.`
+      : `<b style="color:#f4f4f4">USED</b> this month — resets next month. Protected days: <b>${used}</b>.`;
+  } catch (err) {
+    const el = document.getElementById("streakShieldStatus");
+    if (el) el.textContent = "Streak Shield unavailable — refresh the page.";
+    console.warn("renderStreakShieldUi", err);
   }
-  if (btn) btn.style.display = "none";
-  const sh = ensureStreakShieldState(true);
-  const left = Number(sh.remaining) || 0;
-  const used = (sh.usedDates || []).length;
-  el.innerHTML = left > 0
-    ? `<b style="color:#f4f4f4">READY</b> — 1 shield left this month (<span class="muted">${esc(sh.monthKey)}</span>). Miss a day and it auto-saves your streak.`
-    : `<b style="color:#f4f4f4">USED</b> this month — resets next month. Protected days: <b>${used}</b>.`;
 }
 
 
@@ -6147,6 +6184,7 @@ function page(id) {
     loadLeaderboard();
   }
   if (id === "friendchat") { refreshFriendsAndChat(); renderBlockedUsersList(); }
+  if (id === "home") renderStreakShieldUi();
   if (id === "meal") {
     renderMealPresets();
     renderMeals();
