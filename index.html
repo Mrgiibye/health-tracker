@@ -243,6 +243,27 @@ body {
 
 .fade-in { animation: fadeIn 0.42s var(--ease-smooth) both; }
 
+/* Exercise B&W UI */
+.exercise-illus { background: #0a0a0a !important; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; overflow: hidden; }
+.exercise-illus svg.ex-bw { width: 100%; height: auto; display: block; }
+.exercise-card button,
+.exercise-card .workout-timer-actions button {
+  background: #f4f4f4 !important;
+  color: #080808 !important;
+  border: 1px solid #f4f4f4 !important;
+}
+.exercise-card button.secondary,
+.exercise-card .workout-timer-actions button.secondary {
+  background: transparent !important;
+  color: #f4f4f4 !important;
+  border: 1px solid rgba(255,255,255,0.45) !important;
+}
+.exercise-card button:disabled {
+  opacity: 0.4 !important;
+}
+.workout-clock { color: #f4f4f4 !important; }
+
+
 /* Achievements Grid & Badges */
 .achievements-grid {
   display: grid;
@@ -2771,6 +2792,13 @@ img, video { max-width: 100%; height: auto; }
           </div>
         </div>
 
+        <div class="panel" id="streakShieldPanel" style="border:1px solid rgba(255,255,255,0.22);background:rgba(18,18,22,0.95)">
+          <h3 style="margin:0 0 8px;font-size:16px">🛡 Streak Shield</h3>
+          <div id="streakShieldStatus" style="font-size:14px;line-height:1.5">Loading…</div>
+          <p class="muted" style="font-size:12.5px;margin-top:8px">$1 PRO only · 1 shield per month. Auto-protects your streak if you miss one day.</p>
+          <button type="button" class="secondary" style="margin-top:10px;width:100%" onclick="page('premium')">Get Premium $1</button>
+        </div>
+
         <div class="panel">
           <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><span class="ico ico-sm" data-icon="habits"></span><span>Daily Habits (max +10 XP/day total)</span></h3>
           <div id="habitList"></div>
@@ -4004,7 +4032,7 @@ async function finishExerciseWorkout(exId) {
   await loadLeaderboard();
 
   renderProfileMuscleMap();
-  showMuscleWorkoutModal(ex, durationSec, period, dateKey);
+  // Muscle map popup removed — silent log complete
 }
 
 function closeMuscleWorkoutModal() {
@@ -4719,7 +4747,45 @@ const EXERCISE_DIAGRAMS = {
       <path d="M132 82 L162 84" stroke="url(#limb_crl)" stroke-width="8.5" stroke-linecap="round"/>
       <circle cx="166" cy="84" r="6" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
     </g>
-  `)
+  `),
+
+  boxing: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="280" height="140" fill="#0a0a0a"/>
+    <ellipse cx="140" cy="128" rx="50" ry="6" fill="#222"/>
+    <circle cx="118" cy="36" r="12" fill="none" stroke="#f4f4f4" stroke-width="2"/>
+    <path d="M118 48 L118 78 L100 108 M118 78 L136 108 M118 58 L90 70 L78 58 M118 58 L155 52 L175 40" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="175" cy="40" r="7" fill="none" stroke="#f4f4f4" stroke-width="2"/>
+    <path d="M200 30 L230 22 M230 22 L222 28 M230 22 L224 16" fill="none" stroke="#f4f4f4" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
+  kick: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="280" height="140" fill="#0a0a0a"/>
+    <ellipse cx="130" cy="128" rx="48" ry="6" fill="#222"/>
+    <circle cx="100" cy="34" r="11" fill="none" stroke="#f4f4f4" stroke-width="2"/>
+    <path d="M100 46 L105 78 L95 115 M105 78 L130 100 M100 58 L85 72 M105 70 L160 55 L210 48" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M210 48 L225 42" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  run: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="280" height="140" fill="#0a0a0a"/>
+    <ellipse cx="150" cy="128" rx="55" ry="6" fill="#222"/>
+    <circle cx="150" cy="32" r="11" fill="none" stroke="#f4f4f4" stroke-width="2"/>
+    <path d="M150 44 L145 72 L125 110 M145 72 L170 108 M145 55 L120 68 M145 55 L175 50 L195 42" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 100 H90 M200 100 H250" stroke="#444" stroke-width="2" stroke-dasharray="6 6"/>
+  </svg>`,
+  yoga: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="280" height="140" fill="#0a0a0a"/>
+    <ellipse cx="140" cy="128" rx="40" ry="5" fill="#222"/>
+    <circle cx="140" cy="28" r="11" fill="none" stroke="#f4f4f4" stroke-width="2"/>
+    <path d="M140 40 L140 85 M140 55 L110 75 M140 55 L170 75 M140 85 L115 120 M140 85 L165 120" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  weights: `<svg class="ex-bw" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="280" height="140" fill="#0a0a0a"/>
+    <ellipse cx="140" cy="128" rx="50" ry="6" fill="#222"/>
+    <circle cx="140" cy="30" r="11" fill="none" stroke="#f4f4f4" stroke-width="2"/>
+    <path d="M140 42 L140 80 L120 120 M140 80 L160 120 M110 70 H170" fill="none" stroke="#f4f4f4" stroke-width="3" stroke-linecap="round"/>
+    <rect x="95" y="62" width="14" height="20" rx="2" fill="none" stroke="#f4f4f4" stroke-width="2"/>
+    <rect x="171" y="62" width="14" height="20" rx="2" fill="none" stroke="#f4f4f4" stroke-width="2"/>
+  </svg>`,
+
 };
 
 const EXERCISES = [
@@ -4741,15 +4807,15 @@ const EXERCISES = [
   { id: "ohp", name: "Overhead Shoulder Press", group: "arms", groupLabel: "Shoulders & Arms", diagram: "ohp", target: "Deltoids, Triceps, Upper Traps", steps: ["Brace core and press weights/bar overhead until arms are straight.", "Lower under control back to shoulder height."], mistake: "Avoid leaning back excessively with ribs flared out." },
   { id: "lateral-raise", name: "Lateral Raise", group: "arms", groupLabel: "Shoulders & Arms", diagram: "lateral", target: "Side Deltoids (Shoulder Width)", steps: ["Raise arms out to the sides with a slight elbow bend up to shoulder height.", "Lower slowly for 2-3 seconds without swinging torso."], mistake: "Avoid lifting too heavy and shrugging with momentum." },
   { id: "bicep-curl", name: "Bicep Curl", group: "arms", groupLabel: "Shoulders & Arms", diagram: "curl", target: "Biceps Brachii, Forearms", steps: ["Keep elbows pinned near sides and curl weights up without swinging.", "Squeeze at top and lower all the way down smoothly."], mistake: "Avoid swinging hips/back to heave the weight up." },
-  { id: "boxing-shadow", name: "Boxing Shadow Work", group: "combat", groupLabel: "Combat", diagram: "press", target: "Shoulders, Core, Conditioning", minSec: 300, steps: ["Stance light on feet, hands up, chin tucked.", "Throw jab-cross combos with hip rotation for at least 5 minutes."], mistake: "Avoid standing flat-footed or dropping hands after every punch." },
-  { id: "boxing-bag", name: "Boxing Heavy Bag", group: "combat", groupLabel: "Combat", diagram: "press", target: "Power, Cardio, Upper Body", minSec: 300, steps: ["Wrap hands, circle the bag, mix straight punches and hooks.", "Keep breathing and footwork continuous for 5+ minutes."], mistake: "Do not load all power into arms only — drive from legs and hips." },
-  { id: "muay-thai-pads", name: "Muay Thai Strikes", group: "combat", groupLabel: "Combat", diagram: "squat", target: "Hips, Core, Legs, Conditioning", minSec: 300, steps: ["Practice teeps, roundhouse kicks, and clinch posture with control.", "Stay light on the lead leg and recover guard after each strike."], mistake: "Avoid locking the knee on kicks or leaning back off balance." },
-  { id: "mma-flow", name: "MMA Flow Drill", group: "combat", groupLabel: "Combat", diagram: "plank", target: "Full Body, Fight Conditioning", minSec: 300, steps: ["Alternate sprawls, level changes, and basic strikes in a continuous flow.", "Keep a steady pace for 5+ minutes without long freezes."], mistake: "Do not sacrifice form for speed — controlled reps beat sloppy spam." },
-  { id: "run-steady", name: "Steady Run", group: "cardio", groupLabel: "Cardio & Yoga", diagram: "squat", target: "Cardio, Legs, Endurance", minSec: 300, steps: ["Easy-moderate pace outdoors or treadmill.", "Breathe rhythmically; stay upright for 5+ continuous minutes."], mistake: "Avoid sprinting all-out then quitting early — consistency counts." },
-  { id: "yoga-flow", name: "Yoga Strength Flow", group: "cardio", groupLabel: "Cardio & Yoga", diagram: "bridge", target: "Mobility, Core, Balance", minSec: 300, steps: ["Move through strong poses (warrior, plank variations, balance holds).", "Continuous flow 5+ minutes — not passive stretching only."], mistake: "This is not passive stretch/meditation — keep active muscle engagement." },
-  { id: "barbell-squat", name: "Barbell / Goblet Squat", group: "weights", groupLabel: "Weights", diagram: "squat", target: "Quads, Glutes, Core", minSec: 300, steps: ["Brace core, sit hips down between heels, drive up through mid-foot.", "Controlled sets for a total working time of 5+ minutes."], mistake: "Avoid collapsing knees inward or rounding the lower back." },
-  { id: "deadlift-hinge", name: "Deadlift Hinge", group: "weights", groupLabel: "Weights", diagram: "row", target: "Posterior Chain, Grip", minSec: 300, steps: ["Hinge at hips, bar close to legs, neutral spine.", "Lockout with glutes; lower under control across working sets (5+ min total)." ], mistake: "Do not yank with a rounded back." },
-  { id: "overhead-press", name: "Overhead Press", group: "weights", groupLabel: "Weights", diagram: "press", target: "Shoulders, Triceps, Core", minSec: 300, steps: ["Press weight overhead without excessive lean.", "Steady sets totaling 5+ minutes of focused work."], mistake: "Avoid flaring ribs and over-arching the lower back." }
+  { id: "boxing-shadow", name: "Boxing Shadow Work", group: "combat", groupLabel: "Combat", diagram: "boxing", target: "Shoulders, Core, Conditioning", minSec: 300, steps: ["Stance light on feet, hands up, chin tucked.", "Throw jab-cross combos with hip rotation for at least 5 minutes."], mistake: "Avoid standing flat-footed or dropping hands after every punch." },
+  { id: "boxing-bag", name: "Boxing Heavy Bag", group: "combat", groupLabel: "Combat", diagram: "boxing", target: "Power, Cardio, Upper Body", minSec: 300, steps: ["Wrap hands, circle the bag, mix straight punches and hooks.", "Keep breathing and footwork continuous for 5+ minutes."], mistake: "Do not load all power into arms only — drive from legs and hips." },
+  { id: "muay-thai-pads", name: "Muay Thai Strikes", group: "combat", groupLabel: "Combat", diagram: "kick", target: "Hips, Core, Legs, Conditioning", minSec: 300, steps: ["Practice teeps, roundhouse kicks, and clinch posture with control.", "Stay light on the lead leg and recover guard after each strike."], mistake: "Avoid locking the knee on kicks or leaning back off balance." },
+  { id: "mma-flow", name: "MMA Flow Drill", group: "combat", groupLabel: "Combat", diagram: "kick", target: "Full Body, Fight Conditioning", minSec: 300, steps: ["Alternate sprawls, level changes, and basic strikes in a continuous flow.", "Keep a steady pace for 5+ minutes without long freezes."], mistake: "Do not sacrifice form for speed — controlled reps beat sloppy spam." },
+  { id: "run-steady", name: "Steady Run", group: "cardio", groupLabel: "Cardio & Yoga", diagram: "run", target: "Cardio, Legs, Endurance", minSec: 300, steps: ["Easy-moderate pace outdoors or treadmill.", "Breathe rhythmically; stay upright for 5+ continuous minutes."], mistake: "Avoid sprinting all-out then quitting early — consistency counts." },
+  { id: "yoga-flow", name: "Yoga Strength Flow", group: "cardio", groupLabel: "Cardio & Yoga", diagram: "yoga", target: "Mobility, Core, Balance", minSec: 300, steps: ["Move through strong poses (warrior, plank variations, balance holds).", "Continuous flow 5+ minutes — not passive stretching only."], mistake: "This is not passive stretch/meditation — keep active muscle engagement." },
+  { id: "barbell-squat", name: "Barbell / Goblet Squat", group: "weights", groupLabel: "Weights", diagram: "weights", target: "Quads, Glutes, Core", minSec: 300, steps: ["Brace core, sit hips down between heels, drive up through mid-foot.", "Controlled sets for a total working time of 5+ minutes."], mistake: "Avoid collapsing knees inward or rounding the lower back." },
+  { id: "deadlift-hinge", name: "Deadlift Hinge", group: "weights", groupLabel: "Weights", diagram: "weights", target: "Posterior Chain, Grip", minSec: 300, steps: ["Hinge at hips, bar close to legs, neutral spine.", "Lockout with glutes; lower under control across working sets (5+ min total)." ], mistake: "Do not yank with a rounded back." },
+  { id: "overhead-press", name: "Overhead Press", group: "weights", groupLabel: "Weights", diagram: "weights", target: "Shoulders, Triceps, Core", minSec: 300, steps: ["Press weight overhead without excessive lean.", "Steady sets totaling 5+ minutes of focused work."], mistake: "Avoid flaring ribs and over-arching the lower back." }
 ];
 
 const ICONS = {
@@ -5378,16 +5444,20 @@ async function tryAutoApplyStreakShield() {
 function renderStreakShieldUi() {
   const el = $("streakShieldStatus");
   if (!el) return;
+  const panel = $("streakShieldPanel");
+  const btn = panel ? panel.querySelector("button") : null;
   if (!hasActivePro()) {
-    el.innerHTML = `<span class="muted">Streak Shield: PRO $1 only · 1 free shield / month</span>`;
+    el.innerHTML = `<b style="color:#f4f4f4">Locked</b> — buy <b>$1/month PRO</b> to get <b>1 Streak Shield every month</b>.`;
+    if (btn) btn.style.display = "";
     return;
   }
+  if (btn) btn.style.display = "none";
   const sh = ensureStreakShieldState(true);
   const left = Number(sh.remaining) || 0;
   const used = (sh.usedDates || []).length;
   el.innerHTML = left > 0
-    ? `<span style="color:#7dd3fc;font-weight:700">🛡 Streak Shield ready</span> <span class="muted">· 1 left this month (${esc(sh.monthKey)})</span>`
-    : `<span style="color:#fbbf24;font-weight:700">🛡 Shield used</span> <span class="muted">· resets next month · protected ${used} day(s)</span>`;
+    ? `<b style="color:#f4f4f4">READY</b> — 1 shield left this month (<span class="muted">${esc(sh.monthKey)}</span>). Miss a day and it auto-saves your streak.`
+    : `<b style="color:#f4f4f4">USED</b> this month — resets next month. Protected days: <b>${used}</b>.`;
 }
 
 
@@ -7585,6 +7655,7 @@ function renderAll() {
 
   $("rankBadge").innerHTML = `${rankCrestHtml(rankInfo.crestKey, "lg")}<span>${esc(rankInfo.badgeLabel)}</span>`;
   $("xpStatValue").textContent = `${rankInfo.totalXp} XP (${streak}d streak)`;
+  renderStreakShieldUi();
   $("rank").textContent = rankInfo.tierName;
 
   if ($("rankProgressTitle")) {
@@ -7973,15 +8044,7 @@ try { restoreRunningTimers(); } catch (_) {}
 })();
 </script>
 
-<div id="muscleWorkoutModal" class="muscle-modal-backdrop hidden" onclick="if(event.target===this)closeMuscleWorkoutModal()">
-  <div class="muscle-modal" role="dialog" aria-modal="true">
-    <h3 id="muscleModalTitle">Muscles Hit</h3>
-    <p id="muscleModalSub" class="muted">This session trained the zones below.</p>
-    <div id="muscleModalMap" style="margin-top:12px"></div>
-    <div id="muscleModalHits" class="muscle-hit-list"></div>
-    <button type="button" style="width:100%;margin-top:14px" onclick="closeMuscleWorkoutModal()">STAY HARD · Continue</button>
-  </div>
-</div>
+<!-- muscleWorkoutModal removed -->
 
 
 <nav id="bottomNav" class="bottom-nav" aria-label="App navigation">
